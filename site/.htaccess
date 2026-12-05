@@ -1,0 +1,59 @@
+# orionlauncher.space on shared hosting (Apache / LiteSpeed): the built Astro site.
+# Copied to site/.htaccess in the "hosting" branch. Tuned for phones: small, cached, fast.
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # One address: https, no www.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://orionlauncher.space%{REQUEST_URI} [R=301,L]
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteRule ^ https://orionlauncher.space%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+AddType application/manifest+json .webmanifest
+AddType application/json .json
+AddType image/webp .webp
+AddType image/avif .avif
+AddType font/woff2 .woff2
+AddType application/octet-stream .orion .odock
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json application/xml image/svg+xml
+</IfModule>
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain text/xml application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+
+  # Pages: always checked, so a new deploy shows at once.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+  # Built assets carry a hash in their name: keep them a year.
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  # Fonts, images, video, setup files: a week, then revalidate.
+  <FilesMatch "\.(woff2|webp|avif|png|jpe?g|svg|mp4|webm|orion|odock)$">
+    Header set Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+  </FilesMatch>
+  <FilesMatch "\.(orion|odock)$">
+    Header set Content-Disposition "attachment"
+  </FilesMatch>
+  # App Links verification file must be served as-is.
+  <If "%{REQUEST_URI} == '/.well-known/assetlinks.json'">
+    Header set Content-Type "application/json"
+    Header set Cache-Control "public, max-age=3600"
+  </If>
+</IfModule>

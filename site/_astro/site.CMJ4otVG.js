@@ -1,0 +1,1 @@
+const s="https://api.orionlauncher.space",n="com.gxdevs.orion",t=`https://play.google.com/store/apps/details?id=${n}`;function a(o){const e=new URL(o);return`intent://${e.host}${e.pathname}${e.search}#Intent;scheme=https;package=${n};S.browser_fallback_url=${encodeURIComponent(t)};end`}export{s as D,a as o};

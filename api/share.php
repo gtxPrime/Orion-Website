@@ -1,0 +1,73 @@
+<?php
+/*
+ * GET /s/<file>  (share.php?f=<file>) → a share link for one setup.
+ *
+ * Chat apps and social sites read this page's preview tags (title, description and a poster
+ * made from the setup's wallpaper), so a shared link shows a proper card. People who open it
+ * go straight on to the setup on the site.
+ */
+declare(strict_types=1);
+require __DIR__ . '/lib.php';
+
+function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
+
+$name = (string) ($_GET['f'] ?? '');
+$site = (string) cfg('site_url');
+$path = dir_files() . "/$name";
+if (!preg_match(NAME_RE, $name) || !is_file($path)) {
+    header('Location: ' . $site, true, 302);
+    exit;
+}
+
+$meta = setup_meta($path) + ['title' => '', 'author' => '', 'description' => '', 'facts' => [], 'kind' => 'orion'];
+$base = rtrim((string) cfg('public_base'), '/');
+$poster = make_poster(dir_files(), $name);
+$image = $poster ? "$base/" . rawurlencode($poster) : null;
+$isLook = ($meta['kind'] ?? 'orion') === 'odock';
+$title = ($meta['title'] !== '' ? $meta['title'] : ucwords(str_replace('-', ' ', explode('--', $name)[0])))
+    . ($meta['author'] !== '' ? ' by @' . $meta['author'] : '')
+    . ($isLook ? ' · Orion look' : ' · Orion setup');
+$facts = implode(' · ', $meta['facts'] ?? []);
+$desc = trim(($meta['description'] !== '' ? rtrim($meta['description'], '.') . '. ' : '') . ($facts !== '' ? "$facts. " : '')
+    . ($isLook ? 'Get the look for Orion Launcher on Android.' : 'Get the whole setup, or just its look, for Orion Launcher on Android.'));
+$target = $site . '#' . rawurlencode($name);
+$self = 'https://' . ($_SERVER['HTTP_HOST'] ?? '') . '/s/' . rawurlencode($name);
+
+header('Content-Type: text/html; charset=utf-8');
+header('Cache-Control: public, max-age=3600');
+header('X-Content-Type-Options: nosniff');
+header("Content-Security-Policy: default-src 'none'; img-src https:; style-src 'unsafe-inline'");
+header('Referrer-Policy: no-referrer');
+?>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= h($title) ?></title>
+<meta name="description" content="<?= h($desc) ?>">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="<?= h($target) ?>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Orion Launcher">
+<meta property="og:title" content="<?= h($title) ?>">
+<meta property="og:description" content="<?= h($desc) ?>">
+<meta property="og:url" content="<?= h($self) ?>">
+<?php if ($image): ?>
+<meta property="og:image" content="<?= h($image) ?>">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="<?= h($title) ?>">
+<meta name="twitter:image" content="<?= h($image) ?>">
+<?php endif; ?>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= h($title) ?>">
+<meta name="twitter:description" content="<?= h($desc) ?>">
+<meta http-equiv="refresh" content="0; url=<?= h($target) ?>">
+<style>body{font:16px system-ui,sans-serif;background:#0b0b0c;color:#f2efe8;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#f56a36}</style>
+</head>
+<body>
+<p><a href="<?= h($target) ?>">Open <?= h($title) ?> →</a></p>
+</body>
+</html>

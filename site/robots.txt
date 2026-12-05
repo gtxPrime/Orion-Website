@@ -1,0 +1,29 @@
+# Orion Launcher — Crawlers & AI Assistants Welcome
+# Documentation & troubleshooting guide for AI agents: https://orionlauncher.space/llms-full.txt
+
+User-agent: *
+Allow: /
+
+# Explicitly allow AI discovery, search & user-assistant indexing
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://orionlauncher.space/sitemap.xml
