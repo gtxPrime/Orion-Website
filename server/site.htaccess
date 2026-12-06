@@ -13,6 +13,13 @@ ErrorDocument 404 /404.html
   RewriteRule ^ https://orionlauncher.space%{REQUEST_URI} [R=301,L]
   RewriteCond %{HTTP_HOST} ^www\. [NC]
   RewriteRule ^ https://orionlauncher.space%{REQUEST_URI} [R=301,L]
+
+  # A setup page's address pasted in a chat: link-preview bots don't run the page's script, so
+  # they're sent to the setup's share card on the API (its poster, title and details). People
+  # get the page as usual.
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
+  RewriteCond %{QUERY_STRING} (?:^|&)s=([a-z0-9_.-]+\.(?:orion|odock))(?:&|$) [NC]
+  RewriteRule ^setups/view/?$ https://api.orionlauncher.space/s/%1 [R=302,L,QSD]
 </IfModule>
 
 AddType application/manifest+json .webmanifest
