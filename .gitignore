@@ -13,3 +13,6 @@ public/og/
 
 # Upload zips for shared hosting
 hosting-zip/
+
+# Admin panel renderer (built by scripts/build-admin-render.mjs)
+server/setups-api/render/

@@ -11,7 +11,7 @@ session_set_cookie_params(['httponly' => true, 'secure' => !empty($_SERVER['HTTP
 session_start();
 header('X-Frame-Options: DENY');
 header('Cache-Control: no-store');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https:; style-src 'unsafe-inline'; script-src 'unsafe-inline'");
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'");
 
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 
@@ -645,18 +645,15 @@ if ($authed && isset($_GET['get'])) {
         <div class="sgrid">
         <?php foreach ($files as $name => [$size, $mtime]):
           $l = listing_of("$dir/$name");
-          $shots = shots_for($dir, $name);
           $url = $pending ? 'admin.php?get=' . rawurlencode($name) : rtrim((string) cfg('public_base'), '/') . '/' . rawurlencode($name);
         ?>
         <?php
           $src = fn($f) => $pending ? 'admin.php?get=' . rawurlencode($f) : 'files/' . rawurlencode($f);
-          $home = current(array_filter($shots, fn($x) => strpos($x, '.home.') !== false)) ?: '';
-          $drawer = current(array_filter($shots, fn($x) => strpos($x, '.drawer.') !== false)) ?: '';
           $isLook = substr($name, -6) === '.odock';
         ?>
         <?php $did = 'sd-' . substr(sha1($name), 0, 10); ?>
-        <button type="button" class="sc" data-open="<?= $did ?>" data-item="<?= h(strtolower(($l['title'] ?? '') . ' ' . ($l['author'] ?? '') . ' ' . $name)) ?>">
-          <span class="sc-ph"><?php if ($home): ?><img src="<?= h($src($home)) ?>" alt="" loading="lazy"><?php else: ?><span class="noshot mono">No screenshot</span><?php endif; ?><span class="cam"></span>
+        <button type="button" class="sc" data-open="<?= $did ?>" data-render="<?= h($src($name)) ?>" data-item="<?= h(strtolower(($l['title'] ?? '') . ' ' . ($l['author'] ?? '') . ' ' . $name)) ?>">
+          <span class="sc-ph"><img data-r="home" alt=""><span class="noshot mono" data-r-wait>Drawing…</span><span class="cam"></span>
             <span class="sc-badge mono <?= $isLook ? 'sky' : 'hot' ?>"><?= $isLook ? '.odock' : '.orion' ?></span></span>
           <span class="sc-t"><?= h((string) ($l['title'] ?? $name)) ?></span>
           <span class="sc-a mono">@<?= h((string) ($l['author'] ?? '')) ?> · <?= date('M j', $mtime) ?></span>
@@ -664,15 +661,15 @@ if ($authed && isset($_GET['get'])) {
         <dialog class="sd" id="<?= $did ?>"><button type="button" class="ghost sd-x" data-close aria-label="Close">✕</button>
         <article class="feat">
           <div class="feat-media">
-            <div class="dev <?= $drawer ? 'has-drawer' : '' ?>" data-dev>
+            <div class="dev has-drawer" data-dev>
               <span class="key k1"></span><span class="key k2"></span>
               <div class="scr">
-                <?php if ($home): ?><img class="home" src="<?= h($src($home)) ?>" alt="Home screen" loading="lazy"><?php elseif (!$pending): ?><div class="noshot mono">No pictures sent<br><a href="<?= h(rtrim((string) cfg('site_url'), '/') . '/view?s=' . rawurlencode($name)) ?>" target="_blank" rel="noopener">See it drawn on the site ↗</a></div><?php else: ?><div class="noshot mono">No pictures sent (sent before previews were added)</div><?php endif; ?>
-                <?php if ($drawer): ?><img class="drawer" src="<?= h($src($drawer)) ?>" alt="App drawer" loading="lazy"><?php endif; ?>
+                <img class="home" data-r="home" alt="Home screen"><img class="drawer" data-r="drawer" alt="App drawer">
+                <div class="noshot mono" data-r-wait>Drawing from the file…</div>
                 <span class="cam"></span>
               </div>
             </div>
-            <?php if ($drawer): ?><div class="sw mono"><button type="button" class="on" data-v="home">Home</button><button type="button" data-v="drawer">Drawer</button></div><?php endif; ?>
+            <div class="sw mono"><button type="button" class="on" data-v="home">Home</button><button type="button" data-v="drawer">Drawer</button></div>
           </div>
           <div class="feat-info">
             <span class="kick"><i></i><?= $pending ? 'WAITING' : 'LIVE' ?> · <?= $isLook ? '.ODOCK · LOOK ONLY' : '.ORION · WHOLE SETUP' ?></span>
@@ -692,7 +689,6 @@ if ($authed && isset($_GET['get'])) {
                 <button class="ghost danger" name="act" value="remove" onclick="return confirm('Take this setup down and delete it?')">Take down</button>
               <?php endif; ?>
               <a class="btn ghost" href="<?= h($url) ?>">Download file</a>
-              <?php if ($home): ?><a class="btn ghost" href="<?= h($src($home)) ?>" target="_blank">Full size ↗</a><?php endif; ?>
             </form>
           </div>
         </article></dialog>
@@ -851,6 +847,7 @@ if ($authed && isset($_GET['get'])) {
   <?php endif; ?>
   </main>
 </div>
+<script src="render/admin-render.js"></script>
 <script>
 (function () {
   // Live preview of the push
@@ -902,6 +899,27 @@ if ($authed && isset($_GET['get'])) {
     dev.addEventListener('pointerdown', function (e) { y0 = e.clientY; });
     dev.addEventListener('pointerup', function (e) { var dy = e.clientY - y0; if (Math.abs(dy) > 30 && dev.classList.contains('has-drawer')) { var v = dy < 0 ? 'drawer' : 'home'; var b = m.querySelector('.sw [data-v=' + v + ']'); if (b) b.click(); } });
   });
+  // Each setup drawn from its own file (render/admin-render.js, the site's renderer): home and
+  // drawer with sample apps, as the setups page shows them. Drawn when the card comes into view.
+  var fill = function (card) {
+    if (card.dataset.drawn || !window.OrionRender) return;
+    card.dataset.drawn = '1';
+    var dlg = document.getElementById(card.dataset.open);
+    var all = [card, dlg].filter(Boolean);
+    window.OrionRender(card.dataset.render).then(function (s) {
+      all.forEach(function (root) {
+        root.querySelectorAll('[data-r]').forEach(function (img) { img.src = s[img.dataset.r]; });
+        root.querySelectorAll('[data-r-wait]').forEach(function (w) { w.remove(); });
+      });
+    }).catch(function () {
+      all.forEach(function (root) { root.querySelectorAll('[data-r-wait]').forEach(function (w) { w.textContent = 'Could not draw this file'; }); });
+    });
+  };
+  var cards = document.querySelectorAll('.sc[data-render]');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); fill(e.target); } }); }, { rootMargin: '300px' });
+    cards.forEach(function (c) { io.observe(c); c.addEventListener('click', function () { fill(c); }); });
+  } else cards.forEach(fill);
   // Filter live setups
   var flt = document.querySelector('[data-filter]');
   if (flt) flt.addEventListener('input', function () {

@@ -65,11 +65,20 @@ const FONT_SYSTEM: Record<string, string> = {
 };
 const SYSTEM_WEIGHT: Record<string, number> = { THIN: 100, BLACK: 900 };
 
+/** Where the clock fonts are served, and whether a subject may be cut in the browser. The admin
+ * panel (another host, a strict CSP) points the fonts at its own copy and cuts nothing. */
+let fontBase = '/fonts/orion-clock/';
+let liveMask = true;
+export function configureRenderer(o: { fontBase?: string; liveMask?: boolean }) {
+  if (o.fontBase) fontBase = o.fontBase.endsWith('/') ? o.fontBase : `${o.fontBase}/`;
+  if (typeof o.liveMask === 'boolean') liveMask = o.liveMask;
+}
+
 const fontLoads = new Map<string, Promise<boolean>>();
 function loadFont(file: string): Promise<boolean> {
   let p = fontLoads.get(file);
   if (!p) {
-    const face = new FontFace(`OrionClock-${file}`, `url(/fonts/orion-clock/${file}.woff2) format("woff2")`);
+    const face = new FontFace(`OrionClock-${file}`, `url(${fontBase}${file}.woff2) format("woff2")`);
     p = face.load().then((f) => { document.fonts.add(f); return true; }).catch(() => false);
     fontLoads.set(file, p);
   }
@@ -752,7 +761,7 @@ export async function renderSetupScreens(
     // The subject, laid over the screen like the wallpaper: the phone's own cut-out when the
     // file has it, else one cut in the browser.
     const sj = extra.subject;
-    const mask = subjectImg || !wall || !wallpaperUrl ? null : await subjectMask(wallpaperUrl, wallRaw);
+    const mask = subjectImg || !wall || !wallpaperUrl || !liveMask ? null : await subjectMask(wallpaperUrl, wallRaw);
     let sub: HTMLCanvasElement | null = null;
     if (subjectImg && sj && wall) {
       const k = Math.max(SCREEN_W / wall.width, SCREEN_H / wall.height);

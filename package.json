@@ -7,7 +7,7 @@
     "predev": "node scripts/og-pages.mjs",
     "dev": "astro dev",
     "prebuild": "node scripts/og-pages.mjs",
-    "build": "astro build",
+    "build": "astro build && node scripts/build-admin-render.mjs",
     "preview": "astro preview",
     "check": "astro check"
   },
