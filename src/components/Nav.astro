@@ -98,14 +98,43 @@ const navLinks = [
               <circle cx="12" cy="12" r="2" />
               <path d="M12 3.5v6.5M12 14v6.5M3.5 12H10M14 12h6.5M6 6l4.6 4.6M13.4 13.4L18 18M18 6l-4.6 4.6M10.6 13.4L6 18" />
             </svg>
-            <svg class="f-glyph f-glyph-alt" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="f-glyph f-glyph-sankranti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 3 20 11 12 19 4 11 12 3" />
+              <path d="M12 3v16M4 11c4.5-2.5 11.5-2.5 16 0" />
+              <path d="M12 19l-2 2.5h4L12 19z" />
+            </svg>
+            <svg class="f-glyph f-glyph-valentine" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20.5s-7-4.5-7-9.8a4.2 4.2 0 0 1 7-3.1 4.2 4.2 0 0 1 7 3.1c0 5.3-7 9.8-7 9.8z" />
+            </svg>
+            <svg class="f-glyph f-glyph-baisakhi" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 20C10 14 14 10 19 4" />
+              <path d="M11 11c0-2.5 1.5-4.5 4-5M14 14c2.5 0 4.5-1.5 5-4M8 15c0-2.5 1.5-4.5 4-5" />
+            </svg>
+            <svg class="f-glyph f-glyph-solstice" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5" />
+              <path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+            </svg>
+            <svg class="f-glyph f-glyph-navratri" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="19" x2="19" y2="5" />
+              <line x1="5" y1="5" x2="19" y2="19" />
+              <circle cx="6.5" cy="17.5" r="1.3" />
+              <circle cx="17.5" cy="17.5" r="1.3" />
+            </svg>
+            <svg class="f-glyph f-glyph-halloween" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 6c-4.5 0-7.5 3-7.5 7.2 0 4.2 3 6.8 7.5 6.8s7.5-2.6 7.5-6.8C19.5 9 16.5 6 12 6z" />
+              <path d="M12 6V3.5M9.5 12h.01M14.5 12h.01M9.5 15.5c1.5 1 3.5 1 5 0" />
+            </svg>
+            <svg class="f-glyph f-glyph-lantern" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="7" y="4" width="10" height="13" rx="3" />
               <path d="M9.5 17h5M12 17v3.5" />
+            </svg>
+            <svg class="f-glyph f-glyph-spring" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="2.2" />
+              <path d="M12 4.5a2.5 2.5 0 0 1 2.2 3.8M19 9.5a2.5 2.5 0 0 1-2.5 3.6M16.5 18.5a2.5 2.5 0 0 1-3.9-1.2M7.5 18.5a2.5 2.5 0 0 1-1.7-3.9M5 9.5a2.5 2.5 0 0 1 3.2-2.6" />
             </svg>
           </button>
 
         </div>
-
       </div>
 
       <!-- Paired System Controls Capsule (Cmd+K | Sound | Theme) -->
@@ -423,8 +452,14 @@ const navLinks = [
   :global(html[data-festival='newyear']) .f-glyph-newyear,
   :global(html[data-festival='eid']) .f-glyph-eid,
   :global(html[data-festival='freedom']) .f-glyph-freedom,
-  :global(html[data-festival='lantern']) .f-glyph-alt,
-  :global(html[data-festival='spring']) .f-glyph-alt {
+  :global(html[data-festival='sankranti']) .f-glyph-sankranti,
+  :global(html[data-festival='valentine']) .f-glyph-valentine,
+  :global(html[data-festival='baisakhi']) .f-glyph-baisakhi,
+  :global(html[data-festival='solstice']) .f-glyph-solstice,
+  :global(html[data-festival='navratri']) .f-glyph-navratri,
+  :global(html[data-festival='halloween']) .f-glyph-halloween,
+  :global(html[data-festival='lantern']) .f-glyph-lantern,
+  :global(html[data-festival='spring']) .f-glyph-spring {
     display: block;
   }
 
@@ -454,7 +489,9 @@ const navLinks = [
     position: absolute;
     right: 0;
     top: calc(100% + 10px);
-    width: 248px;
+    width: 288px;
+    max-height: min(72vh, 430px);
+    overflow-y: auto;
     padding: 10px;
     border-radius: var(--r-m);
     background: color-mix(in srgb, var(--surface-1) 94%, transparent);
@@ -468,6 +505,12 @@ const navLinks = [
     z-index: 50;
     transform-origin: top right;
     animation: popReveal 180ms var(--spring-fast);
+  }
+  .f-pop-tagline {
+    font-size: 9.5px;
+    color: var(--text-mute);
+    padding: 2px 4px 4px;
+    letter-spacing: 0.05em;
   }
   .festive-popover[hidden] {
     display: none;
@@ -698,7 +741,7 @@ const navLinks = [
   @media (max-width: 640px) {
     .nav-get,
     .festive-picker-trigger,
-    .split-sep:first-of-type {
+    .festive-split .split-sep {
       display: none;
     }
   }

@@ -47,7 +47,7 @@ interface Ledge {
 }
 
 function buildCrystalSprite(stroke: string, lineW: number): HTMLCanvasElement {
-  const s = 32;
+  const s = 48;
   const c = document.createElement('canvas');
   c.width = s;
   c.height = s;
@@ -56,11 +56,16 @@ function buildCrystalSprite(stroke: string, lineW: number): HTMLCanvasElement {
   g.strokeStyle = stroke;
   g.lineWidth = lineW * 2;
   g.lineCap = 'round';
-  const r = 13;
+  const r = 19;
   for (let k = 0; k < 3; k++) {
     g.beginPath();
     g.moveTo(-r, 0);
     g.lineTo(r, 0);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(r * 0.56, -r * 0.22);
+    g.lineTo(r * 0.78, 0);
+    g.lineTo(r * 0.56, r * 0.22);
     g.stroke();
     g.rotate(Math.PI / 3);
   }
@@ -68,7 +73,7 @@ function buildCrystalSprite(stroke: string, lineW: number): HTMLCanvasElement {
 }
 
 function buildStarSprite(fill: string): HTMLCanvasElement {
-  const s = 32;
+  const s = 40;
   const c = document.createElement('canvas');
   c.width = s;
   c.height = s;
@@ -76,21 +81,21 @@ function buildStarSprite(fill: string): HTMLCanvasElement {
   g.translate(s / 2, s / 2);
   g.fillStyle = fill;
   g.beginPath();
-  g.moveTo(0, -13);
-  g.lineTo(2.8, -2.8);
-  g.lineTo(13, 0);
-  g.lineTo(2.8, 2.8);
-  g.lineTo(0, 13);
-  g.lineTo(-2.8, 2.8);
-  g.lineTo(-13, 0);
-  g.lineTo(-2.8, -2.8);
+  g.moveTo(0, -16);
+  g.lineTo(3.4, -3.4);
+  g.lineTo(16, 0);
+  g.lineTo(3.4, 3.4);
+  g.lineTo(0, 16);
+  g.lineTo(-3.4, 3.4);
+  g.lineTo(-16, 0);
+  g.lineTo(-3.4, -3.4);
   g.closePath();
   g.fill();
   return c;
 }
 
 function buildCrescentSprite(fill: string): HTMLCanvasElement {
-  const s = 32;
+  const s = 40;
   const c = document.createElement('canvas');
   c.width = s;
   c.height = s;
@@ -98,40 +103,111 @@ function buildCrescentSprite(fill: string): HTMLCanvasElement {
   g.translate(s / 2, s / 2);
   g.fillStyle = fill;
   g.beginPath();
-  g.arc(0, 0, 11, 0, Math.PI * 2);
+  g.arc(0, 0, 13, 0, Math.PI * 2);
   g.fill();
   g.globalCompositeOperation = 'destination-out';
   g.beginPath();
-  g.arc(5, -2.5, 9.5, 0, Math.PI * 2);
+  g.arc(6, -3, 11, 0, Math.PI * 2);
   g.fill();
   return c;
 }
 
-function buildLanternSprite(top: string, glow: string): HTMLCanvasElement {
-  const s = 36;
+function buildLanternSprite(top: string, glow: string, strokeCol?: string): HTMLCanvasElement {
+  const s = 56;
   const c = document.createElement('canvas');
   c.width = s;
   c.height = s;
   const g = c.getContext('2d')!;
-  const rad = g.createRadialGradient(18, 19, 2, 18, 18, 16);
+  const rad = g.createRadialGradient(28, 26, 2, 28, 25, 24);
   rad.addColorStop(0, glow);
   rad.addColorStop(0.55, top);
   rad.addColorStop(1, 'rgba(251, 146, 60, 0)');
   g.fillStyle = rad;
   g.fillRect(0, 0, s, s);
   g.fillStyle = top;
+  g.strokeStyle = strokeCol || glow;
+  g.lineWidth = strokeCol ? 1.7 : 1.4;
   g.beginPath();
-  g.roundRect(10, 7, 16, 20, 4);
+  g.roundRect(17, 10, 22, 26, 6);
   g.fill();
+  g.stroke();
+  // Pleated rib lines + silk tassel
+  g.strokeStyle = strokeCol ? 'rgba(255, 247, 237, 0.72)' : 'rgba(255, 251, 235, 0.5)';
+  g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(17, 19);
+  g.lineTo(39, 19);
+  g.moveTo(17, 27);
+  g.lineTo(39, 27);
+  g.stroke();
+  g.strokeStyle = strokeCol || glow;
+  g.lineWidth = 1.6;
+  g.beginPath();
+  g.moveTo(28, 36);
+  g.lineTo(28, 46);
+  g.stroke();
   g.fillStyle = glow;
   g.beginPath();
-  g.arc(18, 23, 3.6, 0, Math.PI * 2);
+  g.arc(28, 28, 4, 0, Math.PI * 2);
   g.fill();
   return c;
 }
 
+function buildKiteSprite(body: string, tail: string, rim: string): HTMLCanvasElement {
+  const s = 64;
+  const c = document.createElement('canvas');
+  c.width = s;
+  c.height = s;
+  const g = c.getContext('2d')!;
+  g.translate(s / 2, s / 2 - 3);
+  // Paper-cut diamond patang
+  g.fillStyle = body;
+  g.strokeStyle = rim;
+  g.lineWidth = 1.4;
+  g.beginPath();
+  g.moveTo(0, -18);
+  g.lineTo(15, -2);
+  g.lineTo(0, 15);
+  g.lineTo(-15, -2);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  // Half-tone paper fold
+  g.fillStyle = 'rgba(255,255,255,0.16)';
+  g.beginPath();
+  g.moveTo(0, -18);
+  g.lineTo(15, -2);
+  g.lineTo(0, 15);
+  g.closePath();
+  g.fill();
+  // Bamboo cross-spar
+  g.strokeStyle = 'rgba(255, 251, 235, 0.72)';
+  g.lineWidth = 1.1;
+  g.beginPath();
+  g.moveTo(0, -16);
+  g.lineTo(0, 14);
+  g.moveTo(-13, -2);
+  g.quadraticCurveTo(0, -7, 13, -2);
+  g.stroke();
+  // Triangular tail + ribbon string
+  g.fillStyle = tail;
+  g.beginPath();
+  g.moveTo(0, 15);
+  g.lineTo(-4.5, 21);
+  g.lineTo(4.5, 21);
+  g.closePath();
+  g.fill();
+  g.strokeStyle = 'rgba(248, 250, 252, 0.55)';
+  g.lineWidth = 0.9;
+  g.beginPath();
+  g.moveTo(0, 21);
+  g.quadraticCurveTo(-5, 26, 2, 31);
+  g.stroke();
+  return c;
+}
+
 function buildPetalSprite(fill: string): HTMLCanvasElement {
-  const s = 32;
+  const s = 40;
   const c = document.createElement('canvas');
   c.width = s;
   c.height = s;
@@ -139,10 +215,37 @@ function buildPetalSprite(fill: string): HTMLCanvasElement {
   g.translate(s / 2, s / 2);
   g.fillStyle = fill;
   g.beginPath();
-  g.moveTo(-10, 0);
-  g.bezierCurveTo(-4, -8, 6, -6, 11, 0);
-  g.bezierCurveTo(6, 7, -4, 6, -10, 0);
+  g.moveTo(-12, 0);
+  g.bezierCurveTo(-5, -10, 7, -8, 13, 0);
+  g.bezierCurveTo(7, 9, -5, 8, -12, 0);
   g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.22)';
+  g.beginPath();
+  g.moveTo(-8, -1);
+  g.bezierCurveTo(-2, -6, 6, -4, 10, 0);
+  g.bezierCurveTo(4, 1, -2, 1, -8, -1);
+  g.fill();
+  return c;
+}
+
+function buildMirrorDiamondSprite(fill: string, rim: string): HTMLCanvasElement {
+  const s = 36;
+  const c = document.createElement('canvas');
+  c.width = s;
+  c.height = s;
+  const g = c.getContext('2d')!;
+  g.translate(s / 2, s / 2);
+  g.fillStyle = fill;
+  g.strokeStyle = rim;
+  g.lineWidth = 1.3;
+  g.beginPath();
+  g.moveTo(0, -11);
+  g.lineTo(8, 0);
+  g.lineTo(0, 11);
+  g.lineTo(-8, 0);
+  g.closePath();
+  g.fill();
+  g.stroke();
   return c;
 }
 
@@ -193,15 +296,27 @@ export function initSnowEngine(container: HTMLElement, canvas: HTMLCanvasElement
     { passive: true }
   );
 
-  // Pre-bake 32x32 sprites once
+  // Pre-bake DPR-crisp sprites once
   const crystalDark = buildCrystalSprite('rgba(247, 250, 255, 0.94)', 1.2);
   const crystalLight = buildCrystalSprite('rgba(98, 134, 174, 0.78)', 1.35);
   const starGold = buildStarSprite('#FBBF24');
   const starDark = buildStarSprite('#059669');
+  const starViolet = buildStarSprite('#C084FC');
   const crescentGold = buildCrescentSprite('#FBBF24');
+  const crescentAmber = buildCrescentSprite('#FDE68A');
   const lanternWarm = buildLanternSprite('#FB923C', '#FEF08A');
+  const lanternLight = buildLanternSprite('#C2410C', '#FDE047', '#7C2D12');
   const petalRose = buildPetalSprite('#FB7185');
   const petalGold = buildPetalSprite('#FDE047');
+  const petalCrimson = buildPetalSprite('#E11D48');
+  const petalEmerald = buildPetalSprite('#34D399');
+  const mirrorGold = buildMirrorDiamondSprite('#E0F2FE', '#FBBF24');
+  const kiteSprites = [
+    buildKiteSprite('#F97316', '#38BDF8', '#FEF3C7'),
+    buildKiteSprite('#38BDF8', '#FBBF24', '#F8FAFC'),
+    buildKiteSprite('#FB7185', '#FDE047', '#FFF1F2'),
+    buildKiteSprite('#FBBF24', '#F97316', '#FFFBEB'),
+  ];
 
   let flakes: Flake[] = [];
   const rockets: FireworkRocket[] = [];
@@ -226,9 +341,14 @@ export function initSnowEngine(container: HTMLElement, canvas: HTMLCanvasElement
     const mobile = vw < 640;
     let total = 0;
     if (mode === 'ambient-snow') total = mobile ? 42 : 76;
+    else if (mode === 'kites') total = mobile ? 7 : 12;
     else if (mode === 'minimal-stars') total = mobile ? 10 : 16;
     else if (mode === 'sky-lanterns') total = mobile ? 9 : 14;
     else if (mode === 'petals') total = mobile ? 14 : 22;
+    else if (mode === 'harvest-blossoms') total = mobile ? 15 : 24;
+    else if (mode === 'garba-embers') total = mobile ? 10 : 18;
+    else if (mode === 'sun-motes') total = mobile ? 12 : 20;
+    else if (mode === 'halloween-wisps') total = mobile ? 10 : 16;
 
     const dir = spec.direction === 'up' ? -1 : 1;
 
@@ -238,47 +358,77 @@ export function initSnowEngine(container: HTMLElement, canvas: HTMLCanvasElement
       if (mode === 'ambient-snow') {
         const roll = i % 10;
         kind = roll < 2 ? 'bokeh' : roll < 5 ? 'sprite' : 'dot';
+      } else if (mode === 'garba-embers' || mode === 'sun-motes') {
+        kind = i % 3 === 0 ? 'sprite' : 'dot';
+      } else if (mode === 'halloween-wisps') {
+        kind = i % 2 === 0 ? 'sprite' : 'bokeh';
       }
 
       const speed =
-        mode === 'sky-lanterns'
-          ? 20 + Math.random() * 18
-          : mode === 'minimal-stars'
-            ? 8 + Math.random() * 10
-            : mode === 'petals'
-              ? 24 + Math.random() * 20
-              : kind === 'bokeh'
-                ? 20 + Math.random() * 16
-                : 32 + Math.random() * 34;
+        mode === 'kites'
+          ? 24 + Math.random() * 18
+          : mode === 'sky-lanterns'
+            ? 20 + Math.random() * 18
+            : mode === 'minimal-stars' || mode === 'halloween-wisps'
+              ? 10 + Math.random() * 12
+              : mode === 'garba-embers' || mode === 'sun-motes'
+                ? 18 + Math.random() * 16
+                : mode === 'petals' || mode === 'harvest-blossoms'
+                  ? 22 + Math.random() * 18
+                  : kind === 'bokeh'
+                    ? 20 + Math.random() * 16
+                    : 32 + Math.random() * 34;
 
       const r =
-        mode === 'sky-lanterns'
-          ? 12 + Math.random() * 8
-          : mode === 'minimal-stars'
-            ? 6 + Math.random() * 5
-            : mode === 'petals'
-              ? 7 + Math.random() * 4
-              : kind === 'bokeh'
-                ? 4.5 + Math.random() * 4.5
-                : kind === 'sprite'
-                  ? 5 + Math.random() * 4
-                  : 1.8 + Math.random() * 2.1;
+        mode === 'kites'
+          ? 14 + Math.random() * 9
+          : mode === 'sky-lanterns'
+            ? 14 + Math.random() * 8
+            : mode === 'minimal-stars' || mode === 'halloween-wisps'
+              ? 7 + Math.random() * 5
+              : mode === 'garba-embers' || mode === 'sun-motes'
+                ? kind === 'sprite'
+                  ? 5.5 + Math.random() * 3.5
+                  : 2.0 + Math.random() * 2.2
+                : mode === 'petals' || mode === 'harvest-blossoms'
+                  ? 7 + Math.random() * 4.5
+                  : kind === 'bokeh'
+                    ? 4.5 + Math.random() * 4.5
+                    : kind === 'sprite'
+                      ? 5.5 + Math.random() * 4
+                      : 1.8 + Math.random() * 2.1;
+
+      // Bias kites, sky-lanterns, & garba-embers toward viewport margins on desktop to keep central reading typography calm
+      let spawnX = Math.random() * vw;
+      if (mode === 'garba-embers' || (vw >= 960 && (mode === 'sky-lanterns' || mode === 'kites'))) {
+        const leftSide = i % 2 === 0;
+        const margin = mode === 'garba-embers' ? 0.24 : 0.28;
+        spawnX = leftSide ? Math.random() * (vw * margin) : vw - Math.random() * (vw * margin);
+      }
 
       return {
-        x: Math.random() * vw,
+        x: spawnX,
         y: Math.random() * vh,
-        vx: (Math.random() - 0.5) * (mode === 'petals' ? 18 : 10),
+        vx:
+          mode === 'kites'
+            ? 8 + Math.random() * 14
+            : (Math.random() - 0.5) * (mode === 'petals' || mode === 'harvest-blossoms' ? 18 : 10),
         vy: speed * dir,
         r,
         kind,
-        rot: Math.random() * Math.PI * 2,
-        spin: mode === 'sky-lanterns' ? 0 : (Math.random() - 0.5) * 0.9,
+        rot: mode === 'kites' ? (Math.random() - 0.5) * 0.35 : Math.random() * Math.PI * 2,
+        spin:
+          mode === 'sky-lanterns' || mode === 'kites'
+            ? 0
+            : (Math.random() - 0.5) * 0.9,
         alpha:
-          mode === 'sky-lanterns'
-            ? 0.65 + Math.random() * 0.25
-            : kind === 'bokeh'
-              ? 0.16 + Math.random() * 0.16
-              : 0.52 + Math.random() * 0.38,
+          mode === 'kites'
+            ? 0.72 + Math.random() * 0.22
+            : mode === 'sky-lanterns'
+              ? 0.65 + Math.random() * 0.25
+              : kind === 'bokeh'
+                ? 0.16 + Math.random() * 0.16
+                : 0.52 + Math.random() * 0.38,
         phase: Math.random() * Math.PI * 2,
         stuckLeft: 0,
         color,
@@ -463,7 +613,7 @@ export function initSnowEngine(container: HTMLElement, canvas: HTMLCanvasElement
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
     const lightMode = isLight();
-    const canSettle = mode === 'ambient-snow' || mode === 'petals';
+    const canSettle = mode === 'ambient-snow' || mode === 'petals' || mode === 'harvest-blossoms';
 
     if (canSettle) scanLedges(now);
     globalWind *= Math.pow(0.15, dt);
@@ -504,9 +654,17 @@ export function initSnowEngine(container: HTMLElement, canvas: HTMLCanvasElement
 
     const spriteForFlake = (fIdx: number): HTMLCanvasElement => {
       if (mode === 'ambient-snow') return lightMode ? crystalLight : crystalDark;
-      if (mode === 'sky-lanterns') return lanternWarm;
+      if (mode === 'kites') return kiteSprites[fIdx % kiteSprites.length];
+      if (mode === 'sky-lanterns') return lightMode ? lanternLight : lanternWarm;
       if (mode === 'minimal-stars') return fIdx % 3 === 0 ? crescentGold : lightMode ? starDark : starGold;
-      if (mode === 'petals') return fIdx % 3 === 0 ? petalGold : petalRose;
+      if (mode === 'halloween-wisps') return fIdx % 3 === 0 ? crescentAmber : starViolet;
+      if (mode === 'garba-embers') return fIdx % 2 === 0 ? mirrorGold : starGold;
+      if (mode === 'sun-motes') return starGold;
+      if (mode === 'harvest-blossoms') return fIdx % 4 === 0 ? petalEmerald : petalGold;
+      if (mode === 'petals') {
+        if (festId === 'valentine') return fIdx % 2 === 0 ? petalCrimson : petalRose;
+        return fIdx % 3 === 0 ? petalGold : petalRose;
+      }
       return lightMode ? starDark : starGold;
     };
 
@@ -515,7 +673,7 @@ export function initSnowEngine(container: HTMLElement, canvas: HTMLCanvasElement
       if (f.stuckLeft > 0) {
         f.stuckLeft -= dt;
       } else {
-        const sway = Math.sin(now * 0.0014 + f.phase) * 12;
+        const sway = Math.sin(now * 0.0014 + f.phase) * (mode === 'kites' ? 18 : 12);
         let forceX = globalWind * 0.42 + sway;
         let forceY = 0;
         const dx = f.x - mx;
@@ -529,7 +687,11 @@ export function initSnowEngine(container: HTMLElement, canvas: HTMLCanvasElement
         }
         f.x += (f.vx + forceX) * dt;
         f.y += (f.vy + forceY) * dt;
-        f.rot += f.spin * dt;
+        if (mode === 'kites') {
+          f.rot = Math.sin(now * 0.0021 + f.phase) * 0.24 + (globalWind * 0.0025);
+        } else {
+          f.rot += f.spin * dt;
+        }
 
         if (canSettle && f.kind !== 'bokeh' && ledges.length > 0 && Math.random() < 0.34) {
           for (let j = 0; j < ledges.length; j++) {
@@ -547,16 +709,18 @@ export function initSnowEngine(container: HTMLElement, canvas: HTMLCanvasElement
         f.y = -18;
         f.x = Math.random() * vw;
         f.stuckLeft = 0;
-      } else if (spec.direction === 'up' && f.y < -32) {
-        f.y = vh + 22;
-        f.x = Math.random() * vw;
+      } else if (spec.direction === 'up' && f.y < -36) {
+        f.y = vh + 26;
+        f.x = mode === 'garba-embers'
+          ? (i % 2 === 0 ? Math.random() * (vw * 0.24) : vw - Math.random() * (vw * 0.24))
+          : Math.random() * vw;
         f.stuckLeft = 0;
       }
-      if (f.x > vw + 20) f.x = -16;
-      else if (f.x < -20) f.x = vw + 16;
+      if (f.x > vw + 24) f.x = -20;
+      else if (f.x < -24) f.x = vw + 20;
 
       const flicker =
-        mode === 'minimal-stars' || mode === 'sky-lanterns'
+        mode === 'minimal-stars' || mode === 'sky-lanterns' || mode === 'garba-embers' || mode === 'halloween-wisps'
           ? 0.72 + 0.28 * Math.sin(now * 0.004 + f.phase * 2)
           : 1;
       ctx!.globalAlpha = (f.stuckLeft > 0 ? Math.min(1, f.alpha + 0.32) : f.alpha) * flicker;

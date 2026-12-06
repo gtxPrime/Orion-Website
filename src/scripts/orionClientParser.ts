@@ -1,4 +1,6 @@
 import { sniffImageMime } from './orionZip';
+import { parseDepthSubjectBytes, parseSetupPreviewBytes } from './orionSetupFile';
+
 export interface ClientParsedSpecs {
   accentHex: string;
   darkMode: string;
@@ -19,6 +21,7 @@ export interface ClientParsedSpecs {
   appOpenAnimation: string;
   scribeEnabled: boolean;
   backupVersion: number;
+  primeFeatures: PrimeFeatureHit[];
 }
 
 export interface ClientParsedOrion {
@@ -220,30 +223,13 @@ export async function parseOrionFile(file: File): Promise<ClientParsedOrion> {
   const subjEntry = entries.get('depth_subject.webp');
   const subjMeta = entries.get('depth_subject.json');
   if (subjEntry && subjMeta) {
-    try {
-      const m = JSON.parse(new TextDecoder('utf-8').decode(await readZipEntry(subjMeta)));
-      const b = await readZipEntry(subjEntry);
-      const ok = ['left', 'top', 'width', 'height', 'fullW', 'fullH'].every((k) => Number.isFinite(m?.[k])) && m.fullW > 0 && m.fullH > 0;
-      if (ok) {
-        const ab = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
-        depthSubject = { url: URL.createObjectURL(new Blob([ab], { type: 'image/webp' })), left: m.left, top: m.top, width: m.width, height: m.height, fullW: m.fullW, fullH: m.fullH };
-      }
-    } catch { /* optional */ }
+    depthSubject = parseDepthSubjectBytes(await readZipEntry(subjMeta), await readZipEntry(subjEntry));
   }
 
   let preview: ClientParsedOrion['preview'] = null;
   const pvEntry = entries.get('preview.json');
   if (pvEntry) {
-    try {
-      const p = JSON.parse(new TextDecoder('utf-8').decode(await readZipEntry(pvEntry)));
-      const hex = (v: unknown) => (typeof v === 'string' && /^#[0-9a-f]{8}$/i.test(v) ? v : undefined);
-      preview = {
-        screen: Number.isFinite(p?.screen?.widthDp) && Number.isFinite(p?.screen?.heightDp) ? { widthDp: p.screen.widthDp, heightDp: p.screen.heightDp } : undefined,
-        clock: p?.clock ? { depthMain: hex(p.clock.depthMain), depthPartner: hex(p.clock.depthPartner), classic: hex(p.clock.classic) } : undefined,
-        tones: Array.isArray(p?.tones) ? p.tones.map(hex).filter(Boolean) as string[] : undefined,
-        themedIcons: p?.themedIcons ? { bg: hex(p.themedIcons.bg), fg: hex(p.themedIcons.fg) } : undefined,
-      };
-    } catch { /* optional */ }
+    preview = parseSetupPreviewBytes(await readZipEntry(pvEntry));
   }
 
   const iconPackPkg: string | null = s.selectedIconPackPackage || null;
@@ -272,6 +258,10 @@ export async function parseOrionFile(file: File): Promise<ClientParsedOrion> {
     appOpenAnimation: humanizeToken(String(s.appOpenAnimation || 'ZOOM')),
     scribeEnabled: Boolean(s.scribeEnabled),
     backupVersion: backup.version ?? 1,
+    primeFeatures: detectPrimeFeatures(s as Record<string, unknown>, {
+      drawerTabCount: tabs.length,
+      scribeCount: Array.isArray(backup.scribeGestures) ? backup.scribeGestures.length : 0,
+    }),
   };
 
   const baseName = file.name.replace(/\.(orion|odock)$/i, '').replace(/[_-]+/g, ' ').trim();

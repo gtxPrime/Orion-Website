@@ -20,8 +20,12 @@
  * home layout, folders and widgets stay as they are.
  */
 import { openZip, readEntry, sniffImageMime, writeStoredZip, type OpenZip, type ZipSource } from './orionZip';
+import { detectPrimeFeatures, type PrimeFeatureHit } from './orionPrimeFeatures';
+import type { SetupExtras, SetupPreview, SetupSubject } from './setupScreen';
 
-/** Keep in step with BackupManager.LOOK_KEYS in the app (and scripts/ingest-setups.mjs). */
+export type { PrimeFeatureHit };
+
+/** Keep in step with BackupManager.LOOK_KEYS in the app. */
 export const LOOK_KEYS = new Set([
   'homeBackgroundEffect', 'homeEffectIntensity', 'wallpaperEffectOnWorkspace', 'wallpaperBlurLayer',
   'drawerBackgroundEffect', 'drawerEffectIntensity', 'drawerBackgroundBlur', 'wallpaperDimLevel',
@@ -62,6 +66,7 @@ export interface SetupSummary {
   iconShape: string;
   iconScale: number;
   iconPack: string | null;
+  iconPackPackage: string | null;
   clock: string;
   clockFont: string | null;
   drawerEffect: string | null;
@@ -73,6 +78,8 @@ export interface SetupSummary {
   hasWallpaper: boolean;
   wallpaperMime: string | null;
   hasLandscape: boolean;
+  previewTones: string[];
+  primeFeatures: PrimeFeatureHit[];
 }
 
 export interface ReadSetup {
@@ -106,6 +113,59 @@ export function iconPackLabel(pkg: string | null | undefined): string | null {
 
 const decodeJson = (b: Uint8Array) => JSON.parse(new TextDecoder().decode(b));
 
+/** Parses depth_subject.json + depth_subject.webp bytes into a SetupSubject object URL. */
+export function parseDepthSubjectBytes(metaBytes: Uint8Array, webpBytes: Uint8Array): SetupSubject | null {
+  try {
+    const m = decodeJson(metaBytes);
+    const ok = ['left', 'top', 'width', 'height', 'fullW', 'fullH'].every((k) => Number.isFinite(m?.[k])) && m.fullW > 0 && m.fullH > 0;
+    if (!ok) return null;
+    const ab = webpBytes.buffer.slice(webpBytes.byteOffset, webpBytes.byteOffset + webpBytes.byteLength) as ArrayBuffer;
+    return {
+      url: URL.createObjectURL(new Blob([ab], { type: 'image/webp' })),
+      left: m.left,
+      top: m.top,
+      width: m.width,
+      height: m.height,
+      fullW: m.fullW,
+      fullH: m.fullH,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Parses preview.json bytes into SetupPreview hints (screen, clock colors, tones, themedIcons). */
+export function parseSetupPreviewBytes(pvBytes: Uint8Array): SetupPreview | null {
+  try {
+    const p = decodeJson(pvBytes);
+    const hex = (v: unknown) => (typeof v === 'string' && /^#[0-9a-f]{8}$/i.test(v) ? v : undefined);
+    return {
+      screen: Number.isFinite(p?.screen?.widthDp) && Number.isFinite(p?.screen?.heightDp) ? { widthDp: p.screen.widthDp, heightDp: p.screen.heightDp } : undefined,
+      clock: p?.clock ? { depthMain: hex(p.clock.depthMain), depthPartner: hex(p.clock.depthPartner), classic: hex(p.clock.classic) } : undefined,
+      tones: Array.isArray(p?.tones) ? (p.tones.map(hex).filter(Boolean) as string[]) : undefined,
+      themedIcons: p?.themedIcons ? { bg: hex(p.themedIcons.bg), fg: hex(p.themedIcons.fg) } : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Extracts depth_subject cutout and preview.json hints needed by renderSetupScreens(). */
+export async function readSetupExtras(zip: OpenZip): Promise<SetupExtras> {
+  const subjEntry = zip.entries.get('depth_subject.webp');
+  const subjMeta = zip.entries.get('depth_subject.json');
+  const pvEntry = zip.entries.get('preview.json');
+  const [subjBytes, metaBytes, pvBytes] = await Promise.all([
+    subjEntry ? readEntry(zip, subjEntry) : null,
+    subjMeta ? readEntry(zip, subjMeta) : null,
+    pvEntry ? readEntry(zip, pvEntry) : null,
+  ]);
+  return {
+    subject: subjBytes && metaBytes ? parseDepthSubjectBytes(metaBytes, subjBytes) : null,
+    preview: pvBytes ? parseSetupPreviewBytes(pvBytes) : null,
+  };
+}
+
 /** Reads a setup file's settings and facts. Only the JSON entries are fetched, never the wallpaper. */
 export async function readSetup(source: ZipSource): Promise<ReadSetup> {
   const zip = await openZip(source);
@@ -136,10 +196,24 @@ export async function readSetup(source: ZipSource): Promise<ReadSetup> {
   if (e.has('listing.json')) {
     try { listing = decodeJson(await readEntry(zip, e.get('listing.json')!)); } catch { /* optional */ }
   }
+  let previewTones: string[] = [];
+  if (e.has('preview.json')) {
+    try {
+      const pv = decodeJson(await readEntry(zip, e.get('preview.json')!));
+      if (Array.isArray(pv?.tones)) {
+        previewTones = pv.tones
+          .filter((x: unknown) => typeof x === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(x))
+          .map((x: string) => x.length === 9 ? `#${x.slice(3)}` : x)
+          .slice(0, 5);
+      }
+    } catch { /* optional */ }
+  }
 
   const s: Record<string, any> = root.settings || {};
   const wallName = [...e.keys()].find((n) => WALL_RE.test(n));
   const depth = Boolean(s.wallpaperDepthClockEnabled);
+  const drawerTabs = Array.isArray(root.drawerTabs) ? root.drawerTabs.map((t: any) => t?.label).filter(Boolean) : [];
+  const scribeCount = Array.isArray(root.scribeGestures) ? root.scribeGestures.length : 0;
   const summary: SetupSummary = {
     kind,
     version: Number(root.version ?? 1),
@@ -152,11 +226,12 @@ export async function readSetup(source: ZipSource): Promise<ReadSetup> {
     iconShape: String(s.iconShape ?? 'SQUIRCLE').toUpperCase(),
     iconScale: Number(Number(s.iconScale ?? 1).toFixed(2)),
     iconPack: kind === 'orion' ? iconPackLabel(s.selectedIconPackPackage) : null,
+    iconPackPackage: kind === 'orion' && typeof s.selectedIconPackPackage === 'string' ? s.selectedIconPackPackage : null,
     // The depth clock (behind the subject) is its own thing: showClock is only the regular one.
     clock: depth ? `${humanize(s.depthClockFace || 'Depth')} depth clock` : s.showClock === false ? 'No clock' : `${humanize(s.clockType || '')} clock`.trim(),
     clockFont: s.clockFont ? humanize(s.clockFont) : null,
     drawerEffect: s.drawerBackgroundEffect ? humanize(s.drawerBackgroundEffect) : null,
-    drawerTabs: Array.isArray(root.drawerTabs) ? root.drawerTabs.map((t: any) => t?.label).filter(Boolean) : [],
+    drawerTabs,
     transition: s.pageTransition ? humanize(s.pageTransition) : null,
     appOpen: s.appOpenAnimation ? humanize(s.appOpenAnimation) : null,
     widgets: Array.isArray(root.homeWidgets) ? root.homeWidgets.length : 0,
@@ -164,6 +239,8 @@ export async function readSetup(source: ZipSource): Promise<ReadSetup> {
     hasWallpaper: Boolean(wallName),
     wallpaperMime: null,
     hasLandscape: [...e.keys()].some((n) => LAND_RE.test(n)),
+    previewTones,
+    primeFeatures: detectPrimeFeatures(s, { drawerTabCount: drawerTabs.length, scribeCount }),
   };
   return { summary, settings: s, zip };
 }

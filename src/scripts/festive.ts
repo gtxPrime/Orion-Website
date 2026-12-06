@@ -7,7 +7,12 @@
  *   localStorage["orion-festive"]        "off" when the visitor turned it off
  */
 import { DEFAULT_SETUPS_API } from '../data/site';
-import { FESTIVALS, resolveAutoFestival, type FestivalId } from '../data/festivals';
+import {
+  FESTIVALS,
+  getFestivalTagline,
+  resolveActiveFestivalContext,
+  type FestivalId,
+} from '../data/festivals';
 
 export const SITE_FESTIVAL_KEY = 'orion-site-festival';
 export const USER_FESTIVE_KEY = 'orion-festive';
@@ -29,19 +34,30 @@ function write(key: string, value: string): void {
   } catch {}
 }
 
-/** What the admin chose: "off", "auto" or a festival id. Unknown until site.php answers once. */
+/** What the admin chose: "off", "auto" or any of the 14 festival ids. Unknown until site.php answers once. */
 export function adminFestival(): string {
   return read(SITE_FESTIVAL_KEY) || 'off';
 }
 
+/** Resolved festival context (QA query params override when present; otherwise admin choice or solar/lunar auto). */
+export function currentFestivalContext(): { id: FestivalId; tagline: string; date: Date; isPreview: boolean } {
+  const ctx = resolveActiveFestivalContext();
+  if (ctx.isPreview) return ctx;
+  const a = adminFestival();
+  if (a in FESTIVALS) {
+    const id = a as FestivalId;
+    return { id, tagline: getFestivalTagline(id, ctx.date), date: ctx.date, isPreview: false };
+  }
+  return ctx;
+}
+
 /** The festival shown when festive is on. */
 export function currentFestival(): FestivalId {
-  const a = adminFestival();
-  return a in FESTIVALS ? (a as FestivalId) : resolveAutoFestival();
+  return currentFestivalContext().id;
 }
 
 export function festiveAvailable(): boolean {
-  return adminFestival() !== 'off';
+  return currentFestivalContext().isPreview || adminFestival() !== 'off';
 }
 
 export function festiveActive(): boolean {
@@ -50,12 +66,13 @@ export function festiveActive(): boolean {
 
 /** Puts the page in the state the admin's choice and the visitor's switch say. */
 export function applyFestive(): void {
-  const available = festiveAvailable();
+  const ctx = currentFestivalContext();
+  const available = ctx.isPreview || adminFestival() !== 'off';
   root.toggleAttribute('data-festive-none', !available);
-  const on = available && read(USER_FESTIVE_KEY) !== 'off';
+  const on = ctx.isPreview || (available && read(USER_FESTIVE_KEY) !== 'off');
   if (on) {
     root.setAttribute('data-skin', 'velvet');
-    root.setAttribute('data-festival', currentFestival());
+    root.setAttribute('data-festival', ctx.id);
     root.removeAttribute('data-accent');
   } else if (festiveActive() || !root.hasAttribute('data-accent')) {
     root.removeAttribute('data-skin');

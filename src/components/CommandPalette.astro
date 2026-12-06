@@ -1,6 +1,5 @@
 ---
 import { DOC_CHAPTERS, SETTINGS_REFERENCE } from '../data/orionGuideData';
-import { SETUPS_CATALOG } from '../data/setupsCatalog';
 
 const playUrl = 'https://play.google.com/store/apps/details?id=com.gxdevs.orion&utm_source=microsite&utm_medium=palette';
 
@@ -23,14 +22,6 @@ const paletteStaticItems = [
   { kind: 'action', group: 'Actions', title: 'Toggle UI Sound Effects', detail: 'Mute or enable WebAudio mechanical clicks', action: 'sound', kbd: 'M' },
   { kind: 'action', group: 'Actions', title: 'Keyboard Shortcuts Cheatsheet', detail: 'Inspect all hotkeys across Orion site', action: 'shortcuts', kbd: '?' },
   { kind: 'action', group: 'Actions', title: 'Festive Look On / Off', detail: 'Turn the seasonal theme on or off', action: 'festive' },
-
-  ...SETUPS_CATALOG.slice(0, 12).map((s) => ({
-    kind: 'setup',
-    group: 'Setups',
-    title: s.title,
-    detail: `@${s.author} · ${s.specs.grid} · ${s.specs.iconPackName}`,
-    url: `/setups/${s.slug}`,
-  })),
 
   ...DOC_CHAPTERS.map((c) => ({
     kind: 'docs',
@@ -481,19 +472,20 @@ const shortcuts = [
     if (loadedDynamic) return;
     loadedDynamic = true;
     try {
-      const res = await fetch('/setups-index.json');
-      if (!res.ok) return;
-      const rows = (await res.json()) as Array<{ slug: string; title: string; author: string; summary: string }>;
-      const seen = new Set(baseItems.filter((x) => x.kind === 'setup').map((x) => x.url));
-      dynamicItems = rows
-        .map((r) => ({
+      const { cachedListing, fetchListing, parseFileName } = await import('../scripts/communityCache');
+      const { humanize } = await import('../scripts/orionSetupFile');
+      const listing = cachedListing() || (await fetchListing());
+      if (!listing?.files?.length) return;
+      dynamicItems = listing.files.slice(0, 24).map((f) => {
+        const parsed = parseFileName(f.n);
+        return {
           kind: 'setup',
           group: 'Setups',
-          title: r.title,
-          detail: `@${r.author} · ${r.summary}`,
-          url: `/setups/${r.slug}`,
-        }))
-        .filter((r) => !seen.has(r.url));
+          title: humanize(parsed.slug),
+          detail: `@${parsed.author} · .${parsed.kind.toUpperCase()}`,
+          url: `/setups/view?s=${encodeURIComponent(f.n)}`,
+        };
+      });
       renderList(input?.value || '');
     } catch {}
   }

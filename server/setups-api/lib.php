@@ -780,12 +780,18 @@ const SITE_FESTIVALS = [
     'off' => 'Off (no festive theme)',
     'christmas' => 'Christmas & Winter',
     'newyear' => 'New Year Fireworks',
+    'sankranti' => 'Makar Sankranti / Pongal',
+    'freedom' => 'Republic / Independence Day',
+    'valentine' => 'Valentine’s Week',
     'holi' => 'Holi',
-    'diwali' => 'Diwali',
-    'eid' => 'Eid',
+    'spring' => 'Spring Bloom',
+    'baisakhi' => 'Baisakhi / Vishu',
+    'eid' => 'Eid al-Fitr / al-Adha',
+    'solstice' => 'Summer Solstice',
     'lantern' => 'Lantern Festival',
-    'freedom' => 'Independence / Republic Day',
-    'spring' => 'Spring',
+    'navratri' => 'Navratri & Dussehra',
+    'halloween' => 'Halloween',
+    'diwali' => 'Diwali',
 ];
 
 /** Site-wide settings chosen in admin.php (data/site.json). */

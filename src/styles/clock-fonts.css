@@ -1,8 +1,10 @@
-/* Self-hosted Orion Studio clock fonts (loaded on pages with Clock Studio / Docs Playground) */
+/* Self-hosted Orion Studio & Bento clock fonts (shared across ClockStudio, 05-time, and Docs) */
 @font-face { font-family: 'Clock Caveat Brush'; src: url('/fonts/clock/caveat_brush.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Clock Caveat'; src: url('/fonts/clock/caveat.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: 'Clock Bebas'; src: url('/fonts/clock/bebas_neue.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Clock Anton'; src: url('/fonts/clock/anton.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Clock Instrument'; src: url('/fonts/clock/instrument_serif.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Clock Instrument Italic'; src: url('/fonts/clock/instrument_serif_italic.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Clock Fredoka'; src: url('/fonts/clock/fredoka_bold.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: 'Clock Doto'; src: url('/fonts/clock/doto.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: 'Clock Monoton'; src: url('/fonts/clock/monoton.woff2') format('woff2'); font-display: swap; }

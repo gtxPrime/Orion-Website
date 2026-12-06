@@ -7,7 +7,7 @@ site (GitHub Pages)                       GoViral (this folder)
 ───────────────────                       ─────────────────────
 /setups/submit  ── POST upload.php ─────▶ pending/   (waits for review)
                                           admin.php  ── approve ──▶ files/
-/setups/community ─ GET list.php ───────▶ names + sizes of files/*
+/setups          ─ GET list.php ───────▶ names + sizes of files/*
                   ─ GET files/<name> ───▶ the .orion/.odock itself, read in byte ranges
 ```
 

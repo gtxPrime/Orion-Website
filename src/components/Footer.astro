@@ -425,8 +425,9 @@ const sceneLinks = [
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
-    padding: 6px 10px;
-    border-radius: var(--r-pill);
+    max-width: 228px;
+    padding: 8px 11px;
+    border-radius: var(--r-m);
     border: 1px solid var(--hairline);
     background: var(--surface-1);
   }
@@ -564,7 +565,14 @@ const sceneLinks = [
   import { gsap, scrollToY } from '../scripts/scroll';
   import { playFestiveChimeSfx, playTickSfx } from '../scripts/soundfx';
   import { getFestivalSpec } from '../data/festivals';
-  import { currentFestival, festiveActive, refreshSiteFestival, setFestiveOn } from '../scripts/festive';
+  import {
+    adminFestival,
+    currentFestival,
+    currentFestivalContext,
+    festiveActive,
+    refreshSiteFestival,
+    setFestiveOn,
+  } from '../scripts/festive';
 
   const footerEl = document.querySelector<HTMLElement>('[data-site-footer]');
   const wmStage = document.querySelector<HTMLElement>('[data-wordmark-stage]');
@@ -575,7 +583,6 @@ const sceneLinks = [
   const scrollRing = document.querySelector<SVGCircleElement>('[data-scroll-ring]');
   const jumpLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-footer-jump]'));
   const root = document.documentElement;
-
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -730,17 +737,51 @@ const sceneLinks = [
     });
   });
 
-  // 4. Festive on/off (the festival itself is chosen in the admin panel; see scripts/festive.ts)
+  // 4. Festive on/off (admin chooses one of 14 festivals or "auto" in admin.php; see scripts/festive.ts)
+  let lastDateKey = '';
+  function getLocalDateKey(d: Date) {
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  }
+
   function syncFestive() {
     const active = festiveActive();
-    const spec = getFestivalSpec(currentFestival());
+    const ctx = currentFestivalContext();
+    const spec = getFestivalSpec(ctx.id);
+    lastDateKey = getLocalDateKey(new Date());
     festiveBtns.forEach((b) => {
       b.setAttribute('aria-pressed', String(active));
-      b.title = active ? `Festive ${spec.shortLabel}: on` : `Festive ${spec.shortLabel}: off`;
+      b.title = active ? `Festive ${spec.shortLabel} (${ctx.tagline}): on` : `Festive ${spec.shortLabel} (${ctx.tagline}): off`;
+      b.setAttribute('aria-label', `${active ? 'Disable' : 'Enable'} festive mode · ${spec.label}`);
     });
     if (footerLabel) footerLabel.textContent = `Festive · ${spec.shortLabel}`;
   }
 
+  // Midnight rollover & tab-resume re-sync so Calendar ("auto") stays current on long-lived tabs
+  let midnightTimer = 0;
+  function scheduleMidnightCheck() {
+    window.clearTimeout(midnightTimer);
+    const now = new Date();
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
+    const ms = Math.max(5000, Math.min(86_400_000, nextMidnight.getTime() - now.getTime()));
+    midnightTimer = window.setTimeout(() => {
+      if (adminFestival() === 'auto' && festiveActive()) {
+        root.setAttribute('data-festival', currentFestival());
+      }
+      syncFestive();
+      scheduleMidnightCheck();
+    }, ms);
+  }
+  scheduleMidnightCheck();
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && getLocalDateKey(new Date()) !== lastDateKey) {
+      if (adminFestival() === 'auto' && festiveActive()) {
+        root.setAttribute('data-festival', currentFestival());
+      }
+      syncFestive();
+      scheduleMidnightCheck();
+    }
+  });
   festiveBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       if (festiveActive()) {

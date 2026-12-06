@@ -1,13 +1,6 @@
 /* ==========================================================================
-   Orion Multi-Festival Environment
-   Authentic visual systems per festival (zero generic confetti spam):
-   - christmas: Knit cap, evergreen pine trees w/ star, frost drifts & snow
-   - diwali: Lit brass Diyas row, Marigold/Mango Toran, Rangoli & Fireworks
-   - newyear: Champagne starburst crests & aerial radial Fireworks
-   - holi: Folk Diamond Toran, Brass Pichkari & bucket, corner Gulal mist
-   - freedom: Monumental Tricolor ORION footer wordmark, Ashoka Chakra, Tiranga ribbon
-   - eid: Hung Fanoos lanterns, Crescent moon & serene star filigree
-   - lantern / spring: Clean paper sky lanterns & floral blossoms
+   Orion Multi-Festival Environment (Pinterest-Style Editorial Assets)
+   Aspect-locked paper-cut corner stamps, monoline garlands & atmospheric washes.
    Scoped strictly to html[data-skin="velvet"]:not([data-accent])
    ========================================================================== */
 
@@ -37,6 +30,13 @@ html[data-theme="light"][data-skin="velvet"]:not([data-accent]) body {
   background-image:
     radial-gradient(ellipse 90% 42% at 50% 0%, color-mix(in srgb, var(--festive-2, #A8152F) 7%, transparent), transparent 66%),
     radial-gradient(ellipse 70% 45% at 20% 20%, color-mix(in srgb, var(--festive-3, #1E6B3E) 9%, transparent), transparent 60%);
+}
+
+/* Sankranti Warm Sky & Sun Wash */
+html[data-skin="velvet"][data-festival="sankranti"]:not([data-accent]) body {
+  background-image:
+    radial-gradient(ellipse 85% 42% at 18% 0%, rgba(56, 189, 248, 0.11), transparent 65%),
+    radial-gradient(ellipse 75% 42% at 85% 96%, rgba(249, 115, 22, 0.11), transparent 64%);
 }
 
 /* Holi Corner Watercolor Gulal Mist (stays outside headline reading center) */
@@ -80,149 +80,195 @@ html[data-theme="light"][data-skin="velvet"]:not([data-accent]) .shape-picker {
 }
 
 /* ==========================================================================
-   NAV BOTTOM HAIRLINE PER FESTIVAL (Replaces generic Xmas bulbs for non-Xmas)
+   ASSET VARIABLE MAPPING PER FESTIVAL (Static SVGs under /festive/)
    ========================================================================== */
-html[data-skin="velvet"]:not([data-accent])[data-festival="diwali"] .garland-bulb,
-html[data-skin="velvet"]:not([data-accent])[data-festival="holi"] .garland-bulb,
-html[data-skin="velvet"]:not([data-accent])[data-festival="freedom"] .garland-bulb,
-html[data-skin="velvet"]:not([data-accent])[data-festival="eid"] .garland-bulb,
-html[data-skin="velvet"]:not([data-accent])[data-festival="lantern"] .garland-bulb,
-html[data-skin="velvet"]:not([data-accent])[data-festival="spring"] .garland-bulb {
-  display: none;
+html[data-skin="velvet"]:not([data-accent]) {
+  --f-garland: url('/festive/christmas-garland.svg');
+  --f-left: url('/festive/christmas-left.svg');
+  --f-right: url('/festive/christmas-right.svg');
+  --f-panel: url('/festive/christmas-panel.svg');
+  --f-footer: url('/festive/christmas-footer.svg');
 }
 
-/* Freedom / Tricolor: Crisp horizontal 3-band Tiranga Silk Ribbon under Nav */
-html[data-skin="velvet"][data-festival="freedom"]:not([data-accent]) .festive-garland {
-  max-width: none;
-  padding: 0;
-  bottom: -2px;
-  height: 4px;
-  background: linear-gradient(
-    180deg,
-    #FF9933 0%,
-    #FF9933 34%,
-    #FFFFFF 34%,
-    #FFFFFF 66%,
-    #138808 66%,
-    #138808 100%
-  );
-  box-shadow: 0 2px 10px rgba(255, 153, 51, 0.25);
+html[data-skin="velvet"][data-festival="newyear"]:not([data-accent]) {
+  --f-garland: url('/festive/newyear-garland.svg');
+  --f-left: url('/festive/newyear-left.svg');
+  --f-right: url('/festive/newyear-right.svg');
+  --f-panel: url('/festive/newyear-panel.svg');
+  --f-footer: url('/festive/newyear-footer.svg');
 }
 
-/* Diwali: Scalloped Mango-Leaf & Marigold Toran Border */
-html[data-skin="velvet"][data-festival="diwali"]:not([data-accent]) .festive-garland {
-  bottom: -11px;
-  height: 12px;
-  background-repeat: repeat-x;
-  background-size: 64px 12px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 12'%3E%3Cpath d='M0 0 Q16 11 32 0 Q48 11 64 0' fill='none' stroke='%23FFD166' stroke-width='1.3'/%3E%3Ccircle cx='16' cy='5.5' r='2.8' fill='%23FF8A2B'/%3E%3Ccircle cx='48' cy='5.5' r='2.8' fill='%23FF8A2B'/%3E%3Cpolygon points='32,0 29,7 35,7' fill='%2316A34A'/%3E%3C/svg%3E");
+html[data-skin="velvet"][data-festival="sankranti"]:not([data-accent]) {
+  --f-garland: url('/festive/sankranti-garland.svg');
+  --f-left: url('/festive/sankranti-left.svg');
+  --f-right: url('/festive/sankranti-right.svg');
+  --f-panel: url('/festive/sankranti-panel.svg');
+  --f-footer: url('/festive/sankranti-footer.svg');
 }
 
-/* Holi: Geometric Diamond & Triangle Folk Toran Bunting (from reference art) */
-html[data-skin="velvet"][data-festival="holi"]:not([data-accent]) .festive-garland {
-  max-width: none;
-  padding: 0;
-  bottom: -9px;
-  height: 10px;
-  background-repeat: repeat-x;
-  background-size: 56px 10px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 10'%3E%3Cpolygon points='0,0 14,0 7,9' fill='%23F43F5E'/%3E%3Cpolygon points='14,0 28,0 21,9' fill='%23FACC15'/%3E%3Cpolygon points='28,0 42,0 35,9' fill='%2338BDF8'/%3E%3Cpolygon points='42,0 56,0 49,9' fill='%2334D399'/%3E%3C/svg%3E");
+html[data-skin="velvet"][data-festival="freedom"]:not([data-accent]) {
+  --f-garland: url('/festive/freedom-garland.svg');
+  --f-left: url('/festive/freedom-left.svg');
+  --f-right: url('/festive/freedom-right.svg');
+  --f-panel: url('/festive/freedom-panel.svg');
+  --f-footer: url('/festive/freedom-footer.svg');
 }
 
-/* Eid: Golden Crescent & Geometric Star Filigree Hairline */
-html[data-skin="velvet"][data-festival="eid"]:not([data-accent]) .festive-garland {
-  bottom: -7px;
-  height: 8px;
-  background-repeat: repeat-x;
-  background-size: 72px 8px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 8'%3E%3Cpath d='M0 1 L72 1' stroke='%23FBBF24' stroke-opacity='0.45' stroke-width='1'/%3E%3Cpolygon points='36,1 38,4 41,5 38,6 36,8 34,6 31,5 34,4' fill='%23FBBF24'/%3E%3Ccircle cx='18' cy='4' r='1.5' fill='%2334D399'/%3E%3Ccircle cx='54' cy='4' r='1.5' fill='%2334D399'/%3E%3C/svg%3E");
+html[data-skin="velvet"][data-festival="valentine"]:not([data-accent]) {
+  --f-garland: url('/festive/valentine-garland.svg');
+  --f-left: url('/festive/valentine-left.svg');
+  --f-right: url('/festive/valentine-right.svg');
+  --f-panel: url('/festive/valentine-panel.svg');
+  --f-footer: url('/festive/valentine-footer.svg');
 }
 
-/* Lantern & Spring: Clean Subtle Warm Trim */
-html[data-skin="velvet"][data-festival="lantern"]:not([data-accent]) .festive-garland,
-html[data-skin="velvet"][data-festival="spring"]:not([data-accent]) .festive-garland {
-  bottom: -2px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--festive-1), var(--festive-2), transparent);
+html[data-skin="velvet"][data-festival="holi"]:not([data-accent]) {
+  --f-garland: url('/festive/holi-garland.svg');
+  --f-left: url('/festive/holi-left.svg');
+  --f-right: url('/festive/holi-right.svg');
+  --f-panel: url('/festive/holi-panel.svg');
+  --f-footer: url('/festive/holi-footer.svg');
+}
+
+html[data-skin="velvet"][data-festival="spring"]:not([data-accent]) {
+  --f-garland: url('/festive/spring-garland.svg');
+  --f-left: url('/festive/spring-left.svg');
+  --f-right: url('/festive/spring-right.svg');
+  --f-panel: url('/festive/spring-panel.svg');
+  --f-footer: url('/festive/spring-footer.svg');
+}
+
+html[data-skin="velvet"][data-festival="baisakhi"]:not([data-accent]) {
+  --f-garland: url('/festive/baisakhi-garland.svg');
+  --f-left: url('/festive/baisakhi-left.svg');
+  --f-right: url('/festive/baisakhi-right.svg');
+  --f-panel: url('/festive/baisakhi-panel.svg');
+  --f-footer: url('/festive/baisakhi-footer.svg');
+}
+
+html[data-skin="velvet"][data-festival="eid"]:not([data-accent]) {
+  --f-garland: url('/festive/eid-garland.svg');
+  --f-left: url('/festive/eid-left.svg');
+  --f-right: url('/festive/eid-right.svg');
+  --f-panel: url('/festive/eid-panel.svg');
+  --f-footer: url('/festive/eid-footer.svg');
+}
+
+html[data-skin="velvet"][data-festival="solstice"]:not([data-accent]) {
+  --f-garland: url('/festive/solstice-garland.svg');
+  --f-left: url('/festive/solstice-left.svg');
+  --f-right: url('/festive/solstice-right.svg');
+  --f-panel: url('/festive/solstice-panel.svg');
+  --f-footer: url('/festive/solstice-footer.svg');
+}
+
+html[data-skin="velvet"][data-festival="lantern"]:not([data-accent]) {
+  --f-garland: url('/festive/lantern-garland.svg');
+  --f-left: url('/festive/lantern-left.svg');
+  --f-right: url('/festive/lantern-right.svg');
+  --f-panel: url('/festive/lantern-panel.svg');
+  --f-footer: url('/festive/lantern-footer.svg');
+}
+
+html[data-skin="velvet"][data-festival="navratri"]:not([data-accent]) {
+  --f-garland: url('/festive/navratri-garland.svg');
+  --f-left: url('/festive/navratri-left.svg');
+  --f-right: url('/festive/navratri-right.svg');
+  --f-panel: url('/festive/navratri-panel.svg');
+  --f-footer: url('/festive/navratri-footer.svg');
+}
+
+html[data-skin="velvet"][data-festival="halloween"]:not([data-accent]) {
+  --f-garland: url('/festive/halloween-garland.svg');
+  --f-left: url('/festive/halloween-left.svg');
+  --f-right: url('/festive/halloween-right.svg');
+  --f-panel: url('/festive/halloween-panel.svg');
+  --f-footer: url('/festive/halloween-footer.svg');
+}
+
+html[data-skin="velvet"][data-festival="diwali"]:not([data-accent]) {
+  --f-garland: url('/festive/diwali-garland.svg');
+  --f-left: url('/festive/diwali-left.svg');
+  --f-right: url('/festive/diwali-right.svg');
+  --f-panel: url('/festive/diwali-panel.svg');
+  --f-footer: url('/festive/diwali-footer.svg');
 }
 
 /* ==========================================================================
-   PRIMARY CTA & NAV CTA TOP ORNAMENT (::before)
+   NAV BOTTOM GARLAND / ARCHITECTURAL TRIM
+   Keep twinkling micro-bulbs for Christmas & New Year; bespoke repeating SVG
+   trims for every other festival.
    ========================================================================== */
-html[data-skin="velvet"]:not([data-accent]) .btn-primary::before,
-html[data-skin="velvet"]:not([data-accent]) .nav-get::before {
+html[data-skin="velvet"][data-festival]:not([data-festival="christmas"]):not([data-festival="newyear"]):not([data-accent]) .garland-bulb {
+  display: none;
+}
+
+html[data-skin="velvet"][data-festival]:not([data-festival="christmas"]):not([data-festival="newyear"]):not([data-accent]) .festive-garland {
+  max-width: none;
+  padding: 0;
+  bottom: -11px;
+  height: 12px;
+  background-repeat: repeat-x;
+  background-size: 72px 12px;
+  background-image: var(--f-garland);
+}
+
+html[data-skin="velvet"][data-festival="freedom"]:not([data-accent]) .festive-garland {
+  bottom: -3px;
+  height: 5px;
+  background-size: 80px 5px;
+  box-shadow: 0 2px 10px rgba(255, 153, 51, 0.25);
+}
+
+html[data-skin="velvet"][data-festival="holi"]:not([data-accent]) .festive-garland {
+  bottom: -10px;
+  height: 11px;
+  background-size: 56px 11px;
+}
+
+/* ==========================================================================
+   ASPECT-LOCKED CTA CORNER STAMPS (::before) — Zero Stretching!
+   ========================================================================== */
+html[data-skin="velvet"]:not([data-accent]) .btn-primary::before {
   content: '';
   position: absolute;
-  left: 6%;
-  right: 6%;
-  top: -15px;
-  height: 24px;
+  left: 10px;
+  right: 10px;
+  top: -21px;
+  height: 32px;
   pointer-events: none;
   z-index: 4;
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.28));
+  background-image: var(--f-left), var(--f-right);
+  background-position: left bottom, right bottom;
+  background-size: auto 32px, auto 32px;
+  background-repeat: no-repeat, no-repeat;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));
   transform-origin: center bottom;
   transition: transform 280ms var(--spring-fast);
 }
 
-html[data-skin="velvet"]:not([data-accent]) .btn-primary:hover::before,
-html[data-skin="velvet"]:not([data-accent]) .nav-get:hover::before {
-  transform: translateY(-1.5px) scaleX(1.03);
+/* Compact header CTA keeps a crisp top rim glow rather than miniature corner specks */
+html[data-skin="velvet"]:not([data-accent]) .nav-get {
+  box-shadow: inset 0 2px 0 0 color-mix(in srgb, var(--festive-1, #F3D38C) 65%, rgba(255, 255, 255, 0.35));
 }
 
-html[data-skin="velvet"]:not([data-accent]) .btn-primary:active::before,
-html[data-skin="velvet"]:not([data-accent]) .nav-get:active::before {
-  transform: translateY(1px) scaleY(0.84);
+html[data-skin="velvet"]:not([data-accent]) .btn-primary:hover::before {
+  transform: translateY(-2px) scale(1.03);
 }
 
-/* 1. CHRISTMAS: Winter Knit Cap + Snow Drift + Evergreen Pine w/ Star */
-html[data-skin="velvet"]:not([data-accent]):not([data-festival]) .btn-primary::before,
-html[data-skin="velvet"]:not([data-accent]):not([data-festival]) .nav-get::before,
-html[data-skin="velvet"][data-festival="christmas"]:not([data-accent]) .btn-primary::before,
-html[data-skin="velvet"][data-festival="christmas"]:not([data-accent]) .nav-get::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 42' preserveAspectRatio='none'%3E%3Cpath d='M16 28 C18 14, 30 10, 40 18 L43 26 Z' fill='%23C21E3A'/%3E%3Ccircle cx='39' cy='14' r='4.2' fill='%23FFFFFF' stroke='%239FBBD8' stroke-width='0.9'/%3E%3Crect x='13' y='24' width='31' height='6.5' rx='3.2' fill='%23FFFFFF' stroke='%239FBBD8' stroke-width='0.9'/%3E%3Cpath d='M4 32 C16 23, 38 22, 62 28 C84 33, 108 22, 134 27 C156 31, 178 22, 200 26 C214 29, 232 23, 236 31 C238 35, 226 39, 212 35 C192 30, 172 39, 150 34 C124 29, 98 39, 76 34 C54 29, 26 39, 10 35 Z' fill='%23F7FAFF' stroke='%239FBBD8' stroke-width='1.1'/%3E%3Cpolygon points='210,10 198,25 222,25' fill='%23166534' stroke='%23F7FAFF' stroke-width='0.8'/%3E%3Cpolygon points='210,16 196,31 224,31' fill='%2314532D'/%3E%3Cpolygon points='210,2 212,7 217,7 213,10 214.5,14 210,11.5 205.5,14 207,10 203,7 208,7' fill='%23F3D38C'/%3E%3C/svg%3E");
+html[data-skin="velvet"]:not([data-accent]) .btn-primary:active::before {
+  transform: translateY(1px) scaleY(0.86);
 }
 
-/* 2. DIWALI: Glowing Twin Brass Diyas + Marigold Edge */
-html[data-skin="velvet"][data-festival="diwali"]:not([data-accent]) .btn-primary::before,
-html[data-skin="velvet"][data-festival="diwali"]:not([data-accent]) .nav-get::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 42' preserveAspectRatio='none'%3E%3Ccircle cx='28' cy='18' r='10' fill='%23FFD166' opacity='0.28'/%3E%3Cpath d='M28 10 C24.5 16.5, 24.5 23, 28 25 C31.5 23, 31.5 16.5, 28 10 Z' fill='%23FFF3B0'/%3E%3Cpath d='M16 25 L40 25 C38 33, 33 36, 28 36 C23 36, 18 33, 16 25 Z' fill='%23B45309' stroke='%23FFD166' stroke-width='1.1'/%3E%3Cpath d='M42 33 Q120 26 198 33' stroke='%23FFD166' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='120' cy='29' r='3.5' fill='%23FF8A2B' stroke='%23FFD166' stroke-width='1'/%3E%3Ccircle cx='212' cy='18' r='10' fill='%23FFD166' opacity='0.28'/%3E%3Cpath d='M212 10 C208.5 16.5, 208.5 23, 212 25 C215.5 23, 215.5 16.5, 212 10 Z' fill='%23FFF3B0'/%3E%3Cpath d='M200 25 L224 25 C222 33, 217 36, 212 36 C207 36, 202 33, 200 25 Z' fill='%23B45309' stroke='%23FFD166' stroke-width='1.1'/%3E%3C/svg%3E");
+/* Light Bone contrast boost so pale gold/cream strokes stay crisp on #F2EFE8 */
+html[data-theme="light"][data-skin="velvet"]:not([data-accent]) .festive-garland {
+  filter: contrast(1.2) saturate(1.22) drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.22));
 }
 
-/* 3. HOLI: Brass Pichkari Spray Arcs + Multi-Color Gulal Puffs */
-html[data-skin="velvet"][data-festival="holi"]:not([data-accent]) .btn-primary::before,
-html[data-skin="velvet"][data-festival="holi"]:not([data-accent]) .nav-get::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 42' preserveAspectRatio='none'%3E%3Crect x='14' y='23' width='22' height='7' rx='2' fill='%23FACC15' stroke='%23B45309' stroke-width='0.9'/%3E%3Crect x='36' y='25' width='8' height='3' fill='%23EAB308'/%3E%3Cpath d='M46 26 Q85 15 128 28 Q175 18 222 27' stroke='%2338BDF8' stroke-width='2.8' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='66' cy='21' r='6' fill='%23F43F5E'/%3E%3Ccircle cx='120' cy='26' r='8' fill='%23FACC15'/%3E%3Ccircle cx='178' cy='22' r='6.5' fill='%2334D399'/%3E%3Ccircle cx='212' cy='25' r='7.5' fill='%23A855F7'/%3E%3C/svg%3E");
-}
-
-/* 4. NEW YEAR: Champagne & Ice-Blue Starburst Peonies */
-html[data-skin="velvet"][data-festival="newyear"]:not([data-accent]) .btn-primary::before,
-html[data-skin="velvet"][data-festival="newyear"]:not([data-accent]) .nav-get::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 42' preserveAspectRatio='none'%3E%3Cpolygon points='28,7 31,18 42,21 31,24 28,35 25,24 14,21 25,18' fill='%23F5D061'/%3E%3Cpolygon points='212,7 215,18 226,21 215,24 212,35 209,24 198,21 209,18' fill='%2360A5FA'/%3E%3Cpath d='M44 31 Q120 25 196 31' stroke='%23E2E8F0' stroke-width='2' fill='none' stroke-dasharray='8 5'/%3E%3C/svg%3E");
-}
-
-/* 5. EID: Crescent Moon & Fanoos Lantern Crest */
-html[data-skin="velvet"][data-festival="eid"]:not([data-accent]) .btn-primary::before,
-html[data-skin="velvet"][data-festival="eid"]:not([data-accent]) .nav-get::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 42' preserveAspectRatio='none'%3E%3Cpath d='M28 11 A11 11 0 1 0 38 28 A8.5 8.5 0 1 1 28 11 Z' fill='%23FBBF24'/%3E%3Cpolygon points='46,16 48,20 52,21 48,22 46,26 44,22 40,21 44,20' fill='%2334D399'/%3E%3Crect x='204' y='12' width='12' height='16' rx='3' fill='%2334D399' stroke='%23FBBF24' stroke-width='1.1'/%3E%3Cpath d='M58 31 Q126 26 200 31' stroke='%23FBBF24' stroke-width='1.8' fill='none'/%3E%3C/svg%3E");
-}
-
-/* 6. FREEDOM / TRICOLOR: Fluttering Tiranga Silk Stripe + Ashoka Dot */
-html[data-skin="velvet"][data-festival="freedom"]:not([data-accent]) .btn-primary::before,
-html[data-skin="velvet"][data-festival="freedom"]:not([data-accent]) .nav-get::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 42' preserveAspectRatio='none'%3E%3Cpath d='M16 28 Q120 22 224 28' stroke='%23FF9933' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M16 31.6 Q120 25.6 224 31.6' stroke='%23FFFFFF' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M16 35.2 Q120 29.2 224 35.2' stroke='%23138808' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='120' cy='28.6' r='2.6' fill='none' stroke='%230A3D91' stroke-width='1.2'/%3E%3C/svg%3E");
-}
-
-/* 7. LANTERN / 8. SPRING */
-html[data-skin="velvet"][data-festival="lantern"]:not([data-accent]) .btn-primary::before,
-html[data-skin="velvet"][data-festival="lantern"]:not([data-accent]) .nav-get::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 42' preserveAspectRatio='none'%3E%3Crect x='22' y='11' width='16' height='19' rx='4' fill='%23FB923C' stroke='%23FDE047' stroke-width='1.2'/%3E%3Crect x='202' y='11' width='16' height='19' rx='4' fill='%23FB923C' stroke='%23FDE047' stroke-width='1.2'/%3E%3Cpath d='M42 31 Q120 27 198 31' stroke='%23FDE047' stroke-width='1.8' fill='none'/%3E%3C/svg%3E");
-}
-
-html[data-skin="velvet"][data-festival="spring"]:not([data-accent]) .btn-primary::before,
-html[data-skin="velvet"][data-festival="spring"]:not([data-accent]) .nav-get::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 42' preserveAspectRatio='none'%3E%3Cellipse cx='32' cy='26' rx='7' ry='4' transform='rotate(-22 32 26)' fill='%23FB7185'/%3E%3Cellipse cx='88' cy='29' rx='5.5' ry='3.2' transform='rotate(18 88 29)' fill='%23FDE047'/%3E%3Cellipse cx='158' cy='28' rx='6' ry='3.5' transform='rotate(-14 158 28)' fill='%23F9A8D4'/%3E%3Cellipse cx='210' cy='25' rx='7' ry='4' transform='rotate(24 210 25)' fill='%23FB7185'/%3E%3C/svg%3E");
+html[data-theme="light"][data-skin="velvet"]:not([data-accent]) .btn-primary::before,
+html[data-theme="light"][data-skin="velvet"]:not([data-accent]) .vault-unified::after,
+html[data-theme="light"][data-skin="velvet"]:not([data-accent]) .yours-strip::after {
+  filter: contrast(1.12) saturate(1.16) drop-shadow(0 2px 4px rgba(15, 23, 42, 0.24));
 }
 
 /* ==========================================================================
@@ -232,147 +278,57 @@ html[data-skin="velvet"]:not([data-accent]) .vault-unified::after,
 html[data-skin="velvet"]:not([data-accent]) .yours-strip::after {
   content: '';
   position: absolute;
-  left: 22px;
-  top: -22px;
-  width: min(260px, 50%);
-  height: 30px;
+  left: 20px;
+  top: -26px;
+  width: min(230px, 56%);
+  height: 48px;
   pointer-events: none;
   z-index: 4;
   background-repeat: no-repeat;
-  background-size: 100% 100%;
-  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.24));
-}
-
-/* Christmas Trees & Snow Drift on Cards + Footer Pines */
-html[data-skin="velvet"]:not([data-accent]):not([data-festival]) .vault-unified::after,
-html[data-skin="velvet"]:not([data-accent]):not([data-festival]) .yours-strip::after,
-html[data-skin="velvet"][data-festival="christmas"]:not([data-accent]) .vault-unified::after,
-html[data-skin="velvet"][data-festival="christmas"]:not([data-accent]) .yours-strip::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 44' preserveAspectRatio='none'%3E%3Cpolygon points='34,8 20,30 48,30' fill='%23166534'/%3E%3Cpolygon points='34,16 16,35 52,35' fill='%2314532D'/%3E%3Cpolygon points='34,1 36,6 41,6 37,9 38.5,13 34,10.5 29.5,13 31,9 27,6 32,6' fill='%23F3D38C'/%3E%3Cpolygon points='62,15 51,33 73,33' fill='%231B7A40'/%3E%3Ccircle cx='34' cy='25' r='2.2' fill='%23C21E3A'/%3E%3Ccircle cx='62' cy='26' r='2' fill='%23F3D38C'/%3E%3Cpath d='M4 35 C22 25, 58 26, 86 32 C116 38, 148 25, 184 31 C212 36, 238 28, 256 34 C258 37, 248 42, 232 39 C202 33, 168 42, 134 37 C100 32, 62 41, 30 37 C16 35, 6 40, 4 35 Z' fill='%23F7FAFF' stroke='%239FBBD8' stroke-width='1.1'/%3E%3C/svg%3E");
-}
-
-html[data-skin="velvet"]:not([data-accent]):not([data-festival]) .site-footer::before,
-html[data-skin="velvet"][data-festival="christmas"]:not([data-accent]) .site-footer::before {
-  content: '';
-  position: absolute;
-  right: clamp(20px, 5vw, 72px);
-  top: 0;
-  width: 120px;
-  height: 48px;
-  pointer-events: none;
-  opacity: 0.78;
-  background-repeat: no-repeat;
+  background-position: left bottom;
   background-size: contain;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 48'%3E%3Cpolygon points='32,8 14,44 50,44' fill='%23166534'/%3E%3Cpolygon points='66,2 44,44 88,44' fill='%2314532D'/%3E%3Cpolygon points='96,12 80,44 112,44' fill='%231B7A40'/%3E%3Cpolygon points='66,0 68,5 73,5 69,8 70.5,12 66,9.5 61.5,12 63,8 59,5 64,5' fill='%23F3D38C'/%3E%3C/svg%3E");
+  background-image: var(--f-panel);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28));
 }
 
-/* DIWALI: Lit Brass Diyas + Marigold Arch on Cards + Ceremonial Diya Row & Rangoli in Footer */
 html[data-skin="velvet"][data-festival="diwali"]:not([data-accent]) .vault-unified::after,
 html[data-skin="velvet"][data-festival="diwali"]:not([data-accent]) .yours-strip::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 44' preserveAspectRatio='none'%3E%3Cpath d='M26 7 C22 14, 22 20, 26 22 C30 20, 30 14, 26 7 Z' fill='%23FFF3B0'/%3E%3Cpath d='M13 22 L39 22 C37 31, 31 34, 26 34 C21 34, 15 31, 13 22 Z' fill='%23C95100' stroke='%23FFD166' stroke-width='1.2'/%3E%3Cpath d='M45 31 Q130 22 215 31' stroke='%23FFD166' stroke-width='2.2' fill='none'/%3E%3Ccircle cx='90' cy='27' r='4' fill='%23FF8A2B'/%3E%3Ccircle cx='130' cy='25' r='5' fill='%23FFD166'/%3E%3Ccircle cx='170' cy='27' r='4' fill='%23FB7185'/%3E%3Cpath d='M234 7 C230 14, 230 20, 234 22 C238 20, 238 14, 234 7 Z' fill='%23FFF3B0'/%3E%3Cpath d='M221 22 L247 22 C245 31, 239 34, 234 34 C229 34, 223 31, 221 22 Z' fill='%23C95100' stroke='%23FFD166' stroke-width='1.2'/%3E%3C/svg%3E");
-  filter: drop-shadow(0 0 10px rgba(255, 190, 70, 0.55));
+  filter: drop-shadow(0 0 10px rgba(255, 190, 70, 0.52));
 }
 
-html[data-skin="velvet"][data-festival="diwali"]:not([data-accent]) .site-footer::before {
-  content: '';
-  position: absolute;
-  left: clamp(20px, 5vw, 72px);
-  top: 10px;
-  width: 230px;
-  height: 44px;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 46'%3E%3C!-- Ceremonial Row of 3 Lit Diyas + Rangoli Crest --%3E%3Cg transform='translate(0,4)'%3E%3Cpath d='M28 6 C24 14, 24 21, 28 24 C32 21, 32 14, 28 6 Z' fill='%23FFF3B0'/%3E%3Cpath d='M12 24 L44 24 C42 35, 35 39, 28 39 C21 39, 14 35, 12 24 Z' fill='%23B45309' stroke='%23FFD166' stroke-width='1.4'/%3E%3Cpath d='M84 4 C80 12, 80 19, 84 22 C88 19, 88 12, 84 4 Z' fill='%23FFF3B0'/%3E%3Cpath d='M68 22 L100 22 C98 33, 91 37, 84 37 C77 37, 70 33, 68 22 Z' fill='%23C95100' stroke='%23FFD166' stroke-width='1.4'/%3E%3Cpath d='M140 6 C136 14, 136 21, 140 24 C144 21, 144 14, 140 6 Z' fill='%23FFF3B0'/%3E%3Cpath d='M124 24 L156 24 C154 35, 147 39, 140 39 C133 39, 126 35, 124 24 Z' fill='%23B45309' stroke='%23FFD166' stroke-width='1.4'/%3E%3C!-- Geometric Rangoli Medallion --%3E%3Ccircle cx='206' cy='22' r='16' fill='none' stroke='%23FFD166' stroke-width='1.4' stroke-dasharray='4 2'/%3E%3Cpolygon points='206,8 210,18 220,22 210,26 206,36 202,26 192,22 202,18' fill='%23FF8A2B' opacity='0.85'/%3E%3Ccircle cx='206' cy='22' r='3.5' fill='%23FFF3B0'/%3E%3C/g%3E%3C/svg%3E");
-  filter: drop-shadow(0 0 12px rgba(255, 190, 60, 0.55));
-}
-
-/* HOLI: Pichkari Spray + Gulal Bowl + Paint Splashes on Cards & Footer */
-html[data-skin="velvet"][data-festival="holi"]:not([data-accent]) .vault-unified::after,
-html[data-skin="velvet"][data-festival="holi"]:not([data-accent]) .yours-strip::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 44' preserveAspectRatio='none'%3E%3Crect x='10' y='16' width='36' height='10' rx='3' fill='%23FACC15' stroke='%23B45309' stroke-width='1.2'/%3E%3Crect x='46' y='19' width='12' height='4' fill='%23F59E0B'/%3E%3Cpath d='M60 21 Q125 6 196 24 Q224 14 252 22' stroke='%2338BDF8' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M68 25 Q138 14 220 26' stroke='%23F43F5E' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='98' cy='16' r='8' fill='%2334D399' opacity='0.92'/%3E%3Ccircle cx='148' cy='18' r='9' fill='%23F43F5E' opacity='0.92'/%3E%3Ccircle cx='202' cy='16' r='7.5' fill='%23A855F7' opacity='0.92'/%3E%3Ccircle cx='238' cy='21' r='6.5' fill='%23FACC15'/%3E%3C/svg%3E");
-}
-
-html[data-skin="velvet"][data-festival="holi"]:not([data-accent]) .site-footer::before {
-  content: '';
-  position: absolute;
-  left: clamp(20px, 5vw, 72px);
-  top: 8px;
-  width: 230px;
-  height: 48px;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 52'%3E%3C!-- Overflowing Gulal Paint Bucket + Brass Pichkari --%3E%3Cellipse cx='36' cy='22' rx='18' ry='6' fill='%23F43F5E'/%3E%3Cpath d='M18 22 L23 44 C26 48, 46 48, 49 44 L54 22 Z' fill='%2338BDF8' stroke='%23FACC15' stroke-width='1.5'/%3E%3Ccircle cx='30' cy='18' r='6' fill='%23FACC15'/%3E%3Ccircle cx='42' cy='19' r='5' fill='%2334D399'/%3E%3C!-- Tilted Brass Pichkari Spraying Arcs --%3E%3Cg transform='rotate(-14 110 30)'%3E%3Crect x='76' y='24' width='48' height='11' rx='3' fill='%23FACC15' stroke='%23B45309' stroke-width='1.4'/%3E%3Crect x='124' y='27' width='16' height='5' fill='%23D97706'/%3E%3C/g%3E%3Cpath d='M140 20 Q176 6 220 22' stroke='%23F43F5E' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M140 22 Q184 14 232 28' stroke='%2338BDF8' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='186' cy='14' r='7' fill='%23A855F7'/%3E%3Ccircle cx='216' cy='18' r='8' fill='%2334D399'/%3E%3Ccircle cx='228' cy='28' r='5' fill='%23FACC15'/%3E%3C/svg%3E");
-}
-
-/* NEW YEAR: Champagne & Ice-Blue Firework Peony Starbursts */
-html[data-skin="velvet"][data-festival="newyear"]:not([data-accent]) .vault-unified::after,
-html[data-skin="velvet"][data-festival="newyear"]:not([data-accent]) .yours-strip::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 44' preserveAspectRatio='none'%3E%3Cpolygon points='34,4 38,16 50,20 38,24 34,36 30,24 18,20 30,16' fill='%23F5D061'/%3E%3Ccircle cx='34' cy='20' r='14' fill='none' stroke='%2360A5FA' stroke-dasharray='3 4' stroke-width='1.4'/%3E%3Cpolygon points='226,4 230,16 242,20 230,24 226,36 222,24 210,20 222,16' fill='%2360A5FA'/%3E%3Ccircle cx='226' cy='20' r='14' fill='none' stroke='%23F5D061' stroke-dasharray='3 4' stroke-width='1.4'/%3E%3Cpath d='M52 28 Q130 22 208 28' stroke='%23E2E8F0' stroke-width='1.8' fill='none' stroke-dasharray='6 6'/%3E%3C/svg%3E");
-}
-
-html[data-skin="velvet"][data-festival="newyear"]:not([data-accent]) .site-footer::before {
+html[data-skin="velvet"]:not([data-accent]) .site-footer::before {
   content: '';
   position: absolute;
   right: clamp(20px, 5vw, 72px);
   top: 10px;
-  width: 140px;
-  height: 44px;
+  width: 190px;
+  height: 54px;
   pointer-events: none;
+  opacity: 0.86;
   background-repeat: no-repeat;
+  background-position: right top;
   background-size: contain;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 46'%3E%3Ccircle cx='36' cy='23' r='18' fill='none' stroke='%23F5D061' stroke-dasharray='3 5' stroke-width='1.5'/%3E%3Cpolygon points='36,5 39,19 52,23 39,27 36,41 33,27 20,23 33,19' fill='%23F5D061'/%3E%3Ccircle cx='104' cy='22' r='14' fill='none' stroke='%2360A5FA' stroke-dasharray='3 4' stroke-width='1.4'/%3E%3Cpolygon points='104,8 106.5,19 118,22 106.5,25 104,36 101.5,25 90,22 101.5,19' fill='%2360A5FA'/%3E%3C/svg%3E");
+  background-image: var(--f-footer);
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.28));
 }
 
-/* FREEDOM / TRICOLOR: Ashoka Chakra Architectural Medallion + Tiranga Pennants */
-html[data-skin="velvet"][data-festival="freedom"]:not([data-accent]) .vault-unified::after,
-html[data-skin="velvet"][data-festival="freedom"]:not([data-accent]) .yours-strip::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 44' preserveAspectRatio='none'%3E%3Crect x='14' y='21' width='180' height='4' fill='%23FF9933' rx='2'/%3E%3Crect x='14' y='25.5' width='180' height='4' fill='%23FFFFFF' rx='1'/%3E%3Crect x='14' y='30' width='180' height='4' fill='%23138808' rx='2'/%3E%3Ccircle cx='104' cy='27.5' r='3.5' fill='none' stroke='%230A3D91' stroke-width='1.2'/%3E%3C/svg%3E");
+html[data-skin="velvet"][data-festival="diwali"]:not([data-accent]) .site-footer::before,
+html[data-skin="velvet"][data-festival="holi"]:not([data-accent]) .site-footer::before,
+html[data-skin="velvet"][data-festival="freedom"]:not([data-accent]) .site-footer::before {
+  right: auto;
+  left: clamp(20px, 5vw, 72px);
+  background-position: left top;
 }
 
 html[data-skin="velvet"][data-festival="freedom"]:not([data-accent]) .site-footer::before {
-  content: '';
-  position: absolute;
-  left: clamp(20px, 5vw, 72px);
-  top: 10px;
-  width: 48px;
-  height: 48px;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%23FFFFFF' fill-opacity='0.94' stroke='%230A3D91' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%230A3D91'/%3E%3Cg stroke='%230A3D91' stroke-width='1.5'%3E%3Cline x1='32' y1='6' x2='32' y2='58'/%3E%3Cline x1='6' y1='32' x2='58' y2='32'/%3E%3Cline x1='13.6' y1='13.6' x2='50.4' y2='50.4'/%3E%3Cline x1='50.4' y1='13.6' x2='13.6' y2='50.4'/%3E%3Cline x1='22' y1='8' x2='42' y2='56'/%3E%3Cline x1='42' y1='8' x2='22' y2='56'/%3E%3Cline x1='8' y1='22' x2='56' y2='42'/%3E%3Cline x1='56' y1='22' x2='8' y2='42'/%3E%3C/g%3E%3C/svg%3E");
+  width: 50px;
+  height: 50px;
   filter: drop-shadow(0 4px 12px rgba(10, 61, 145, 0.25));
 }
 
-/* EID: Brass Fanoos Lantern + Crescent Crest in Footer & Cards */
-html[data-skin="velvet"][data-festival="eid"]:not([data-accent]) .vault-unified::after,
-html[data-skin="velvet"][data-festival="eid"]:not([data-accent]) .yours-strip::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 44' preserveAspectRatio='none'%3E%3Cpath d='M30 8 A12 12 0 1 0 42 26 A9.2 9.2 0 1 1 30 8 Z' fill='%23FBBF24'/%3E%3Cpolygon points='50,14 52,18 56,19 52,20 50,24 48,20 44,19 48,18' fill='%2334D399'/%3E%3Crect x='220' y='10' width='16' height='20' rx='4' fill='%23059669' stroke='%23FBBF24' stroke-width='1.3'/%3E%3C/svg%3E");
-}
-
-html[data-skin="velvet"][data-festival="eid"]:not([data-accent]) .site-footer::before {
-  content: '';
-  position: absolute;
-  right: clamp(20px, 5vw, 72px);
-  top: 10px;
-  width: 96px;
-  height: 44px;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 44'%3E%3Cpath d='M26 7 A13 13 0 1 0 39 29 A10 10 0 1 1 26 7 Z' fill='%23FBBF24'/%3E%3Crect x='62' y='10' width='18' height='24' rx='4' fill='%23059669' stroke='%23FBBF24' stroke-width='1.4'/%3E%3Ccircle cx='71' cy='22' r='4' fill='%23FEF08A'/%3E%3C/svg%3E");
-}
-
-/* LANTERN & SPRING Card Vignettes */
-html[data-skin="velvet"][data-festival="lantern"]:not([data-accent]) .vault-unified::after,
-html[data-skin="velvet"][data-festival="lantern"]:not([data-accent]) .yours-strip::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 44' preserveAspectRatio='none'%3E%3Crect x='22' y='8' width='16' height='22' rx='4' fill='%23FB923C' stroke='%23FDE047' stroke-width='1.2'/%3E%3Cpath d='M42 26 Q130 20 218 26' stroke='%23FDE047' stroke-width='1.6' fill='none'/%3E%3Crect x='222' y='8' width='16' height='22' rx='4' fill='%23FB923C' stroke='%23FDE047' stroke-width='1.2'/%3E%3C/svg%3E");
-}
-
-html[data-skin="velvet"][data-festival="spring"]:not([data-accent]) .vault-unified::after,
-html[data-skin="velvet"][data-festival="spring"]:not([data-accent]) .yours-strip::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 44' preserveAspectRatio='none'%3E%3Cellipse cx='34' cy='20' rx='8' ry='4.5' transform='rotate(-20 34 20)' fill='%23FB7185'/%3E%3Cellipse cx='96' cy='24' rx='6' ry='3.5' transform='rotate(16 96 24)' fill='%23FDE047'/%3E%3Cellipse cx='168' cy='22' rx='7' ry='4' transform='rotate(-14 168 22)' fill='%23F9A8D4'/%3E%3Cellipse cx='226' cy='20' rx='8' ry='4.5' transform='rotate(24 226 20)' fill='%23FB7185'/%3E%3C/svg%3E");
+html[data-skin="velvet"][data-festival="diwali"]:not([data-accent]) .site-footer::before {
+  width: 220px;
+  filter: drop-shadow(0 0 12px rgba(255, 190, 60, 0.52));
 }
 
 /* ==========================================================================
@@ -395,7 +351,31 @@ html[data-skin="velvet"]:not([data-accent]) .footer-wordmark {
   color: transparent;
 }
 
-/* MONUMENTAL TRICOLOR WORDMARK FOR REPUBLIC & INDEPENDENCE DAY (`freedom`) */
+/* Sankranti: Crisp Sky-Blue to Saffron-Gold Wordmark */
+html[data-skin="velvet"][data-festival="sankranti"]:not([data-accent]) .footer-wordmark {
+  background: linear-gradient(120deg, #38BDF8 0%, #FBBF24 46%, #F97316 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Baisakhi: Sunlit Harvest Gold to Emerald Leaf Wordmark */
+html[data-skin="velvet"][data-festival="baisakhi"]:not([data-accent]) .footer-wordmark {
+  background: linear-gradient(120deg, #FDE047 0%, #F59E0B 52%, #10B981 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Navratri: Bandhani Magenta to Aarti Gold to Plum Wordmark */
+html[data-skin="velvet"][data-festival="navratri"]:not([data-accent]) .footer-wordmark {
+  background: linear-gradient(120deg, #FBBF24 0%, #EC4899 52%, #A855F7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* MONUMENTAL TRICOLOR WORDMARK FOR REPUBLIC, INDEPENDENCE & GANDHI JAYANTI */
 html[data-skin="velvet"][data-festival="freedom"]:not([data-accent]) .footer-wordmark {
   background: linear-gradient(
     180deg,
@@ -413,7 +393,6 @@ html[data-skin="velvet"][data-festival="freedom"]:not([data-accent]) .footer-wor
   filter: drop-shadow(0 2px 12px rgba(10, 36, 99, 0.24));
 }
 
-/* On Light Bone theme, give Tricolor ORION an extra crisp dark outline halo so the White center band pops sharply */
 html[data-theme="light"][data-skin="velvet"][data-festival="freedom"]:not([data-accent]) .footer-wordmark {
   filter: drop-shadow(0 1px 0 rgba(10, 61, 145, 0.42)) drop-shadow(0 6px 18px rgba(15, 23, 42, 0.14));
 }

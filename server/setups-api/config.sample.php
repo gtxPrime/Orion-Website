@@ -14,8 +14,8 @@ return [
     // Public URL of the files/ folder, no trailing slash. The site downloads setups from here.
     'public_base' => 'https://api.orionlauncher.space/files',
 
-    // The site's community page. Share links (/s/<file>) show a preview card, then go here.
-    'site_url' => 'https://orionlauncher.space/setups/community',
+    // The unified setups storefront. Share links (/s/<file>) show a preview card, then go here.
+    'site_url' => 'https://orionlauncher.space/setups',
 
     // true only if this host sits behind Cloudflare (then the visitor's IP comes from CF-Connecting-IP).
     'behind_cloudflare' => false,

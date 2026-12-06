@@ -1,0 +1,733 @@
+---
+import '../styles/clock-fonts.css';
+import type { OrionFaceDef } from '../scripts/clockFacesEngine';
+
+interface Props {
+  face: OrionFaceDef;
+  active?: boolean;
+  extraClass?: string;
+}
+
+const { face, active = false, extraClass = '' } = Astro.props;
+---
+
+<article
+  class:list={['tile', 'clock-card', `is-${face.id}`, face.size && `is-${face.size}`, active && 'is-active', extraClass]}
+  data-face-card={face.id}
+  data-tilt-card
+>
+  <div class="face-wall" aria-hidden="true"></div>
+  <div class="face-stage" data-face-stage>
+    <div class="face-fit" data-face-fit>
+      {
+        face.id === 'flip' && (
+          <div class="flip">
+            <div class="flip-group">
+              <span class="flip-card" data-flip="h0">1</span>
+              <span class="flip-card" data-flip="h1">0</span>
+            </div>
+            <span class="flip-colon" aria-hidden="true">:</span>
+            <div class="flip-group">
+              <span class="flip-card" data-flip="m0">0</span>
+              <span class="flip-card" data-flip="m1">8</span>
+            </div>
+            <div class="flip-group is-small">
+              <span class="flip-card" data-flip="s0">0</span>
+              <span class="flip-card" data-flip="s1">0</span>
+            </div>
+          </div>
+        )
+      }
+
+      {
+        face.id === 'hand' && (
+          <div class="hand">
+            <div class="hand-main morph" data-morph="hand">ten past ten</div>
+            <div class="hand-day">
+              <span data-text="hand-day">Monday</span>
+              <svg class="hand-swoosh" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M3 9 C 30 4, 70 3, 117 6" fill="none" stroke="#F5C531" stroke-width="3.4" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+        )
+      }
+
+      {
+        face.id === 'rings' && (
+          <div class="rings">
+            <svg class="rings-svg" viewBox="0 0 200 200" aria-hidden="true">
+              <g transform="rotate(-90 100 100)" fill="none" stroke-linecap="round">
+                <circle cx="100" cy="100" r="88" stroke="rgba(242,239,232,.1)" stroke-width="10" />
+                <circle data-ring="s" cx="100" cy="100" r="88" stroke="#E0334E" stroke-width="10" pathLength="100" stroke-dasharray="0 100" />
+                <circle cx="100" cy="100" r="70" stroke="rgba(242,239,232,.1)" stroke-width="9" />
+                <circle data-ring="m" cx="100" cy="100" r="70" stroke="#F2EFE8" stroke-width="9" pathLength="100" stroke-dasharray="0 100" />
+                <circle cx="100" cy="100" r="54" stroke="rgba(242,239,232,.1)" stroke-width="7" />
+                <circle data-ring="h" cx="100" cy="100" r="54" stroke="rgba(242,239,232,.45)" stroke-width="7" pathLength="100" stroke-dasharray="0 100" />
+              </g>
+            </svg>
+            <div class="rings-core">
+              <span class="rings-time morph" data-morph="hm">10:08</span>
+              <span class="rings-sec morph" data-morph="ss">:00</span>
+            </div>
+          </div>
+        )
+      }
+
+      {
+        face.id === 'neon' && (
+          <div class="neon">
+            <span class="neon-spark" aria-hidden="true">✳</span>
+            <span class="neon-time morph" data-morph="hm">10:08</span>
+            <div class="neon-sub" data-text="neon-sub">am · monday</div>
+          </div>
+        )
+      }
+
+      {
+        face.id === 'sunmoon' && (
+          <div class="sunmoon">
+            <svg viewBox="0 0 220 112" class="sunmoon-arc" aria-hidden="true">
+              <path d="M28 106 A82 82 0 0 1 192 106" fill="none" stroke="rgba(242,239,232,.35)" stroke-width="1.6" stroke-dasharray="4 6" />
+              <path data-sun-progress d="M28 106 A82 82 0 0 1 192 106" fill="none" stroke="rgba(242,239,232,.85)" stroke-width="2.6" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" />
+              <line x1="14" y1="106" x2="206" y2="106" stroke="rgba(242,239,232,.5)" stroke-width="1.6" stroke-linecap="round" />
+              <g data-sun-orb>
+                <g data-sun-body>
+                  <circle r="21" fill="rgba(255,201,74,.22)" />
+                  {
+                    Array.from({ length: 8 }, (_, i) => (
+                      <line y1="-13.5" y2="-17.5" stroke="#FFC94A" stroke-width="2" stroke-linecap="round" transform={`rotate(${i * 45})`} />
+                    ))
+                  }
+                  <circle r="10" fill="#FFC94A" />
+                </g>
+                <g data-moon-body>
+                  <circle r="20" fill="rgba(242,239,232,.16)" />
+                  <path d="M0 -10 A10 10 0 1 0 9.3 3.7 A9 9 0 0 1 0 -10Z" fill="#F2EFE8" />
+                </g>
+              </g>
+            </svg>
+            <div class="sunmoon-time">
+              <span class="morph" data-morph="hm">10:08</span>
+              <span class="ampm" data-text="ampm">AM</span>
+            </div>
+            <div class="sunmoon-date" data-text="long-date">Monday, 1 December</div>
+          </div>
+        )
+      }
+
+      {
+        face.id === 'editorial' && (
+          <div class="editorial">
+            <div class="ed-day" data-text="ed-day">Monday</div>
+            <div class="ed-line">
+              <span class="ed-dash" aria-hidden="true"></span>
+              <span class="ed-time morph" data-morph="hm">10:08</span>
+              <span class="ed-meta" data-text="ed-meta">AM · 1 December</span>
+            </div>
+          </div>
+        )
+      }
+
+      {
+        face.id === 'masthead' && (
+          <div class="masthead">
+            <div class="mast-kicker" data-text="mast-kicker">NO. 337 · MONDAY EDITION</div>
+            <div class="mast-row">
+              <span class="mast-hour morph" data-morph="hh">10</span>
+              <div class="mast-side">
+                <span class="mast-min morph" data-morph="mm">08</span>
+                <span class="mast-date" data-text="short-date">1 DEC</span>
+                <span class="mast-ampm" data-text="ampm">AM</span>
+              </div>
+            </div>
+          </div>
+        )
+      }
+
+      {
+        face.id === 'sentence' && (
+          <div class="sentence">
+            <div class="sent-lead" data-text="sent-lead">it's eight past</div>
+            <div class="sent-main morph" data-morph="sent-main">ten.</div>
+            <div class="sent-tail" data-text="sent-tail">in the morning, monday</div>
+          </div>
+        )
+      }
+    </div>
+  </div>
+  <div class="clock-tag t-mono">
+    <span>{face.name}</span>
+    {face.id === 'flip' ? <span class="clock-sub" data-text="flip-date">MON 1 DEC</span> : <span class="clock-sub">{face.group}</span>}
+  </div>
+</article>
+
+<style>
+  .clock-card {
+    position: relative;
+    border-radius: 26px;
+    background: var(--surface-1);
+    box-shadow:
+      inset 0 1px 0 var(--inner-highlight),
+      0 0 0 1px var(--hairline);
+    overflow: hidden;
+    isolation: isolate;
+    min-width: 0;
+    contain: size;
+    display: flex;
+    flex-direction: column;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform var(--fx-default), box-shadow 300ms ease;
+  }
+
+  .clock-card:hover {
+    box-shadow:
+      inset 0 1px 0 var(--inner-highlight),
+      0 0 0 1px color-mix(in srgb, var(--accent) 40%, var(--hairline)),
+      0 24px 48px -24px rgba(0, 0, 0, 0.7);
+  }
+
+  .is-tall {
+    grid-row: span 2;
+  }
+
+  .is-wide {
+    grid-column: span 2;
+  }
+
+  @media (max-width: 1100px) {
+    .clock-card.is-masthead {
+      grid-column: span 2;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .clock-card {
+      border-radius: 22px;
+    }
+  }
+
+  .face-wall {
+    position: absolute;
+    inset: 0;
+    background: var(--wall, radial-gradient(120% 90% at 30% 10%, #2a2f3d, #0d0f14 70%));
+    z-index: -1;
+    transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .face-wall::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(130% 100% at 50% 0%, transparent 55%, rgba(0, 0, 0, 0.35));
+  }
+
+  .clock-card:hover .face-wall {
+    transform: scale(1.04);
+  }
+
+  .is-sunmoon { --wall: linear-gradient(180deg, #2c3d66 0%, #b8705a 72%, #e7a36a 100%); }
+  .is-editorial { --wall: radial-gradient(130% 110% at 0% 100%, #3a1f2a, #0f0a0c 70%); }
+  .is-masthead { --wall: radial-gradient(120% 120% at 0% 0%, #463d37, #121010 72%); }
+  .is-sentence { --wall: radial-gradient(120% 120% at 100% 100%, #2f5546, #0d1512 72%); }
+  .is-flip { --wall: radial-gradient(120% 100% at 30% 0%, #3a2a22, #0e0c0c 72%); }
+  .is-hand { --wall: radial-gradient(120% 110% at 20% 0%, #2c3138, #0f1114 72%); }
+  .is-rings { --wall: radial-gradient(110% 100% at 50% 50%, #2a1418, #0c0a0b 70%); }
+  .is-neon { --wall: radial-gradient(120% 110% at 50% 30%, #1d2a12, #070906 72%); }
+
+  .face-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px 18px 44px;
+    color: #f2efe8;
+    font-family: 'Bricolage Grotesque', var(--font-display, system-ui), sans-serif;
+    overflow: hidden;
+  }
+
+  .face-fit {
+    flex: none;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    transform: scale(var(--fit, 1));
+    transform-origin: center;
+    transition: transform 500ms cubic-bezier(0.34, 1.3, 0.64, 1);
+  }
+
+  .clock-tag {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(242, 239, 232, 0.82);
+    pointer-events: none;
+  }
+
+  .clock-tag > span:first-child {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .clock-sub {
+    opacity: 0.6;
+  }
+
+  .morph {
+    display: inline-flex;
+    white-space: pre;
+  }
+
+  :global(.morph-ch) {
+    position: relative;
+    display: inline-block;
+  }
+
+  :global(.morph-ch > i) {
+    font-style: inherit;
+    display: inline-block;
+  }
+
+  :global(.morph-ch > i.out) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    animation: morph-out 520ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  :global(.morph-ch > i.in) {
+    animation: morph-in 620ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  }
+
+  @keyframes morph-out {
+    to {
+      transform: translateY(-38%) scale(0.86);
+      filter: blur(6px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes morph-in {
+    from {
+      transform: translateY(42%) scale(0.86);
+      filter: blur(6px);
+      opacity: 0;
+    }
+  }
+
+  .editorial {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ed-day {
+    font-family: 'Clock Instrument Italic', Georgia, serif;
+    font-style: italic;
+    font-size: 84px;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: #f6efe6;
+    white-space: nowrap;
+  }
+
+  .ed-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 6px;
+    white-space: nowrap;
+  }
+
+  .ed-dash {
+    width: 22px;
+    height: 2px;
+    background: #ff7aa8;
+    align-self: center;
+  }
+
+  .ed-time {
+    font-family: 'Clock Instrument', Georgia, serif;
+    font-size: 30px;
+    line-height: 1;
+    color: #f6efe6;
+  }
+
+  .ed-meta {
+    font-family: 'Clock Instrument Italic', Georgia, serif;
+    font-style: italic;
+    font-size: 15px;
+    color: rgba(246, 239, 230, 0.72);
+  }
+
+  .sunmoon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .sunmoon-arc {
+    width: min(100%, 220px);
+    overflow: visible;
+  }
+
+  [data-sun-orb] {
+    transition: transform 900ms cubic-bezier(0.34, 1.2, 0.64, 1);
+  }
+
+  [data-sun-progress] {
+    transition: stroke-dasharray 900ms cubic-bezier(0.34, 1.2, 0.64, 1);
+  }
+
+  .sunmoon-time {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    margin-top: 2px;
+    font-size: 48px;
+    font-weight: 600;
+    line-height: 1;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .ampm {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding-bottom: 7px;
+    opacity: 0.85;
+  }
+
+  .sunmoon-date {
+    margin-top: 6px;
+    font-size: 13px;
+    opacity: 0.78;
+    font-family: 'Geist', system-ui, sans-serif;
+  }
+
+  .masthead {
+    padding: 10px 4px 8px;
+    border-top: 3px solid #f2efe8;
+    border-bottom: 1.5px solid #f2efe8;
+    position: relative;
+  }
+
+  .masthead::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 3px;
+    border-top: 0.75px solid #f2efe8;
+  }
+
+  .mast-kicker {
+    font-family: 'Geist', system-ui, sans-serif;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    opacity: 0.82;
+    white-space: nowrap;
+  }
+
+  .mast-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .mast-hour {
+    font-size: 118px;
+    font-weight: 800;
+    line-height: 0.92;
+    font-variation-settings: 'opsz' 96, 'wdth' 75;
+    letter-spacing: -0.02em;
+  }
+
+  .mast-side {
+    display: flex;
+    flex-direction: column;
+    padding-top: 14px;
+    gap: 2px;
+  }
+
+  .mast-min {
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1;
+    font-variation-settings: 'opsz' 96, 'wdth' 80;
+  }
+
+  .mast-date {
+    font-family: 'Geist', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  .mast-ampm {
+    font-family: 'Geist', system-ui, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    opacity: 0.7;
+  }
+
+  .sentence {
+    width: 100%;
+    padding: 0 6px;
+  }
+
+  .sent-lead {
+    font-size: 24px;
+    font-weight: 400;
+    opacity: 0.85;
+    white-space: nowrap;
+  }
+
+  .sent-main {
+    font-size: 58px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    font-variation-settings: 'opsz' 96, 'wdth' 88;
+  }
+
+  .sent-tail {
+    margin-top: 6px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 14px;
+    opacity: 0.65;
+  }
+
+  .flip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    perspective: 600px;
+  }
+
+  .flip-group {
+    display: flex;
+    gap: 6px;
+  }
+
+  .flip-group.is-small {
+    margin-left: 10px;
+  }
+
+  .flip-card {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 84px;
+    border-radius: 13px;
+    background: linear-gradient(180deg, #2b2c34 0%, #23242b 50%, #1a1b21 50%, #15161b 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+      0 10px 22px -10px rgba(0, 0, 0, 0.8);
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    font-size: 58px;
+    font-weight: 800;
+    line-height: 1;
+    color: #f2efe8;
+    font-variant-numeric: tabular-nums;
+    transition: background 700ms ease;
+  }
+
+  .flip-card::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.75);
+  }
+
+  .flip-group.is-small .flip-card {
+    width: 36px;
+    height: 50px;
+    border-radius: 9px;
+    font-size: 32px;
+    color: rgba(242, 239, 232, 0.72);
+  }
+
+  .flip-card.is-flipping {
+    animation: flip-down 560ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+
+  .flip-card.is-hot {
+    background: linear-gradient(180deg, #e2384f 0%, #d12d44 50%, #b8243a 50%, #a31f33 100%);
+  }
+
+  @keyframes flip-down {
+    0% { transform: rotateX(80deg); filter: brightness(1.6); }
+    60% { transform: rotateX(-8deg); }
+    100% { transform: rotateX(0); filter: none; }
+  }
+
+  .flip-colon {
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    font-size: 44px;
+    font-weight: 300;
+    color: rgba(242, 239, 232, 0.45);
+    margin-top: -6px;
+  }
+
+  .hand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hand-main {
+    font-family: 'Clock Caveat Brush', 'Caveat Brush', cursive;
+    font-size: 64px;
+    line-height: 1;
+    color: #fbf6e6;
+    white-space: pre;
+    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
+  }
+
+  .hand-main :global(.morph-ch) {
+    white-space: pre;
+  }
+
+  .hand-day {
+    position: relative;
+    margin: 4px 0 0 6px;
+    font-family: 'Clock Caveat', 'Caveat', cursive;
+    font-weight: 600;
+    font-size: 24px;
+    color: rgba(251, 246, 230, 0.85);
+  }
+
+  .hand-swoosh {
+    position: absolute;
+    left: -6px;
+    bottom: -9px;
+    width: calc(100% + 20px);
+    height: 12px;
+  }
+
+  .rings {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    display: grid;
+    place-items: center;
+  }
+
+  .rings-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 10px rgba(224, 51, 78, 0.18));
+  }
+
+  .rings-svg [data-ring] {
+    transition: stroke-dasharray 700ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+
+  .rings-core {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+  }
+
+  .rings-time {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .rings-sec {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e0334e;
+  }
+
+  .neon {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #d7ff4a;
+  }
+
+  .neon-time {
+    font-family: 'Clock Caveat', 'Caveat', cursive;
+    font-weight: 700;
+    font-size: 96px;
+    line-height: 0.95;
+    padding: 0 6px;
+    text-shadow:
+      0 0 6px rgba(215, 255, 74, 0.9),
+      0 0 18px rgba(170, 230, 40, 0.65),
+      0 0 42px rgba(140, 210, 30, 0.45);
+  }
+
+  .neon-sub {
+    font-family: 'Clock Caveat', 'Caveat', cursive;
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    opacity: 0.85;
+    text-shadow: 0 0 10px rgba(215, 255, 74, 0.6);
+  }
+
+  .neon-spark {
+    position: absolute;
+    top: -16px;
+    right: -2px;
+    font-size: 24px;
+    text-shadow: 0 0 10px rgba(215, 255, 74, 0.8);
+    animation: neon-flicker 4.2s steps(1) infinite;
+  }
+
+  @keyframes neon-flicker {
+    0%, 47%, 50%, 53%, 100% { opacity: 1; }
+    48% { opacity: 0.25; }
+    52% { opacity: 0.4; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.morph-ch > i.out),
+    :global(.morph-ch > i.in) {
+      animation: none;
+    }
+    :global(.morph-ch > i.out) {
+      display: none;
+    }
+    [data-sun-orb],
+    [data-sun-progress],
+    .rings-svg [data-ring] {
+      transition: none;
+    }
+    .flip-card.is-flipping,
+    .neon-spark {
+      animation: none;
+    }
+  }
+</style>

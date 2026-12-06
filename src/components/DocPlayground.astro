@@ -1,9 +1,11 @@
 ---
 import '../styles/clock-fonts.css';
 import PrimeGem from './PrimeGem.astro';
+import ClockFaceCard from './ClockFaceCard.astro';
 import { ICON_SHAPES } from '../scripts/iconShapes';
 import { DRAWER_TRANSITIONS } from '../scripts/drawerScreen';
 import { CLOCK_COLORS, CLOCK_STYLES, CLOCK_SUBJECTS } from '../scripts/depthClockPainter';
+import { CURATED_FACE_RENDERS, ORION_CLOCK_FACES } from '../scripts/clockFacesEngine';
 
 interface Props {
   kind:
@@ -25,10 +27,10 @@ const { kind } = Astro.props;
 
 const layoutBrandIcons = ['youtube', 'spotify', 'camera', 'maps', 'chrome', 'gmail', 'notes', 'settings'];
 
-const clockFaceGallery = Array.from({ length: 26 }, (_, i) => ({
+const clockFaceGallery = CURATED_FACE_RENDERS.map((src, i) => ({
   id: i,
-  src: `/faces/face-${String(i).padStart(2, '0')}.webp`,
-  label: `Clock face ${String(i + 1).padStart(2, '0')}`,
+  src,
+  label: `Clock face render ${i + 1}`,
 }));
 
 const freeShapes = new Set(['squircle', 'circle', 'square']);
@@ -180,10 +182,18 @@ const flexSwatches = [
         </span>
       </div>
 
-      <div class="lab-bar">
+      <div class="lab-sliders-grid">
+        <label class="lab-slider t-mono">
+          <span>Width <output data-clock-w-val>86%</output></span>
+          <input type="range" min="25" max="100" value="86" data-clock-width />
+        </label>
+        <label class="lab-slider t-mono">
+          <span>Height <output data-clock-h-val>40%</output></span>
+          <input type="range" min="8" max="70" value="40" data-clock-height />
+        </label>
         <label class="lab-slider t-mono">
           <span>Clock Y</span>
-          <input type="range" min="10" max="58" value="16" data-clock-y />
+          <input type="range" min="6" max="58" value="16" data-clock-y />
         </label>
         <label class="lab-slider t-mono">
           <span>Bg blur (Subject sharp)</span>
@@ -193,7 +203,8 @@ const flexSwatches = [
 
       <!-- Mobile-only interactive Studio canvas (on desktop >=1160px, right 3D Phone Twin mirrors this live) -->
       <div class="mob-shot-preview mob-studio-frame">
-        <canvas width="360" height="800" class="mob-studio-canvas" data-doc-studio-mob-canvas aria-label="Live Depth Clock Studio preview"></canvas>
+        <canvas width="360" height="800" class="mob-studio-canvas" data-doc-studio-mob-canvas aria-label="Live Depth Clock Studio preview. Drag vertically to position clock."></canvas>
+        <span class="mob-drag-hint t-mono" aria-hidden="true">↕ drag clock</span>
       </div>
 
       <div class="prime-draft-bar" data-use-free-bar hidden>
@@ -207,87 +218,40 @@ const flexSwatches = [
 {
   kind === 'clock-styles' && (
     <div class="lab-clean" data-lab="clock-styles">
-      <div class="lab-seg">
-        <button type="button" class="lab-pill is-active" data-cstyle="analog">Analog</button>
-        <button type="button" class="lab-pill" data-cstyle="flip" data-tier-item="prime">
-          <span>Flip</span><PrimeGem size={11} />
-        </button>
-        <button type="button" class="lab-pill" data-cstyle="words" data-tier-item="prime">
-          <span>Words</span><PrimeGem size={11} />
-        </button>
-        <button type="button" class="lab-pill" data-cstyle="digital">Digital</button>
+      <div class="lab-seg" role="group" aria-label="Choose a live clock face">
+        {
+          ORION_CLOCK_FACES.map((f, i) => (
+            <button
+              type="button"
+              class:list={['lab-pill', i === 0 && 'is-active']}
+              data-doc-face-btn={f.id}
+            >
+              {f.name}
+            </button>
+          ))
+        }
       </div>
 
-      <div class="cstyle-stage" data-cstyle-stage="analog">
-        <!-- Swiss-Braun 60-tick Analog Dial -->
-        <div class="cs-face face-analog" aria-hidden="true">
-          <svg viewBox="0 0 140 140" class="analog-svg">
-            <circle cx="70" cy="70" r="62" stroke="var(--hairline)" stroke-width="1.3" fill="none" />
-            {
-              Array.from({ length: 60 }, (_, i) => {
-                const isHour = i % 5 === 0;
-                const a = (i * 6 * Math.PI) / 180;
-                const r1 = isHour ? 52 : 56;
-                const r2 = 59.5;
-                return (
-                  <line
-                    x1={(70 + r1 * Math.sin(a)).toFixed(1)}
-                    y1={(70 - r1 * Math.cos(a)).toFixed(1)}
-                    x2={(70 + r2 * Math.sin(a)).toFixed(1)}
-                    y2={(70 - r2 * Math.cos(a)).toFixed(1)}
-                    stroke={isHour ? 'var(--text-dim)' : 'var(--text-mute)'}
-                    stroke-width={i % 15 === 0 ? 2 : isHour ? 1.2 : 0.7}
-                    opacity={isHour ? 0.9 : 0.4}
-                  />
-                );
-              })
-            }
-            <line x1="70" y1="70" x2="70" y2="38" stroke="var(--text)" stroke-width="3" stroke-linecap="round" transform="rotate(-70 70 70)" />
-            <line x1="70" y1="70" x2="70" y2="26" stroke="var(--text)" stroke-width="2" stroke-linecap="round" transform="rotate(38 70 70)" />
-            <line data-analog-sec x1="70" y1="80" x2="70" y2="20" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" transform="rotate(140 70 70)" />
-            <circle cx="70" cy="70" r="3" fill="var(--accent)" />
-          </svg>
-        </div>
-
-        <div class="cs-face face-flip" aria-hidden="true">
-          <span class="flap-card t-display" data-live-hh>09</span>
-          <span class="flap-colon t-display">:</span>
-          <span class="flap-card t-display" data-live-mm>06</span>
-          <span class="flap-card flap-sm t-mono" data-live-ss>42</span>
-        </div>
-
-        <div class="cs-face face-words" aria-hidden="true">
-          <div class="word-card">
-            <span class="wc-top">one</span>
-            <strong class="wc-mid">forty-nine</strong>
-            <span class="wc-bot">fri 4 dec</span>
-          </div>
-          <div class="word-card is-alt">
-            <strong class="wc-script">ten to two</strong>
-            <span class="wc-bot">Friday</span>
-          </div>
-        </div>
-
-        <div class="cs-face face-digital t-display">
-          <span data-live-hh>09</span>:<span data-live-mm>06</span><span class="live-ss t-mono" data-live-ss>42</span>
-        </div>
-
-        <div class="cs-meta">
-          <span class="cs-pill">22°C Clear</span>
-          <span class="cs-sub" data-cstyle-subtext>Smart line · Spotify — Midnight City</span>
-        </div>
+      <div class="docs-faces-stage" data-docs-faces-stage data-active-face="rings">
+        {
+          ORION_CLOCK_FACES.map((f, i) => (
+            <div class:list={['docs-face-slot', i === 0 && 'is-shown']} data-docs-face-slot={f.id}>
+              <ClockFaceCard face={f} extraClass="docs-face-tile" />
+            </div>
+          ))
+        }
       </div>
 
       <div class="faces-reel-wrap">
         <div class="faces-reel-head t-mono">
-          <span>26 CLASSIC &amp; DESIGNER CLOCK RENDERS (60+ TOTAL IN APP)</span>
+          <span>18 SIGNATURE APP FACE RENDERS (40+ TOTAL IN APP)</span>
           <span>SCROLL →</span>
         </div>
         <div class="faces-reel" role="list" aria-label="Orion clock face gallery">
           {
             clockFaceGallery.map((f) => (
-              <div class="face-thumb" role="listitem">
-                <img src={f.src} alt={f.label} width="108" height="240" />
+              <div class="face-pill-card" role="listitem">
+                <img src={f.src} alt={f.label} loading="lazy" decoding="async" height="52" />
               </div>
             ))
           }
@@ -632,8 +596,45 @@ const flexSwatches = [
     display: block;
   }
   .mob-studio-frame {
+    position: relative;
     aspect-ratio: 9 / 20;
     border: 1px solid var(--hairline);
+    touch-action: none;
+  }
+  .mob-studio-canvas {
+    cursor: grab;
+  }
+  .mob-studio-canvas:active {
+    cursor: grabbing;
+  }
+  .mob-drag-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 16%;
+    transform: translateX(-50%);
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.56);
+    color: #f2efe8;
+    font-size: 10px;
+    pointer-events: none;
+    transition: opacity 250ms ease;
+  }
+  .mob-drag-hint.is-gone {
+    opacity: 0;
+  }
+  .lab-sliders-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+  }
+  .lab-sliders-grid .lab-slider {
+    justify-content: space-between;
+  }
+  @media (max-width: 560px) {
+    .lab-sliders-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   @media (max-width: 1159px) {
     .mob-shot-preview {
@@ -697,19 +698,37 @@ const flexSwatches = [
     scroll-snap-type: x proximity;
     scrollbar-width: thin;
   }
-  .face-thumb {
-    flex: 0 0 82px;
-    aspect-ratio: 9 / 20;
-    border-radius: 12px;
-    overflow: hidden;
+  .docs-faces-stage {
+    position: relative;
+  }
+  .docs-face-slot {
+    display: none;
+  }
+  .docs-face-slot.is-shown {
+    display: block;
+  }
+  .docs-face-slot :global(.docs-face-tile) {
+    height: 256px;
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .face-pill-card {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    border-radius: 16px;
     border: 1px solid var(--hairline);
-    background: #0d0e12;
+    background: radial-gradient(120% 120% at 30% 10%, #242834, #0d0f14 78%);
     scroll-snap-align: start;
   }
-  .face-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .face-pill-card img {
+    height: 52px;
+    width: auto;
+    max-width: none;
+    object-fit: contain;
     display: block;
   }
 
@@ -833,40 +852,7 @@ const flexSwatches = [
   .ls-az { font-size: 10px; color: var(--accent); }
   .ls-search { font-size: 11px; color: var(--text-mute); }
 
-  /* Swiss-Braun Clock Showcase */
-  .cstyle-stage {
-    padding: 20px;
-    border-radius: var(--r-m);
-    background: var(--surface-1);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-  .cs-face { display: none; align-items: center; justify-content: center; min-height: 92px; gap: 8px; }
-  [data-cstyle-stage='analog'] .face-analog { display: flex; }
-  .analog-svg { width: 108px; height: 108px; }
-  [data-cstyle-stage='flip'] .face-flip { display: flex; gap: 6px; align-items: center; }
-  .flap-card {
-    position: relative; padding: 8px 14px; border-radius: 8px; background: var(--bg);
-    border: 1px solid var(--hairline); font-size: 32px; line-height: 1;
-  }
-  .flap-card.flap-sm { font-size: 15px; padding: 7px 9px; color: var(--accent); }
-  .flap-colon { font-size: 28px; color: var(--accent); }
-  [data-cstyle-stage='words'] .face-words { display: flex; gap: 10px; flex-wrap: wrap; }
-  .word-card {
-    padding: 10px 14px; border-radius: 10px; background: #f4efe6; color: #2b1610;
-    display: flex; flex-direction: column; min-width: 124px;
-  }
-  .word-card.is-alt { background: #16181f; color: #ef4444; justify-content: center; }
-  .wc-top { font-size: 11px; color: #8c2d19; }
-  .wc-mid { font-size: 16px; }
-  .wc-script { font-style: italic; font-size: 16px; }
-  .wc-bot { font-size: 10px; opacity: 0.65; margin-top: 2px; }
-  [data-cstyle-stage='digital'] .face-digital { display: flex; font-size: 48px; line-height: 1; }
-  .live-ss { font-size: 14px; color: var(--accent); align-self: flex-end; margin-bottom: 6px; }
-  .cs-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--text-mute); }
-  .cs-pill { padding: 2px 8px; border-radius: var(--r-pill); border: 1px solid var(--hairline); color: var(--text-dim); }
+  /* Interactive layouts stage transitions cleanly via CSS Grid */
 
   /* Search & Scribe */
   .us-box { display: flex; flex-direction: column; gap: 8px; }
@@ -912,6 +898,7 @@ const flexSwatches = [
   import { DEMO_STROKES, recognizeGesture, type GestureId } from './ScribeRecognizer';
   import { playTickSfx } from '../scripts/soundfx';
   import { createDepthClockPainter, CLOCK_SUBJECTS, type DepthLayerMode } from '../scripts/depthClockPainter';
+  import { initClockFaces } from '../scripts/clockFacesEngine';
 
   function emitDocPhone(payload: Record<string, unknown>) {
     window.dispatchEvent(new CustomEvent('orion:doc-phone', { detail: payload }));
@@ -929,17 +916,24 @@ const flexSwatches = [
     });
   });
 
-  // 2. Depth Clock & Studio (Shared painter drives Desktop 3D Phone + Mobile Canvas)
+  // 2. Depth Clock & Studio (Shared painter drives Desktop 3D Phone + Mobile Drag Canvas)
+  const clockWidthInput = document.querySelector<HTMLInputElement>('[data-clock-width]');
+  const clockHeightInput = document.querySelector<HTMLInputElement>('[data-clock-height]');
+  const clockWVal = document.querySelector<HTMLOutputElement>('[data-clock-w-val]');
+  const clockHVal = document.querySelector<HTMLOutputElement>('[data-clock-h-val]');
   const clockYInput = document.querySelector<HTMLInputElement>('[data-clock-y]');
   const wpBlur = document.querySelector<HTMLInputElement>('[data-wp-blur]');
   const mobStudioCanvas = document.querySelector<HTMLCanvasElement>('[data-doc-studio-mob-canvas]');
+  const mobDragHint = document.querySelector<HTMLElement>('.mob-drag-hint');
   const useFreeBar = document.querySelector<HTMLElement>('[data-use-free-bar]');
   const useFreeBtn = document.querySelector<HTMLButtonElement>('[data-use-free-btn]');
 
   let clockSubject = 'zen';
   let fitMode: DepthLayerMode = 'fit';
   let clockStyleId: string | undefined = 'brush';
-  let clockColor: string | undefined = undefined;
+  let clockColor: string | undefined = '#2A2926';
+  let clockWidthPct = 86;
+  let clockHeightPct = 40;
   let clockYCaused = false;
   let activeTier = 'all';
 
@@ -957,12 +951,16 @@ const flexSwatches = [
       mode: fitMode,
       styleId: clockStyleId,
       color: clockColor,
+      widthPct: clockWidthPct,
+      heightPct: clockHeightPct,
       clockY: clockYCaused ? Number(clockYInput?.value || 16) : undefined,
       wpBlur: Number(wpBlur?.value || 0),
     });
   }
 
   function syncStudio(emit = true) {
+    if (clockWVal) clockWVal.textContent = `${clockWidthPct}%`;
+    if (clockHVal) clockHVal.textContent = `${clockHeightPct}%`;
     paintMobileStudio();
     if (useFreeBar) {
       useFreeBar.hidden = !(activeTier === 'free' && fitMode === 'fit');
@@ -974,6 +972,8 @@ const flexSwatches = [
         fitMode,
         clockStyleId,
         clockColor,
+        clockWidthPct,
+        clockHeightPct,
         clockY: clockYCaused ? Number(clockYInput?.value || 16) : undefined,
         wpBlur: Number(wpBlur?.value || 0),
       });
@@ -985,12 +985,21 @@ const flexSwatches = [
       clockSubject = btn.dataset.clockSubject || 'zen';
       const subDef = CLOCK_SUBJECTS.find((s) => s.id === clockSubject);
       document.querySelectorAll('[data-clock-subject]').forEach((b) => b.classList.toggle('is-active', b === btn));
-      // For community setups, default cleanly to their real captured home unless user picks font/blur
-      if (subDef?.setupShotUrl) {
-        clockStyleId = undefined;
-        clockColor = undefined;
-      } else {
-        clockStyleId = clockStyleId || 'brush';
+      if (subDef) {
+        clockStyleId = subDef.defaultStyle;
+        clockColor = subDef.defaultColor;
+        clockWidthPct = subDef.defaultWidth;
+        clockHeightPct = subDef.defaultHeight;
+        clockYCaused = false;
+        if (clockWidthInput) clockWidthInput.value = String(subDef.defaultWidth);
+        if (clockHeightInput) clockHeightInput.value = String(subDef.defaultHeight);
+        if (clockYInput) clockYInput.value = String(subDef.defaultFitY);
+        document.querySelectorAll<HTMLButtonElement>('[data-clock-style]').forEach((b) =>
+          b.classList.toggle('is-active', b.dataset.clockStyle === subDef.defaultStyle)
+        );
+        document.querySelectorAll<HTMLButtonElement>('[data-clock-color]').forEach((b) =>
+          b.classList.toggle('is-active', b.dataset.clockColor?.toUpperCase() === subDef.defaultColor.toUpperCase())
+        );
       }
       playTickSfx(540, 0.02);
       syncStudio(true);
@@ -1002,7 +1011,6 @@ const flexSwatches = [
       fitMode = (btn.dataset.depthMode as DepthLayerMode) || 'fit';
       document.querySelectorAll('[data-depth-mode]').forEach((b) => b.classList.toggle('is-active', b === btn));
       clockYCaused = false;
-      clockStyleId = clockStyleId || 'brush';
       playTickSfx(540, 0.02);
       syncStudio(true);
     });
@@ -1038,45 +1046,61 @@ const flexSwatches = [
     syncStudio(false);
   });
 
+  clockWidthInput?.addEventListener('input', () => {
+    clockWidthPct = Number(clockWidthInput.value || 86);
+    syncStudio(true);
+  });
+  clockHeightInput?.addEventListener('input', () => {
+    clockHeightPct = Number(clockHeightInput.value || 40);
+    syncStudio(true);
+  });
   clockYInput?.addEventListener('input', () => {
     clockYCaused = true;
-    clockStyleId = clockStyleId || 'brush';
     syncStudio(true);
   });
   wpBlur?.addEventListener('input', () => syncStudio(true));
-  if (mobStudioCanvas) requestAnimationFrame(() => paintMobileStudio());
 
-  // 3. Swiss Clock Styles
-  const cStage = document.querySelector<HTMLElement>('[data-cstyle-stage]');
-  const cSub = document.querySelector<HTMLElement>('[data-cstyle-subtext]');
-  const styleSamples: Record<string, string> = {
-    analog: 'Smart line · Spotify — Midnight City',
-    flip: 'Split-flap display with live seconds',
-    words: 'Words typography · Editorial faces',
-    digital: 'Clean digital · Alarm 07:00',
-  };
-  document.querySelectorAll<HTMLButtonElement>('[data-cstyle]').forEach((btn) => {
+  if (mobStudioCanvas) {
+    let mDrag = false;
+    let startY = 0;
+    let startPct = 16;
+    mobStudioCanvas.addEventListener('pointerdown', (e) => {
+      mDrag = true;
+      clockYCaused = true;
+      startY = e.clientY;
+      startPct = Number(clockYInput?.value || 16);
+      mobStudioCanvas.setPointerCapture(e.pointerId);
+      mobDragHint?.classList.add('is-gone');
+    });
+    mobStudioCanvas.addEventListener('pointermove', (e) => {
+      if (!mDrag) return;
+      const rect = mobStudioCanvas.getBoundingClientRect();
+      const deltaPct = ((e.clientY - startY) / Math.max(1, rect.height)) * 100;
+      const clamped = Math.max(6, Math.min(58, Math.round(startPct + deltaPct)));
+      if (clockYInput) clockYInput.value = String(clamped);
+      syncStudio(true);
+    });
+    const endMobDrag = () => { mDrag = false; };
+    mobStudioCanvas.addEventListener('pointerup', endMobDrag);
+    mobStudioCanvas.addEventListener('pointercancel', endMobDrag);
+    requestAnimationFrame(() => paintMobileStudio());
+  }
+
+  // 3. Live Morphing Clock Faces Showcase (shared engine with homepage)
+  const docsFacesStage = document.querySelector<HTMLElement>('[data-docs-faces-stage]');
+  const docsFacesApi = docsFacesStage ? initClockFaces(docsFacesStage, docsFacesStage) : null;
+  document.querySelectorAll<HTMLButtonElement>('[data-doc-face-btn]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const id = btn.dataset.cstyle || 'analog';
-      document.querySelectorAll('[data-cstyle]').forEach((b) => b.classList.toggle('is-active', b === btn));
-      if (cStage) cStage.dataset.cstyleStage = id;
-      if (cSub) cSub.textContent = styleSamples[id] || styleSamples.analog;
+      const id = btn.dataset.docFaceBtn || 'rings';
+      document.querySelectorAll('[data-doc-face-btn]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      document.querySelectorAll<HTMLElement>('[data-docs-face-slot]').forEach((slot) => {
+        slot.classList.toggle('is-shown', slot.dataset.docsFaceSlot === id);
+      });
+      if (docsFacesStage) docsFacesStage.dataset.activeFace = id;
       playTickSfx(560, 0.02);
+      requestAnimationFrame(() => docsFacesApi?.fitAll());
     });
   });
-
-  const liveClockTimer = window.setInterval(() => {
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    const ss = String(now.getSeconds()).padStart(2, '0');
-    document.querySelectorAll('[data-live-hh]').forEach((el) => (el.textContent = hh));
-    document.querySelectorAll('[data-live-mm]').forEach((el) => (el.textContent = mm));
-    document.querySelectorAll('[data-live-ss]').forEach((el) => (el.textContent = ss));
-    const secLine = document.querySelector('[data-analog-sec]');
-    if (secLine) secLine.setAttribute('transform', `rotate(${now.getSeconds() * 6} 70 70)`);
-  }, 1000);
-  window.addEventListener('pagehide', () => clearInterval(liveClockTimer));
 
   // 4. App Drawer Switcher
   const dCap = document.querySelector<HTMLElement>('[data-drawer-cap]');

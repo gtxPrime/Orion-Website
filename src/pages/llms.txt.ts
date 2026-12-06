@@ -1,6 +1,5 @@
 import type { APIRoute } from 'astro';
 import { DOC_CHAPTERS } from '../data/orionGuideData';
-import { SETUPS_CATALOG } from '../data/setupsCatalog';
 
 export const GET: APIRoute = ({ site }) => {
   const origin = site ? site.toString().replace(/\/$/, '') : 'https://orionlauncher.space';
@@ -21,18 +20,12 @@ export const GET: APIRoute = ({ site }) => {
     '## Primary Pages',
     `- [Overview & Interactive Showcase](${origin}/): Live Scribe drawing demo, page transitions, icon geometry & density tester, 5 live clocks, App Lock vault, Material You theming.`,
     `- [Interactive User Guide (v2.5.1)](${origin}/docs): 18 chapters, 84-setting reference across 12 categories, Free vs Prime matrix, and OEM troubleshooting.`,
-    `- [Community Setup Archive Store](${origin}/setups): Browse, filter, compare, and download real community \`.orion\` setups (${SETUPS_CATALOG.length} indexed).`,
-    `- [Orion Setup Studio](${origin}/setups/submit): Drop any \`.orion\` archive to strip personal app data, extract specs, preview cards, and publish.`,
+    `- [Orion Setups Storefront](${origin}/setups): Live unified archive of community \`.orion\` setups and \`.odock\` looks, automatic Prime feature badges, and clickable \`@creator\` profiles (\`${origin}/setups?creator=handle\`).`,
+    `- [Orion Setup Studio](${origin}/setups/submit): Drop any \`.orion\` or \`.odock\` archive to strip personal app data, inspect Prime features, preview screens, and publish directly.`,
     '',
     '## User Guide Chapters (/docs)',
     ...DOC_CHAPTERS.map(
       (ch) => `- [${ch.num} · ${ch.title}](${origin}/docs#${ch.id}): ${ch.kicker}`
-    ),
-    '',
-    '## Featured Community Setups (.orion)',
-    ...SETUPS_CATALOG.slice(0, 12).map(
-      (s) =>
-        `- [${s.title} by @${s.author}](${origin}/setups/${s.slug}): ${s.specs.grid} grid, ${s.specs.depthClockEnabled ? s.specs.depthClockFace + ' depth clock' : 'standard clock'}, ${s.specs.iconPackName || 'System Icons'}.`
     ),
     '',
     '## Community & Downloads',

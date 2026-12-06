@@ -76,7 +76,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
                 </label>
                 <label class="field">
                   <span class="field-lbl t-mono">CREATOR HANDLE</span>
-                  <input type="text" class="field-input" placeholder="@GxDevs" value="@GxDevs" data-field-author />
+                  <input type="text" class="field-input" placeholder="@yourhandle" data-field-author />
                 </label>
               </div>
 
@@ -114,7 +114,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
               <div class="pub-pane" data-pub-pane="cloud" data-cloud-pane>
                 <p class="pub-note">
                   Sends your file to the Orion setups shelf. Hidden and locked apps, your name, city and app-lock settings are taken out before it is saved.
-                  It appears on <a href="/setups/community" class="mono-inline">Community setups</a> once it is reviewed.
+                  It appears on <a href="/setups" class="mono-inline">Orion Setups</a> once it is reviewed.
                 </p>
                 <ul class="pub-rules">
                   <li><strong>Checked first.</strong> Only real Orion exports (.orion or .odock, up to 10 MB) are taken; anything else is refused on upload.</li>
@@ -185,6 +185,10 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
                   </div>
 
                   <div class="prev-tags" data-prev-tags></div>
+                  <div class="prev-prime" data-prev-prime hidden>
+                    <span class="prev-prime-lbl t-mono" data-prev-prime-title>◈ ORION PRIME FEATURES DETECTED</span>
+                    <div class="prev-prime-chips" data-prev-prime-chips></div>
+                  </div>
                 </div>
               </article>
             </div>
@@ -644,6 +648,45 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
     background: #34d399;
   }
 
+  .prev-prime {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: var(--r-s);
+    background: rgba(255, 194, 71, 0.08);
+    border: 1px solid rgba(255, 194, 71, 0.34);
+  }
+  .prev-prime[hidden] {
+    display: none;
+  }
+  .prev-prime-lbl {
+    display: block;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: #ffc247;
+    margin-bottom: 6px;
+  }
+  .prev-prime-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  :global(.prev-prime-chip) {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: rgba(255, 194, 71, 0.16);
+    color: #ffe09a;
+    border: 1px solid rgba(255, 194, 71, 0.3);
+  }
+  :global(html[data-theme='light']) .prev-prime-lbl {
+    color: #8c5200;
+  }
+  :global(html[data-theme='light'] .prev-prime-chip) {
+    background: rgba(255, 194, 71, 0.32);
+    color: #5f3600;
+    border-color: rgba(180, 108, 0, 0.32);
+  }
+
   .prev-specs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -767,6 +810,14 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
   const prevDrawer = document.querySelector<HTMLElement>('[data-prev-drawer]');
   const prevIcons = document.querySelector<HTMLElement>('[data-prev-icons]');
   const prevTags = document.querySelector<HTMLElement>('[data-prev-tags]');
+  const prevPrime = document.querySelector<HTMLElement>('[data-prev-prime]');
+  const prevPrimeChips = document.querySelector<HTMLElement>('[data-prev-prime-chips]');
+
+  const LAST_AUTHOR_KEY = 'orion-last-author';
+  try {
+    const savedHandle = localStorage.getItem(LAST_AUTHOR_KEY);
+    if (savedHandle && authorEl && !authorEl.value.trim()) authorEl.value = savedHandle;
+  } catch {}
 
   let parsed: ClientParsedOrion | null = null;
   let activePrevShot: 'home' | 'drawer' = 'home';
@@ -813,7 +864,8 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
     if (slugPreview) slugPreview.textContent = `SETUPS/${slug.toUpperCase()}/`;
 
     const title = titleEl?.value.trim() || parsed?.suggestedTitle || 'Your Setup Title';
-    const author = (authorEl?.value.trim() || 'GxDevs').replace(/^@/, '');
+    const rawAuthor = authorEl?.value.trim().replace(/^@/, '') || '';
+    const author = rawAuthor || 'yourhandle';
     const desc = descEl?.value.trim() || parsed?.description || 'Drop a .orion file on the left to auto-fill specs.';
     const tags = currentTags();
 
@@ -830,6 +882,23 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
       if (prevClock) prevClock.textContent = s.depthClockEnabled ? `${s.depthClockFace || 'DEPTH'} · DEPTH` : 'CLEAN';
       if (prevDrawer) prevDrawer.textContent = `${s.drawerBlur || 'Default'} · ${s.drawerTabNames.length} Tabs`;
       if (prevIcons) prevIcons.textContent = iconPackEl?.value.trim() || s.iconPackName;
+      if (prevPrime && prevPrimeChips) {
+        if (s.primeFeatures.length > 0) {
+          prevPrime.hidden = false;
+          prevPrimeChips.innerHTML = '';
+          s.primeFeatures.forEach((p) => {
+            const chip = document.createElement('span');
+            chip.className = 'prev-prime-chip t-mono';
+            chip.textContent = p.label;
+            prevPrimeChips.appendChild(chip);
+          });
+        } else {
+          prevPrime.hidden = true;
+          prevPrimeChips.innerHTML = '';
+        }
+      }
+    } else if (prevPrime) {
+      prevPrime.hidden = true;
     }
 
     if (prevTags) {
@@ -976,10 +1045,11 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
         };
         throw new Error(why[res.status] || body.error || `Upload failed (${res.status})`);
       }
+      try { localStorage.setItem(LAST_AUTHOR_KEY, `@${author}`); } catch {}
       if (cloudLog) {
         cloudLog.textContent = body.status === 'live'
-          ? 'Shared! It is on Community setups now.'
-          : 'Sent for review. If approved it shows on Community setups (usually within a day). If it is rejected (for example for nudity or content you cannot share) it is deleted and will not appear.';
+          ? 'Shared! It is live on Orion Setups now.'
+          : 'Sent for review. Once approved it appears on Orion Setups (/setups).';
       }
     } catch (err) {
       if (cloudLog) cloudLog.textContent = (err as Error).message;

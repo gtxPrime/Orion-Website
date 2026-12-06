@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/ingest-setups.mjs && node scripts/og-pages.mjs",
+    "predev": "node scripts/og-pages.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/ingest-setups.mjs && node scripts/og-pages.mjs",
+    "prebuild": "node scripts/og-pages.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check"

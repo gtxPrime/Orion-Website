@@ -1,1452 +1,808 @@
 ---
+/*
+ * Orion Setups: single unified storefront & gallery read live from the Orion Setups server.
+ * Zero preloaded archives: the browser lists files from SETUPS_API/list.php, parses each one
+ * in byte ranges, caches parsed summaries in IndexedDB, detects Orion Prime features, and
+ * powers clickable @username creator profiles (?creator=handle) and #<file> detail modals.
+ */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import InkCursor from '../../components/InkCursor.astro';
 import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
-import {
-  SETUPS_CATALOG,
-  formatBytes,
-  formatCompactSpec,
-  getCuratedFilterTags,
-  mediaSize,
-} from '../../data/setupsCatalog';
-
-const curatedTags = getCuratedFilterTags(SETUPS_CATALOG, 8);
-const featuredSetup = SETUPS_CATALOG.find((s) => s.featured) || SETUPS_CATALOG[0];
-const initialBatch = SETUPS_CATALOG.slice(0, 24);
-const totalSetupsCount = SETUPS_CATALOG.length;
-
-const githubUploadUrl = 'https://github.com/Marvelousshivam/Orion-Website/upload/main/setups';
-const githubIssueUrl = 'https://github.com/Marvelousshivam/Orion-Website/issues/new?template=submit-setup.yml';
 ---
 
 <BaseLayout
-  title="Orion Setups — Android home screen setups to download (.orion)"
-  description="Download curated Orion Launcher setups: whole home screens as .orion files or just the look as .odock, with depth clocks, icon packs and wallpapers. Free, opens straight in Orion."
+  title="Orion Setups — Download & share Android home screen setups (.orion)"
+  description="Browse Orion Launcher home screen setups shared by the community. Download a whole setup (.orion) or just its look (.odock), check Orion Prime features used, and explore creators."
   ogImage="/og/setups.jpg"
-  ogImageAlt="Orion Launcher setups: home screens with depth clocks and wallpapers"
-  keywords="Orion setups, Android home screen setup, homescreen setup download, .orion file, .odock, depth clock wallpaper, icon pack setup, launcher theme, Android aesthetic"
-  jsonLdExtra={{ '@type': 'CollectionPage', name: 'Orion Setups', description: 'Curated Orion Launcher home screen setups to download.', hasPart: SETUPS_CATALOG.map((s) => ({ '@type': 'CreativeWork', name: s.title, author: { '@type': 'Person', name: s.author }, url: `/setups/${s.slug}` })) }}
+  ogImageAlt="Orion Launcher setups: live home screens, depth clocks, Prime badges, and creators"
+  keywords="Orion setups, Android home screen setup, homescreen setup download, .orion file, .odock, depth clock wallpaper, icon pack setup, launcher theme, Orion creators, Orion Prime"
+  jsonLdExtra={{
+    '@type': 'CollectionPage',
+    name: 'Orion Setups',
+    description: 'Live community directory of .orion and .odock home screen setups for Orion Launcher.',
+  }}
 >
   <FestiveEnvironment />
   <Nav />
   <InkCursor />
 
-  <main id="main-content" class="store-main">
-    <section class="store-hero" aria-label="Orion Setups storefront">
-      <div class="store-shell">
-        <div class="store-hero-row">
-          <div class="store-heading">
-            <span class="scene-kicker t-mono">
-              <span class="kicker-dot" aria-hidden="true"></span>
-              ORION SETUPS · ARCHIVE STORE
-            </span>
-            <h1 class="store-h1 t-display">
-              Real setups.<br />One <span class="accent-word">.orion</span> away.
-            </h1>
-            <p class="store-lead">
-              Curated <code class="mono-inline">.orion</code> home backups parsed directly into browsable blueprints — complete with grids, depth clocks, and wallpapers.
-            </p>
-          </div>
-
-          <div class="store-actions-col">
-            <a href="/setups/submit" class="btn-primary submit-toggle-btn">
-              + Create &amp; Upload Setup
-            </a>
-            <a href="/setups/community" class="btn-quiet">Community setups →</a>
-            <button
-              type="button"
-              class="guide-link-btn"
-              data-submit-toggle
-              aria-expanded="false"
-              aria-controls="github-submit-drawer"
-            >
-              Upload manually via GitHub ▾
-            </button>
-          </div>
+  <main id="main-content" class="st-main">
+    <div class="st-shell">
+      <header class="st-head">
+        <div class="st-head-copy">
+          <span class="st-kicker t-mono">
+            <span class="st-dot" aria-hidden="true"></span>
+            ORION SETUPS · LIVE COMMUNITY ARCHIVE
+          </span>
+          <h1 class="st-h1 t-display">
+            Real setups.<br />One <span class="st-accent">.orion</span> away.
+          </h1>
+          <p class="st-lead">
+            Take a whole home screen with <code>.orion</code>, or just its style with <code>.odock</code> — wallpaper,
+            depth clock, colours, icon mask, and drawer style without touching your apps.
+          </p>
         </div>
 
-        <!-- Zero-Code GitHub Publishing Guide Drawer -->
-        <div class="submit-drawer frosted-panel" id="github-submit-drawer" data-submit-drawer hidden>
-          <div class="submit-grid">
-            <div class="submit-copy">
-              <h2 class="t-display submit-title">Drop files on GitHub, appear here automatically.</h2>
-              <ol class="submit-steps">
-                <li>Upload your <code class="mono-inline">.orion</code> + screenshots into <code class="mono-inline">setups/your-setup/</code>.</li>
-                <li>Grids, icon pack URLs, depth clocks &amp; wallpapers parse automatically on build.</li>
-              </ol>
-              <div class="submit-links">
-                <a href={githubUploadUrl} target="_blank" rel="noopener noreferrer" class="btn-primary">
-                  Upload Folder on GitHub ↗
-                </a>
-                <a href={githubIssueUrl} target="_blank" rel="noopener noreferrer" class="btn-quiet">
-                  Or Submit via Issue ↗
-                </a>
-              </div>
-            </div>
+        <div class="st-head-actions">
+          <a class="btn-primary" href="/setups/submit">+ Share your setup</a>
+          <div class="st-live-stats t-mono" data-global-stats>Loading live shelf…</div>
+        </div>
+      </header>
 
-            <pre class="template-pre t-mono">{`---
-title: Sunset Minimal
-author: yourhandle
-tags: [Depth Clock, Circles]
-iconPackName: Fluffy OneUI Icons
----`}</pre>
+      <!-- Creator Profile View Banner (activated when clicking any @username or ?creator=...) -->
+      <section class="cr-banner frosted-panel" data-creator-banner hidden aria-live="polite">
+        <div class="cr-left">
+          <div class="cr-avatar t-display" data-creator-avatar aria-hidden="true">O</div>
+          <div>
+            <span class="cr-kicker t-mono">CREATOR PROFILE</span>
+            <h2 class="cr-name t-display" data-creator-name>@creator</h2>
+            <p class="cr-stats t-mono" data-creator-stats></p>
           </div>
         </div>
+        <div class="cr-actions">
+          <button type="button" class="st-pill-btn t-mono" data-creator-copy>Copy creator link</button>
+          <button type="button" class="st-pill-btn is-strong t-mono" data-creator-clear>← All setups</button>
+        </div>
+      </section>
 
-        <!-- Featured Spotlight Showcase (auto-hides during active search/tag filter) -->
-        {
-          featuredSetup && (
-            <article
-              class="spotlight-band"
-              data-spotlight-band
-              style={`--spot-accent: ${featuredSetup.specs.accentHex};`}
-            >
-              <div class="sb-visual">
-                <div class="sb-glow" aria-hidden="true"></div>
-                <div class="sb-phone">
-                  <div class="bezel-punch" aria-hidden="true"></div>
-                  {featuredSetup.screenshots.slice(0, 2).map((src, i) => (
-                    <img
-                      src={src}
-                      {...mediaSize(featuredSetup, src)}
-                      alt={`${featuredSetup.title} showcase ${i + 1}`}
-                      loading="eager"
-                      decoding="async"
-                      class:list={['bezel-img', i === 0 && 'is-visible']}
-                      data-spot-shot={i}
-                    />
-                  ))}
-                  {featuredSetup.screenshots.length > 1 && (
-                    <div class="shot-switch" role="group" aria-label="Spotlight screen view">
-                      <button type="button" class="shot-switch-btn t-mono is-active" data-spot-btn="0">Home</button>
-                      <button type="button" class="shot-switch-btn t-mono" data-spot-btn="1">Drawer</button>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div class="sb-body">
-                <span class="sb-kicker t-mono">
-                  <span class="swatch-dot" style={`background: ${featuredSetup.specs.accentHex};`}></span>
-                  FEATURED · @{featuredSetup.author}
-                </span>
-                <h2 class="sb-title t-display">
-                  <a href={`/setups/${featuredSetup.slug}`}>{featuredSetup.title}</a>
-                </h2>
-                <p class="sb-desc">{featuredSetup.description}</p>
-
-                <div class="sb-spec-line t-mono">
-                  <span>{formatCompactSpec(featuredSetup)}</span>
-                  <span>{formatBytes(featuredSetup.fileSizeBytes)}</span>
-                </div>
-
-                <div class="sb-actions">
-                  {featuredSetup.lookDownloadUrl && (
-                    <a href={featuredSetup.lookDownloadUrl} download={featuredSetup.lookFileName} class="btn-primary" title="Just the look: wallpaper, clock, colours, icons and drawer style">
-                      Get this look
-                    </a>
-                  )}
-                  <a href={featuredSetup.downloadUrl} download={featuredSetup.fileName} class:list={[featuredSetup.lookDownloadUrl ? 'btn-quiet' : 'btn-primary']}>
-                    Download .orion
-                  </a>
-                  <a href={`/setups/${featuredSetup.slug}`} class="btn-quiet">
-                    Inspect Blueprint →
-                  </a>
-                </div>
-              </div>
-            </article>
-          )
-        }
-
-        <!-- Sticky Precision Command Bar (Search, Capped Tags, Sort, Live Counter) -->
-        <div class="command-bar frosted-panel" data-command-bar>
-          <div class="cb-search">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              type="search"
-              class="search-input"
-              placeholder="Search setup, @creator, clock, or icon pack..."
-              aria-label="Filter setups"
-              data-setup-search
-            />
-            <kbd class="kbd-hint t-mono" aria-hidden="true">/</kbd>
-          </div>
-
-          <div class="cb-tags" role="tablist" aria-label="Filter setups by category">
-            <button type="button" class="tag-pill is-selected" data-tag-filter="all">All</button>
-            {
-              curatedTags.map((tag) => (
-                <button type="button" class="tag-pill" data-tag-filter={tag.toLowerCase()}>
-                  {tag}
-                </button>
-              ))
-            }
-          </div>
-
-          <div class="cb-right">
-            <select class="sort-select t-mono" aria-label="Sort setups" data-setup-sort>
-              <option value="featured">Featured</option>
-              <option value="newest">Newest</option>
-              <option value="lightest">Lightest MB</option>
-              <option value="az">A – Z</option>
-            </select>
-            <span class="store-count t-mono" data-store-count>
-              {totalSetupsCount} {totalSetupsCount === 1 ? 'SETUP' : 'SETUPS'}
-            </span>
-          </div>
+      <!-- Discovery Controls: Kind · Tier (Free / Prime) · Search · Sort -->
+      <div class="st-toolbar" role="toolbar" aria-label="Filter and sort setups">
+        <div class="st-seg t-mono" role="tablist" aria-label="Setup file kind">
+          <button type="button" class="is-on" data-kind="all">All</button>
+          <button type="button" data-kind="orion">Whole setups</button>
+          <button type="button" data-kind="odock">Looks (.odock)</button>
         </div>
 
-        <!-- Clean Portrait Gallery Grid (First 24 SSR; Dynamic 1k+ Chunked Hydration) -->
-        <div class="gallery-grid" data-setups-grid data-total={totalSetupsCount}>
-          {
-            initialBatch.map((setup) => {
-              const hasDrawer = setup.screenshots.length > 1;
-              return (
-                <article
-                  class="gallery-card"
-                  data-setup-card
-                  style={`--card-accent: ${setup.specs.accentHex};`}
-                >
-                  <div class="gc-stage">
-                    <div class="gc-glow" aria-hidden="true"></div>
-                    <a
-                      href={`/setups/${setup.slug}`}
-                      class="gc-phone-link"
-                      aria-label={`Inspect ${setup.title}`}
-                      style={`view-transition-name: setup-phone-${setup.slug};`}
-                    >
-                      <div class="gc-bezel">
-                        <div class="bezel-punch" aria-hidden="true"></div>
-                        <img
-                          src={setup.screenshots[0] || setup.wallpaperPreviewUrl || setup.wallpaperUrl || ''}
-                          {...mediaSize(setup, setup.screenshots[0] || setup.wallpaperPreviewUrl || '')}
-                          alt={setup.title}
-                          loading="eager"
-                          decoding="async"
-                          class="bezel-img is-visible"
-                          data-card-shot="0"
-                        />
-                        {hasDrawer && (
-                          <img
-                            src={setup.screenshots[1]}
-                            {...mediaSize(setup, setup.screenshots[1])}
-                            alt={`${setup.title} drawer`}
-                            loading="lazy"
-                            decoding="async"
-                            class="bezel-img"
-                            data-card-shot="1"
-                          />
-                        )}
-                      </div>
-                    </a>
-
-                    {hasDrawer && (
-                      <div class="shot-switch" role="group" aria-label="Toggle setup screenshot">
-                        <button type="button" class="shot-switch-btn t-mono is-active" data-shot-btn="0">Home</button>
-                        <button type="button" class="shot-switch-btn t-mono" data-shot-btn="1">Drawer</button>
-                      </div>
-                    )}
-
-                    <button
-                      type="button"
-                      class="gc-compare-btn t-mono"
-                      data-compare-btn={setup.slug}
-                      aria-pressed="false"
-                      title="Add to 2-setup compare tray"
-                    >
-                      + COMPARE
-                    </button>
-
-                    <a
-                      href={setup.downloadUrl}
-                      download={setup.fileName}
-                      class="gc-quick-dl t-mono"
-                      title={`Download ${setup.fileName}`}
-                      aria-label={`Download ${setup.title} (${formatBytes(setup.fileSizeBytes)})`}
-                    >
-                      ↓ {formatBytes(setup.fileSizeBytes)}
-                    </a>
-                    {setup.lookDownloadUrl && (
-                      <a
-                        href={setup.lookDownloadUrl}
-                        download={setup.lookFileName}
-                        class="gc-quick-dl gc-quick-look t-mono"
-                        title="Get this look (.odock): wallpaper, clock, colours, icons and drawer style only"
-                        aria-label={`Get the look of ${setup.title}`}
-                      >
-                        ↓ LOOK
-                      </a>
-                    )}
-                  </div>
-
-                  <div class="gc-meta">
-                    <div class="gc-top">
-                      <h3 class="gc-title t-display">
-                        <a href={`/setups/${setup.slug}`}>{setup.title}</a>
-                      </h3>
-                      <button type="button" class="gc-creator t-mono" data-filter-author={setup.author} title={`Filter by @${setup.author}`}>@{setup.author}</button>
-                    </div>
-                    <div class="gc-spec">{formatCompactSpec(setup)}</div>
-                  </div>
-                </article>
-              );
-            })
-          }
+        <div class="st-seg t-mono" role="tablist" aria-label="Subscription tier filter">
+          <button type="button" class="is-on" data-tier="all">All tiers</button>
+          <button type="button" data-tier="free">Free</button>
+          <button type="button" class="st-prime-tab" data-tier="prime">◈ Prime</button>
         </div>
 
-        <div class="load-more-wrap" data-load-more-wrap hidden={totalSetupsCount <= 24}>
-          <button type="button" class="btn-quiet load-more-btn" data-load-more>
-            Load more setups
-          </button>
-        </div>
+        <label class="st-search-wrap">
+          <span class="sr-only">Search setups</span>
+          <input
+            class="st-search"
+            type="search"
+            placeholder="Search setups, @creators, tags, Prime features…  (/)"
+            data-search
+          />
+        </label>
 
-        <div class="empty-state" data-empty-msg hidden>
-          <p class="empty-txt">No setups match your current search or filter.</p>
-          <button type="button" class="btn-quiet" data-clear-filters>Reset filters</button>
+        <div class="st-toolbar-right">
+          <select class="st-sort t-mono" data-sort aria-label="Sort setups">
+            <option value="newest">Newest first</option>
+            <option value="size">Largest file</option>
+          </select>
+          <span class="st-count t-mono" data-count>—</span>
         </div>
       </div>
-    </section>
+
+      <!-- Clickable Creators Strip -->
+      <div class="cr-strip" data-creators-strip hidden aria-label="Creators">
+        <span class="cr-strip-lbl t-mono">CREATORS</span>
+        <div class="cr-strip-list" data-creators-list></div>
+      </div>
+
+      <p class="st-status t-mono" data-status>Loading setups…</p>
+      <div class="st-grid" data-grid></div>
+
+      <p class="st-empty t-mono" data-empty hidden>
+        No setups matched those filters. <button type="button" class="st-reset-link t-mono" data-reset-all>Reset filters</button>
+      </p>
+
+      <details class="st-files">
+        <summary class="t-mono">WHAT IS IN .ORION vs .ODOCK · HOW PRIVACY WORKS</summary>
+        <div class="st-files-body">
+          <div>
+            <h3><code>.orion</code> · the whole setup</h3>
+            <p>Opening it in Orion restores the complete workspace, layout, and style.</p>
+            <ul>
+              <li><code>backup.json</code>: settings, app positions &amp; labels, drawer tabs, folders, widgets</li>
+              <li><code>wallpaper_portrait.png</code>: home wallpaper (WebP bytes inside newer files)</li>
+              <li><code>wallpaper_landscape.jpg</code>: landscape wallpaper when included</li>
+              <li><code>listing.json</code>: title, author, tags &amp; description for this hub</li>
+            </ul>
+          </div>
+          <div>
+            <h3><code>.odock</code> · just the look</h3>
+            <p>Applies only visual style while keeping your existing apps, folders, and widgets untouched.</p>
+            <ul>
+              <li><code>odock.json</code>: wallpaper effects, clock geometry, colours, icon mask, drawer &amp; search bar style</li>
+              <li><code>wallpaper_portrait.png</code>: the wallpaper &amp; cut-out subject</li>
+              <li>Built automatically right in your browser from any <code>.orion</code> archive when no server look file is attached.</li>
+            </ul>
+          </div>
+          <p class="st-privacy">
+            Shared archives contain zero hidden apps, zero app-lock secrets, zero personal names, and zero city locations. Setups marked <span class="st-prime-inline">◈ PRIME</span> use one or more Orion Prime features (inspect them in the detail card before importing).
+          </p>
+        </div>
+      </details>
+    </div>
   </main>
-
-  <!-- Sticky 2-Setup Comparison Dock -->
-  <div class="compare-tray" data-compare-tray hidden>
-    <div class="ct-slots t-mono" data-compare-slots>0 / 2 SELECTED</div>
-    <div class="ct-actions">
-      <button type="button" class="btn-primary ct-open" data-compare-open disabled>Compare</button>
-      <button type="button" class="btn-quiet t-mono ct-clear" data-compare-clear>Clear</button>
-    </div>
-  </div>
-
-  <!-- Side-by-Side Comparison Modal -->
-  <div class="cmp-modal-bg" data-compare-modal hidden aria-hidden="true">
-    <div class="cmp-modal" role="dialog" aria-modal="true" aria-label="Side-by-side setup comparison">
-      <div class="cmp-head">
-        <span class="t-mono">SIDE-BY-SIDE BLUEPRINT COMPARE</span>
-        <button type="button" class="btn-quiet t-mono" data-compare-close>ESC</button>
-      </div>
-      <div class="cmp-grid" data-compare-body></div>
-    </div>
-  </div>
 
   <Footer />
 </BaseLayout>
 
-<style>
-  .store-main {
-    min-height: 75vh;
-  }
-
-  .store-hero {
-    padding: clamp(40px, 5vw, 72px) 0 clamp(64px, 8vw, 110px);
-  }
-
-  .store-shell {
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 0 var(--gutter);
-  }
-
-  .store-hero-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 24px;
-    flex-wrap: wrap;
-    margin-bottom: clamp(28px, 4vw, 44px);
-  }
-
-  .store-heading {
-    max-width: 660px;
-  }
-
-  .scene-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--text-dim);
-  }
-
-  .kicker-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 9999px;
-    background: var(--accent);
-  }
-
-  .store-h1 {
-    margin: 14px 0 12px;
-    font-size: clamp(42px, 5.8vw, 72px);
-    line-height: 0.96;
-  }
-
-  .accent-word {
-    color: var(--accent);
-  }
-
-  .store-lead {
-    margin: 0;
-    color: var(--text-dim);
-    font-size: 16px;
-    line-height: 1.55;
-    max-width: 54ch;
-  }
-
-  .mono-inline {
-    font-family: var(--font-mono);
-    font-size: 0.9em;
-    color: var(--text);
-  }
-
-  .store-actions-col {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 10px;
-  }
-
-  .guide-link-btn {
-    font-size: 13px;
-    color: var(--text-mute);
-    transition: color 160ms ease;
-  }
-  .guide-link-btn:hover {
-    color: var(--accent);
-  }
-
-  .submit-drawer {
-    margin-bottom: 32px;
-    padding: 22px;
-    border-radius: var(--r-l);
-    border: 1px solid var(--hairline);
-    background: var(--surface-1);
-  }
-  .submit-grid {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 24px;
-    align-items: center;
-  }
-  .submit-title {
-    font-size: 22px;
-    margin: 0 0 10px;
-  }
-  .submit-steps {
-    margin: 0 0 16px;
-    padding-left: 18px;
-    color: var(--text-dim);
-    font-size: 14px;
-    line-height: 1.6;
-  }
-  .submit-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .template-pre {
-    margin: 0;
-    padding: 14px;
-    border-radius: var(--r-m);
-    background: var(--bg);
-    border: 1px solid var(--hairline);
-    font-size: 11px;
-    color: var(--text-dim);
-    overflow-x: auto;
-  }
-
-  /* Featured Spotlight Band */
-  .spotlight-band {
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: clamp(24px, 4vw, 56px);
-    align-items: center;
-    padding: clamp(24px, 3vw, 38px) 0;
-    margin-bottom: 28px;
-    border-top: 1px solid var(--hairline);
-    border-bottom: 1px solid var(--hairline);
-  }
-  .spotlight-band[hidden] {
-    display: none;
-  }
-
-  .sb-visual {
-    position: relative;
-    display: grid;
-    place-items: center;
-  }
-  .sb-glow {
-    position: absolute;
-    width: 240px;
-    height: 360px;
-    border-radius: 50%;
-    background: radial-gradient(circle, color-mix(in srgb, var(--spot-accent, var(--accent)) 36%, transparent), transparent 72%);
-    filter: blur(28px);
-    pointer-events: none;
-  }
-  .sb-phone {
-    position: relative;
-    width: 204px;
-    aspect-ratio: 9 / 19.6;
-    border-radius: 30px;
-    background: #0b0b0e;
-    border: 3px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 28px 58px -18px rgba(0, 0, 0, 0.6);
-    overflow: hidden;
-  }
-
-  .sb-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 11px;
-    color: var(--accent);
-  }
-  .swatch-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-  }
-  .sb-title {
-    margin: 10px 0 10px;
-    font-size: clamp(32px, 4vw, 48px);
-    line-height: 1;
-  }
-  .sb-title a {
-    text-decoration: none;
-  }
-  .sb-title a:hover {
-    color: var(--accent);
-  }
-  .sb-desc {
-    margin: 0 0 18px;
-    color: var(--text-dim);
-    font-size: 16px;
-    line-height: 1.55;
-    max-width: 52ch;
-  }
-  .sb-spec-line {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 0;
-    margin-bottom: 20px;
-    border-top: 1px solid var(--hairline);
-    border-bottom: 1px solid var(--hairline);
-    font-size: 11px;
-    color: var(--text-mute);
-  }
-  .sb-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  /* Sticky Command Bar */
-  .command-bar {
-    position: sticky;
-    top: 86px;
-    scroll-margin-top: 96px;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 10px 14px;
-    margin-bottom: 30px;
-    border-radius: var(--r-l);
-    border: 1px solid var(--hairline);
-    background: color-mix(in srgb, var(--surface-1) 88%, transparent);
-    backdrop-filter: blur(16px);
-  }
-
-  .cb-search {
-    flex: 1 1 260px;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 0 12px;
-    height: 38px;
-    border-radius: var(--r-pill);
-    background: var(--bg);
-    border: 1px solid var(--hairline);
-    color: var(--text-mute);
-  }
-  .cb-search:focus-within {
-    border-color: var(--accent);
-    color: var(--text);
-  }
-  .search-input {
-    width: 100%;
-    border: none;
-    background: transparent;
-    color: var(--text);
-    font-size: 13px;
-    outline: none;
-  }
-  .kbd-hint {
-    font-size: 10px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    border: 1px solid var(--hairline);
-    color: var(--text-mute);
-  }
-
-  .cb-tags {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    max-width: 540px;
-  }
-  .cb-tags::-webkit-scrollbar {
-    display: none;
-  }
-
-  .tag-pill {
-    white-space: nowrap;
-    padding: 6px 12px;
-    border-radius: var(--r-pill);
-    border: 1px solid transparent;
-    font-size: 12px;
-    color: var(--text-dim);
-    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
-  }
-  .tag-pill:hover {
-    color: var(--text);
-    background: var(--bg);
-  }
-  .tag-pill.is-selected {
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  .cb-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: auto;
-    flex-shrink: 0;
-  }
-
-  .sort-select {
-    height: 34px;
-    padding: 0 10px;
-    border-radius: var(--r-pill);
-    border: 1px solid var(--hairline);
-    background: var(--bg);
-    color: var(--text-dim);
-    font-size: 11px;
-    cursor: pointer;
-  }
-  .store-count {
-    font-size: 10px;
-    color: var(--text-mute);
-    white-space: nowrap;
-  }
-
-  /* 3-Column Museum Gallery Cards (Zero 4-Box Grids) */
-  .gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(20px, 2.6vw, 32px);
-  }
-
-  :global(.gallery-card) {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  :global(.gc-stage) {
-    position: relative;
-    border-radius: var(--r-l);
-    background: var(--surface-1);
-    border: 1px solid var(--hairline);
-    padding: 24px 18px 20px;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    transition: border-color 220ms ease, transform 280ms var(--spring-fast);
-  }
-  :global(.gallery-card:hover .gc-stage) {
-    border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 55%, var(--hairline));
-    transform: translateY(-4px);
-  }
-
-  :global(.gc-glow) {
-    position: absolute;
-    inset: 14%;
-    border-radius: 50%;
-    background: radial-gradient(circle, color-mix(in srgb, var(--card-accent, var(--accent)) 28%, transparent), transparent 70%);
-    filter: blur(22px);
-    opacity: 0.7;
-    transition: opacity 240ms ease;
-    pointer-events: none;
-  }
-  :global(.gallery-card:hover .gc-glow) {
-    opacity: 1;
-  }
-
-  :global(.gc-phone-link) {
-    position: relative;
-    display: block;
-  }
-
-  :global(.gc-bezel) {
-    position: relative;
-    width: 184px;
-    aspect-ratio: 9 / 19.6;
-    border-radius: 28px;
-    background: #0a0b0e;
-    border: 3px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 22px 46px -16px rgba(0, 0, 0, 0.6);
-    overflow: hidden;
-  }
-
-  :global(.bezel-punch) {
-    position: absolute;
-    top: 8px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #030304;
-    z-index: 3;
-    pointer-events: none;
-  }
-
-  :global(.bezel-img) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0;
-    transition: opacity 220ms ease;
-  }
-  :global(.bezel-img.is-visible) {
-    opacity: 1;
-  }
-
-  :global(.shot-switch) {
-    position: absolute;
-    bottom: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 4;
-    display: inline-flex;
-    padding: 3px;
-    border-radius: var(--r-pill);
-    background: rgba(12, 12, 16, 0.78);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-  }
-  :global(.shot-switch-btn) {
-    padding: 3px 9px;
-    border-radius: var(--r-pill);
-    font-size: 9px;
-    color: rgba(242, 239, 232, 0.7);
-  }
-  :global(.shot-switch-btn.is-active) {
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  :global(.gc-quick-dl) {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    z-index: 5;
-    padding: 5px 10px;
-    border-radius: var(--r-pill);
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: blur(8px);
-    border: 1px solid var(--hairline);
-    font-size: 10px;
-    color: var(--text-dim);
-    text-decoration: none;
-    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
-  }
-  :global(.gc-quick-dl:hover) {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  :global(.gc-quick-look) {
-    top: 44px;
-    color: var(--text);
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--hairline));
-  }
-
-  :global(.gc-meta) {
-    padding: 0 4px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  :global(.gc-top) {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 10px;
-  }
-  :global(.gc-title) {
-    margin: 0;
-    font-size: 19px;
-    line-height: 1.2;
-  }
-  :global(.gc-title a) {
-    text-decoration: none;
-  }
-  :global(.gc-title a:hover) {
-    color: var(--accent);
-  }
-  :global(.gc-creator) {
-    font-size: 11px;
-    color: var(--text-mute);
-    flex-shrink: 0;
-    transition: color var(--fx-fast);
-  }
-  :global(.gc-creator:hover) {
-    color: var(--accent);
-  }
-
-  :global(.gc-compare-btn) {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 4;
-    padding: 5px 9px;
-    border-radius: var(--r-pill);
-    border: 1px solid var(--hairline);
-    background: color-mix(in srgb, var(--bg) 78%, transparent);
-    backdrop-filter: blur(8px);
-    color: var(--text-dim);
-    font-size: 9.5px;
-    opacity: 0;
-    transition: opacity var(--fx-fast), border-color var(--fx-fast), color var(--fx-fast), background var(--fx-fast);
-  }
-  :global(.gallery-card:hover .gc-compare-btn),
-  :global(.gc-compare-btn:focus-visible),
-  :global(.gc-compare-btn[aria-pressed='true']) {
-    opacity: 1;
-  }
-  :global(.gc-compare-btn[aria-pressed='true']) {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  .compare-tray {
-    position: fixed;
-    left: 50%;
-    bottom: 20px;
-    transform: translateX(-50%);
-    z-index: 60;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 8px 10px 8px 18px;
-    border-radius: var(--r-pill);
-    border: 1px solid var(--hairline-strong);
-    background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.55);
-  }
-  .compare-tray[hidden] {
-    display: none;
-  }
-  .ct-slots {
-    font-size: 11px;
-    color: var(--text);
-    white-space: nowrap;
-  }
-  .ct-actions {
-    display: flex;
-    gap: 8px;
-  }
-  .ct-open,
-  .ct-clear {
-    min-height: 34px;
-    height: 34px;
-    padding: 0 14px;
-    font-size: 12px;
-  }
-
-  .cmp-modal-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 110;
-    background: rgba(5, 5, 6, 0.76);
-    backdrop-filter: blur(10px);
-    display: grid;
-    place-items: center;
-    padding: 20px;
-  }
-  .cmp-modal-bg[hidden] {
-    display: none;
-  }
-  .cmp-modal {
-    width: 100%;
-    max-width: 820px;
-    border-radius: var(--r-xl);
-    border: 1px solid var(--hairline-strong);
-    background: var(--bg-elev);
-    overflow: hidden;
-  }
-  .cmp-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 20px;
-    border-bottom: 1px solid var(--hairline);
-    font-size: 11px;
-    color: var(--text-dim);
-  }
-  .cmp-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1px;
-    background: var(--hairline);
-  }
-  :global(.cmp-col) {
-    background: var(--bg-elev);
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  :global(.cmp-img) {
-    width: 124px;
-    aspect-ratio: 9 / 19.4;
-    border-radius: 18px;
-    object-fit: cover;
-    border: 1px solid var(--hairline-strong);
-  }
-  :global(.cmp-title) {
-    margin: 0;
-    font-size: 22px;
-  }
-  :global(.cmp-spec) {
-    font-size: 12.5px;
-    color: var(--text-dim);
-  }
-  :global(.gc-spec) {
-    font-size: 12px;
-    color: var(--text-dim);
-    padding-top: 6px;
-    border-top: 1px solid var(--hairline);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .load-more-wrap {
-    display: flex;
-    justify-content: center;
-    margin-top: 40px;
-  }
-  .load-more-wrap[hidden] {
-    display: none;
-  }
-
-  .empty-state {
-    margin-top: 48px;
-    padding: 40px 20px;
-    text-align: center;
-    border-top: 1px solid var(--hairline);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-  }
-  .empty-state[hidden] {
-    display: none;
-  }
-  .empty-txt {
-    margin: 0;
-    color: var(--text-dim);
-    font-size: 15px;
-  }
-
-  @media (max-width: 1020px) {
-    .gallery-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .spotlight-band {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .submit-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  @media (max-width: 720px) {
-    .command-bar {
-      position: static;
-      flex-wrap: wrap;
-    }
-    .cb-tags {
-      max-width: 100%;
-    }
-    .gallery-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .store-actions-col {
-      align-items: flex-start;
-    }
-  }
-</style>
-
 <script>
-  import { formatBytes, type CompactSetupIndexEntry } from '../../data/setupsCatalog';
-  import { playTickSfx } from '../../scripts/soundfx';
+  import {
+    SETUPS_API,
+    cachedListing,
+    fetchListing,
+    fileUrl,
+    loadSetup,
+    parseFileName,
+    pruneCache,
+    safeHex,
+    type CachedSetup,
+    type ListedFile,
+    type Listing,
+  } from '../../scripts/communityCache';
+  import { urlSource } from '../../scripts/orionZip';
+  import { buildOdock, humanize, readSetup, summaryLine } from '../../scripts/orionSetupFile';
+  import { playSnapSfx, playTickSfx } from '../../scripts/soundfx';
 
-  // 1. GitHub Upload Guide Drawer
-  const submitToggle = document.querySelector<HTMLButtonElement>('[data-submit-toggle]');
-  const submitDrawer = document.querySelector<HTMLElement>('[data-submit-drawer]');
-  submitToggle?.addEventListener('click', () => {
-    if (!submitDrawer) return;
-    const isHidden = submitDrawer.hidden;
-    submitDrawer.hidden = !isHidden;
-    submitToggle.setAttribute('aria-expanded', String(isHidden));
-    playTickSfx(520, 0.025);
-  });
+  const grid = document.querySelector<HTMLElement>('[data-grid]')!;
+  const statusEl = document.querySelector<HTMLElement>('[data-status]')!;
+  const emptyEl = document.querySelector<HTMLElement>('[data-empty]')!;
+  const countEl = document.querySelector<HTMLElement>('[data-count]')!;
+  const globalStatsEl = document.querySelector<HTMLElement>('[data-global-stats]')!;
+  const searchEl = document.querySelector<HTMLInputElement>('[data-search]')!;
+  const sortEl = document.querySelector<HTMLSelectElement>('[data-sort]')!;
+  const kindBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-kind]')];
+  const tierBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-tier]')];
+  const resetAllBtn = document.querySelector<HTMLButtonElement>('[data-reset-all]');
 
-  // 2. Spotlight Home / Drawer Toggle
-  document.querySelectorAll<HTMLButtonElement>('[data-spot-btn]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const idx = btn.dataset.spotBtn;
-      document.querySelectorAll('[data-spot-btn]').forEach((b) => b.classList.toggle('is-active', b === btn));
-      document.querySelectorAll<HTMLElement>('[data-spot-shot]').forEach((img) => {
-        img.classList.toggle('is-visible', img.dataset.spotShot === idx);
-      });
-      playTickSfx(500, 0.02);
-    });
-  });
+  const creatorsStrip = document.querySelector<HTMLElement>('[data-creators-strip]')!;
+  const creatorsList = document.querySelector<HTMLElement>('[data-creators-list]')!;
+  const creatorBanner = document.querySelector<HTMLElement>('[data-creator-banner]')!;
+  const creatorAvatar = document.querySelector<HTMLElement>('[data-creator-avatar]')!;
+  const creatorNameEl = document.querySelector<HTMLElement>('[data-creator-name]')!;
+  const creatorStatsEl = document.querySelector<HTMLElement>('[data-creator-stats]')!;
+  const creatorCopyBtn = document.querySelector<HTMLButtonElement>('[data-creator-copy]')!;
+  const creatorClearBtn = document.querySelector<HTMLButtonElement>('[data-creator-clear]')!;
 
-  // 3. Card Home/Drawer Switcher Delegation (supports SSR + dynamically chunked cards)
-  const grid = document.querySelector<HTMLElement>('[data-setups-grid]');
-  grid?.addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement)?.closest<HTMLButtonElement>('[data-shot-btn]');
-    if (!btn) return;
-    const stage = btn.closest('.gc-stage');
-    if (!stage) return;
-    const targetIdx = btn.dataset.shotBtn;
-    stage.querySelectorAll<HTMLButtonElement>('[data-shot-btn]').forEach((b) => {
-      b.classList.toggle('is-active', b === btn);
-    });
-    stage.querySelectorAll<HTMLElement>('[data-card-shot]').forEach((img) => {
-      img.classList.toggle('is-visible', img.dataset.cardShot === targetIdx);
-    });
-    playTickSfx(490, 0.018);
-  });
+  let listing: Listing | null = null;
+  let kind: 'all' | 'orion' | 'odock' = 'all';
+  let tier: 'all' | 'free' | 'prime' = 'all';
+  let sortBy: 'newest' | 'size' = 'newest';
+  const initParams = new URLSearchParams(location.search);
+  let activeCreator: string | null = initParams.get('creator')?.trim().replace(/^@/, '') || null;
+  if (initParams.get('q')) searchEl.value = initParams.get('q')!.trim();
 
-  // 4. 1,000+ Scale Client Index Engine (Search, Category, Sort, URL Sync & 24-Item Chunking)
-  const PAGE_SIZE = 24;
-  const searchInput = document.querySelector<HTMLInputElement>('[data-setup-search]');
-  const tagBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag-filter]'));
-  const sortSelect = document.querySelector<HTMLSelectElement>('[data-setup-sort]');
-  const countEl = document.querySelector<HTMLElement>('[data-store-count]');
-  const spotlightBand = document.querySelector<HTMLElement>('[data-spotlight-band]');
-  const loadMoreWrap = document.querySelector<HTMLElement>('[data-load-more-wrap]');
-  const loadMoreBtn = document.querySelector<HTMLButtonElement>('[data-load-more]');
-  const emptyMsg = document.querySelector<HTMLElement>('[data-empty-msg]');
-  const clearBtn = document.querySelector<HTMLButtonElement>('[data-clear-filters]');
-
-  let indexCache: CompactSetupIndexEntry[] | null = null;
-  let indexPromise: Promise<CompactSetupIndexEntry[]> | null = null;
-  let currentMatches: CompactSetupIndexEntry[] = [];
-  let renderedCount = 0;
-
-  let activeQuery = '';
-  let activeTag = 'all';
-  let activeSort = 'featured';
-  let compareSlugs: string[] = [];
-
-  const cmpTray = document.querySelector<HTMLElement>('[data-compare-tray]');
-  const cmpSlots = document.querySelector<HTMLElement>('[data-compare-slots]');
-  const cmpOpen = document.querySelector<HTMLButtonElement>('[data-compare-open]');
-  const cmpClear = document.querySelector<HTMLButtonElement>('[data-compare-clear]');
-  const cmpModal = document.querySelector<HTMLElement>('[data-compare-modal]');
-  const cmpBody = document.querySelector<HTMLElement>('[data-compare-body]');
-  const cmpClose = document.querySelector<HTMLButtonElement>('[data-compare-close]');
-
-  function syncCompareTray() {
-    document.querySelectorAll<HTMLButtonElement>('[data-compare-btn]').forEach((b) => {
-      const active = compareSlugs.includes(b.dataset.compareBtn || '');
-      b.setAttribute('aria-pressed', String(active));
-      b.textContent = active ? '✓ COMPARING' : '+ COMPARE';
-    });
-    if (cmpTray) cmpTray.hidden = compareSlugs.length === 0;
-    if (cmpSlots) cmpSlots.textContent = `${compareSlugs.length} / 2 SELECTED`;
-    if (cmpOpen) cmpOpen.disabled = compareSlugs.length < 2;
+  // Backwards-compatible forwarder for #<file> links shared via /s/<file>
+  if (location.hash.length > 1 && /\.(orion|odock)$/i.test(decodeURIComponent(location.hash.slice(1)))) {
+    window.location.replace(`/setups/view?s=${encodeURIComponent(decodeURIComponent(location.hash.slice(1)))}`);
   }
 
-  document.addEventListener('click', async (e) => {
-    const authBtn = (e.target as HTMLElement)?.closest<HTMLButtonElement>('[data-filter-author]');
-    if (authBtn) {
-      const handle = authBtn.dataset.filterAuthor || '';
-      if (handle && searchInput) {
-        activeQuery = handle;
-        searchInput.value = handle;
-        playTickSfx(520, 0.02);
-        runFilterAndSort();
-      }
-      return;
-    }
+  const loaded = new Map<string, CachedSetup>();
+  const thumbUrls = new Map<string, string>();
+  const drawerUrls = new Map<string, string>();
 
-    const cmpBtn = (e.target as HTMLElement)?.closest<HTMLButtonElement>('[data-compare-btn]');
-    if (cmpBtn) {
-      const slug = cmpBtn.dataset.compareBtn;
-      if (!slug) return;
-      if (compareSlugs.includes(slug)) {
-        compareSlugs = compareSlugs.filter((s) => s !== slug);
-      } else {
-        if (compareSlugs.length >= 2) compareSlugs.shift();
-        compareSlugs.push(slug);
-      }
-      playTickSfx(560, 0.02);
-      syncCompareTray();
-    }
-  });
+  const fmtBytes = (n: number) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`);
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
 
-  cmpClear?.addEventListener('click', () => {
-    compareSlugs = [];
-    syncCompareTray();
-  });
-
-  cmpOpen?.addEventListener('click', async () => {
-    if (compareSlugs.length < 2 || !cmpModal || !cmpBody) return;
-    const all = await ensureIndex();
-    const pair = compareSlugs.map((s) => all.find((x) => x.slug === s)).filter(Boolean) as CompactSetupIndexEntry[];
-    if (pair.length < 2) return;
-
-    cmpBody.innerHTML = '';
-    pair.forEach((item) => {
-      const col = document.createElement('div');
-      col.className = 'cmp-col';
-      const img = document.createElement('img');
-      img.className = 'cmp-img';
-      img.src = item.thumb;
-      img.alt = item.title;
-      const meta = document.createElement('span');
-      meta.className = 't-mono';
-      meta.style.color = item.accentHex;
-      meta.textContent = `@${item.author} · ${formatBytes(item.sizeBytes)}`;
-      const h3 = document.createElement('h3');
-      h3.className = 'cmp-title t-display';
-      h3.textContent = item.title;
-      const sp = document.createElement('p');
-      sp.className = 'cmp-spec';
-      sp.textContent = `${item.summary} · Tags: ${item.tags.join(', ') || 'None'}`;
-      const act = document.createElement('a');
-      act.href = `/setups/${encodeURIComponent(item.slug)}`;
-      act.className = 'btn-quiet';
-      act.textContent = 'Open Blueprint →';
-      col.append(img, meta, h3, sp, act);
-      cmpBody.appendChild(col);
-    });
-
-    cmpModal.hidden = false;
-    cmpModal.setAttribute('aria-hidden', 'false');
-    playTickSfx(620, 0.025);
-  });
-
-  cmpClose?.addEventListener('click', () => {
-    if (!cmpModal) return;
-    cmpModal.hidden = true;
-    cmpModal.setAttribute('aria-hidden', 'true');
-  });
-  cmpModal?.addEventListener('click', (e) => {
-    if (e.target === cmpModal) cmpClose?.click();
-  });
-
-  async function ensureIndex(): Promise<CompactSetupIndexEntry[]> {
-    if (indexCache) return indexCache;
-    if (!indexPromise) {
-      indexPromise = fetch('/setups-index.json')
-        .then((r) => (r.ok ? r.json() : []))
-        .then((arr: CompactSetupIndexEntry[]) => {
-          indexCache = arr;
-          return arr;
-        })
-        .catch(() => []);
-    }
-    return indexPromise;
+  function titleOf(f: ListedFile): string {
+    return loaded.get(f.n)?.summary.listing.title || humanize(parseFileName(f.n).slug);
+  }
+  function authorOf(f: ListedFile): string {
+    return loaded.get(f.n)?.summary.listing.author || parseFileName(f.n).author;
+  }
+  function normCreator(handle: string): string {
+    return handle.trim().replace(/^@/, '').toLowerCase();
   }
 
-  function createGalleryCard(item: CompactSetupIndexEntry): HTMLElement {
-    const card = document.createElement('article');
-    card.className = 'gallery-card';
-    card.dataset.setupCard = '';
-    card.style.setProperty('--card-accent', item.accentHex || '#F56A36');
-
-    const stage = document.createElement('div');
-    stage.className = 'gc-stage';
-
-    const glow = document.createElement('div');
-    glow.className = 'gc-glow';
-    glow.setAttribute('aria-hidden', 'true');
-    stage.appendChild(glow);
-
-    const link = document.createElement('a');
-    link.href = `/setups/${encodeURIComponent(item.slug)}`;
-    link.className = 'gc-phone-link';
-    link.setAttribute('aria-label', `Inspect ${item.title}`);
-    link.style.setProperty('view-transition-name', `setup-phone-${item.slug}`);
-
-    const bezel = document.createElement('div');
-    bezel.className = 'gc-bezel';
-
-    const punch = document.createElement('div');
-    punch.className = 'bezel-punch';
-    punch.setAttribute('aria-hidden', 'true');
-    bezel.appendChild(punch);
-
-    const img0 = document.createElement('img');
-    img0.src = item.thumb;
-    img0.alt = item.title;
-    img0.loading = 'lazy';
-    img0.className = 'bezel-img is-visible';
-    img0.dataset.cardShot = '0';
-    bezel.appendChild(img0);
-
-    if (item.drawerThumb) {
-      const img1 = document.createElement('img');
-      img1.src = item.drawerThumb;
-      img1.alt = `${item.title} drawer`;
-      img1.loading = 'lazy';
-      img1.className = 'bezel-img';
-      img1.dataset.cardShot = '1';
-      bezel.appendChild(img1);
-    }
-
-    link.appendChild(bezel);
-    stage.appendChild(link);
-
-    if (item.drawerThumb) {
-      const sw = document.createElement('div');
-      sw.className = 'shot-switch';
-      const b0 = document.createElement('button');
-      b0.type = 'button';
-      b0.className = 'shot-switch-btn t-mono is-active';
-      b0.dataset.shotBtn = '0';
-      b0.textContent = 'Home';
-      const b1 = document.createElement('button');
-      b1.type = 'button';
-      b1.className = 'shot-switch-btn t-mono';
-      b1.dataset.shotBtn = '1';
-      b1.textContent = 'Drawer';
-      sw.append(b0, b1);
-      stage.appendChild(sw);
-    }
-
-    const cmp = document.createElement('button');
-    cmp.type = 'button';
-    cmp.className = 'gc-compare-btn t-mono';
-    cmp.dataset.compareBtn = item.slug;
-    const isCmp = compareSlugs.includes(item.slug);
-    cmp.setAttribute('aria-pressed', String(isCmp));
-    cmp.textContent = isCmp ? '✓ COMPARING' : '+ COMPARE';
-    stage.appendChild(cmp);
-
-    const dl = document.createElement('a');
-    dl.href = item.downloadUrl;
-    dl.download = item.fileName;
-    dl.className = 'gc-quick-dl t-mono';
-    dl.title = `Download ${item.fileName}`;
-    dl.textContent = `↓ ${formatBytes(item.sizeBytes)}`;
-    stage.appendChild(dl);
-
-    if (item.lookUrl) {
-      const look = document.createElement('a');
-      look.href = item.lookUrl;
-      look.download = item.lookFile || '';
-      look.className = 'gc-quick-dl gc-quick-look t-mono';
-      look.title = 'Get this look (.odock): wallpaper, clock, colours, icons and drawer style only';
-      look.textContent = '↓ LOOK';
-      stage.appendChild(look);
-    }
-
-    const meta = document.createElement('div');
-    meta.className = 'gc-meta';
-    const top = document.createElement('div');
-    top.className = 'gc-top';
-    const h3 = document.createElement('h3');
-    h3.className = 'gc-title t-display';
-    const a = document.createElement('a');
-    a.href = `/setups/${encodeURIComponent(item.slug)}`;
-    a.textContent = item.title;
-    h3.appendChild(a);
-    const cr = document.createElement('button');
-    cr.type = 'button';
-    cr.className = 'gc-creator t-mono';
-    cr.dataset.filterAuthor = item.author;
-    cr.textContent = `@${item.author}`;
-    top.append(h3, cr);
-
-    const spec = document.createElement('div');
-    spec.className = 'gc-spec';
-    spec.textContent = item.summary;
-    meta.append(top, spec);
-
-    card.append(stage, meta);
-    return card;
+  function downloadBlob(blob: Blob, name: string) {
+    const url = URL.createObjectURL(blob);
+    const a = el('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
-  function appendNextChunk() {
-    if (!grid) return;
-    const nextEnd = Math.min(currentMatches.length, renderedCount + PAGE_SIZE);
-    const frag = document.createDocumentFragment();
-    for (let i = renderedCount; i < nextEnd; i++) {
-      frag.appendChild(createGalleryCard(currentMatches[i]));
+  async function getLook(f: ListedFile, btn: HTMLButtonElement) {
+    if (!listing) return;
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Building…';
+    try {
+      const read = await readSetup(await urlSource(fileUrl(listing, f.n), f.s));
+      const blob = await buildOdock(read);
+      downloadBlob(blob, f.n.replace(/--[a-f0-9]+\.orion$/, '.odock').replace(/\.orion$/, '.odock'));
+      btn.textContent = 'Downloaded ✓';
+      playSnapSfx();
+    } catch (e) {
+      btn.textContent = 'Failed, try again';
+      console.error(e);
+    } finally {
+      setTimeout(() => { btn.disabled = false; btn.textContent = label; }, 1800);
     }
-    grid.appendChild(frag);
-    renderedCount = nextEnd;
+  }
 
-    const remaining = currentMatches.length - renderedCount;
-    if (loadMoreWrap && loadMoreBtn) {
-      loadMoreWrap.hidden = remaining <= 0;
-      if (remaining > 0) {
-        loadMoreBtn.textContent = `Load ${Math.min(PAGE_SIZE, remaining)} more (${remaining} remaining)`;
-      }
+  function downloadButtons(f: ListedFile): HTMLElement {
+    const wrap = el('div', 'st-dls');
+    const isLook = parseFileName(f.n).kind === 'odock';
+    const main = el('a', 'st-dl t-mono', isLook ? `↓ Look · ${fmtBytes(f.s)}` : `↓ .orion · ${fmtBytes(f.s)}`);
+    main.href = fileUrl(listing!, f.n);
+    main.download = f.n;
+    main.title = isLook ? 'The look only: wallpaper, clock, colours, icon & drawer style' : 'The whole setup: restores workspace layout & settings';
+    main.addEventListener('click', (e) => e.stopPropagation());
+    wrap.appendChild(main);
+
+    if (!isLook && f.look) {
+      const look = el('a', 'st-dl st-dl-look t-mono', '↓ Just the look · .odock');
+      look.href = fileUrl(listing!, f.look);
+      look.download = f.look.replace('.look.odock', '.odock');
+      look.title = 'Apply this style on your own apps and layout';
+      look.addEventListener('click', (e) => e.stopPropagation());
+      wrap.appendChild(look);
+    } else if (!isLook) {
+      const look = el('button', 'st-dl st-dl-look t-mono', '↓ Just the look');
+      look.type = 'button';
+      look.title = 'Build a .odock from this setup in your browser (keeps your apps)';
+      look.addEventListener('click', (e) => { e.stopPropagation(); getLook(f, look); });
+      wrap.appendChild(look);
     }
+    return wrap;
   }
 
   function syncUrlState() {
-    try {
-      const url = new URL(window.location.href);
-      if (activeQuery) url.searchParams.set('q', activeQuery);
-      else url.searchParams.delete('q');
-      if (activeTag !== 'all') url.searchParams.set('tag', activeTag);
-      else url.searchParams.delete('tag');
-      if (activeSort !== 'featured') url.searchParams.set('sort', activeSort);
-      else url.searchParams.delete('sort');
-      window.history.replaceState(null, '', url.toString());
-    } catch {}
+    const u = new URL(location.href);
+    if (activeCreator) u.searchParams.set('creator', activeCreator);
+    else u.searchParams.delete('creator');
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
   }
 
-  async function runFilterAndSort(syncUrl = true) {
-    const q = activeQuery.trim().toLowerCase();
-    const t = activeTag;
-    const items = await ensureIndex();
-
-    if (spotlightBand) {
-      spotlightBand.hidden = Boolean(q || t !== 'all' || activeSort !== 'featured');
+  function setCreatorFilter(handle: string | null) {
+    activeCreator = handle ? handle.trim().replace(/^@/, '') : null;
+    syncUrlState();
+    refreshCreatorsUI();
+    applyFilter();
+    playTickSfx(activeCreator ? 560 : 440, 0.022);
+    if (activeCreator) {
+      creatorBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-
-    const filtered = items.filter((item) => {
-      const matchTag = t === 'all' || item.tags.some((tg) => tg.toLowerCase() === t);
-      if (!matchTag) return false;
-      if (!q) return true;
-      return (
-        item.title.toLowerCase().includes(q) ||
-        item.author.toLowerCase().includes(q) ||
-        item.summary.toLowerCase().includes(q) ||
-        item.tags.some((tg) => tg.toLowerCase().includes(q))
-      );
-    });
-
-    filtered.sort((a, b) => {
-      if (activeSort === 'newest') return String(b.createdAt).localeCompare(String(a.createdAt));
-      if (activeSort === 'lightest') return a.sizeBytes - b.sizeBytes;
-      if (activeSort === 'az') return a.title.localeCompare(b.title);
-      if (a.featured !== b.featured) return a.featured ? -1 : 1;
-      return String(b.createdAt).localeCompare(String(a.createdAt));
-    });
-
-    currentMatches = filtered;
-    renderedCount = 0;
-    if (grid) grid.innerHTML = '';
-    appendNextChunk();
-
-    if (countEl) {
-      const totalAll = items.length;
-      countEl.textContent =
-        filtered.length === totalAll
-          ? `${totalAll} ${totalAll === 1 ? 'SETUP' : 'SETUPS'}`
-          : `${filtered.length} OF ${totalAll}`;
-    }
-    if (emptyMsg) emptyMsg.hidden = filtered.length > 0;
-    if (syncUrl) syncUrlState();
   }
 
-  searchInput?.addEventListener('input', () => {
-    activeQuery = searchInput.value;
-    runFilterAndSort();
-  });
-
-  tagBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeTag = btn.dataset.tagFilter || 'all';
-      tagBtns.forEach((b) => b.classList.toggle('is-selected', b === btn));
-      playTickSfx(470, 0.02);
-      runFilterAndSort();
-    });
-  });
-
-  sortSelect?.addEventListener('change', () => {
-    activeSort = sortSelect.value || 'featured';
-    playTickSfx(510, 0.02);
-    runFilterAndSort();
-  });
-
-  loadMoreBtn?.addEventListener('click', async () => {
-    await ensureIndex();
-    if (currentMatches.length === 0) {
-      currentMatches = indexCache || [];
-      renderedCount = Math.min(PAGE_SIZE, currentMatches.length);
+  function refreshCreatorsUI() {
+    if (!listing) return;
+    // Build directory map keyed by lowercase handle
+    const map = new Map<string, { display: string; count: number; orion: number; odock: number; prime: number; accent: string }>();
+    for (const f of listing.files) {
+      const display = authorOf(f);
+      const key = normCreator(display);
+      const c = loaded.get(f.n);
+      const isOdock = parseFileName(f.n).kind === 'odock';
+      const isPrime = (c?.summary.primeFeatures?.length ?? 0) > 0;
+      const cur = map.get(key) || { display, count: 0, orion: 0, odock: 0, prime: 0, accent: '#F56A36' };
+      cur.count++;
+      if (isOdock) cur.odock++;
+      else cur.orion++;
+      if (isPrime) cur.prime++;
+      if (c?.summary.accentHex) cur.accent = safeHex(c.summary.accentHex);
+      if (c?.summary.listing.author) cur.display = c.summary.listing.author;
+      map.set(key, cur);
     }
-    appendNextChunk();
-    playTickSfx(540, 0.02);
+
+    const sortedCreators = [...map.entries()].sort((a, b) => b[1].count - a[1].count || a[1].display.localeCompare(b[1].display));
+    globalStatsEl.textContent = `${listing.files.length} SETUP${listing.files.length === 1 ? '' : 'S'} · ${sortedCreators.length} CREATOR${sortedCreators.length === 1 ? '' : 'S'}`;
+
+    creatorsStrip.hidden = sortedCreators.length === 0;
+    creatorsList.replaceChildren(
+      ...sortedCreators.map(([key, info]) => {
+        const isActive = activeCreator ? normCreator(activeCreator) === key : false;
+        const btn = el('button', `cr-chip t-mono${isActive ? ' is-on' : ''}`);
+        btn.type = 'button';
+        btn.style.setProperty('--chip-accent', info.accent);
+        btn.textContent = `@${info.display} (${info.count})`;
+        btn.addEventListener('click', () => setCreatorFilter(isActive ? null : info.display));
+        return btn;
+      }),
+    );
+
+    if (activeCreator) {
+      const info = map.get(normCreator(activeCreator));
+      const shownName = info?.display || activeCreator;
+      creatorBanner.hidden = false;
+      creatorBanner.style.setProperty('--creator-accent', info?.accent || '#F56A36');
+      creatorAvatar.textContent = (shownName[0] || 'O').toUpperCase();
+      creatorNameEl.textContent = `@${shownName}`;
+      creatorStatsEl.textContent = info
+        ? `${info.count} UPLOADED · ${info.orion} .ORION · ${info.odock} .ODOCK · ${info.prime} PRIME`
+        : '0 MATCHING SETUPS ON CURRENT SHELF';
+    } else {
+      creatorBanner.hidden = true;
+    }
+  }
+
+  function fillCard(card: HTMLElement, f: ListedFile) {
+    const c = loaded.get(f.n);
+    if (!c) return;
+    const accent = safeHex(c.summary.accentHex);
+    card.style.setProperty('--card-accent', accent);
+    card.querySelector('.st-title')!.textContent = titleOf(f);
+
+    const authorBtn = card.querySelector<HTMLButtonElement>('.st-author-btn')!;
+    authorBtn.textContent = `@${authorOf(f)}`;
+
+    card.querySelector('.st-spec')!.textContent = summaryLine(c.summary);
+
+    const primes = c.summary.primeFeatures || [];
+    card.dataset.tier = primes.length > 0 ? 'prime' : 'free';
+
+    const badges = card.querySelector('.st-badges')!;
+    const existingPrime = badges.querySelector('.st-badge.is-prime');
+    if (primes.length > 0 && !existingPrime) {
+      const pBadge = el('span', 'st-badge is-prime t-mono', '◈ PRIME');
+      pBadge.title = `Orion Prime features: ${primes.map((p) => p.label).join(', ')}`;
+      badges.appendChild(pBadge);
+    }
+
+    const img = card.querySelector<HTMLImageElement>('.st-thumb')!;
+    const shot = f.shots?.find((s) => s.includes('.home.'));
+    if (shot) {
+      img.src = fileUrl(listing!, shot);
+    } else if (c.thumb) {
+      let u = thumbUrls.get(f.n);
+      if (!u) { u = URL.createObjectURL(c.thumb); thumbUrls.set(f.n, u); }
+      img.src = u;
+    }
+
+    const drawerShot = f.shots?.find((s) => s.includes('.drawer.'));
+    if (!drawerShot && c.drawerThumb) {
+      let du = drawerUrls.get(f.n);
+      if (!du) { du = URL.createObjectURL(c.drawerThumb); drawerUrls.set(f.n, du); }
+      attachDrawerToggle(card, du, false);
+    }
+    card.classList.remove('is-loading');
+  }
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const en of entries) {
+        if (!en.isIntersecting) continue;
+        io.unobserve(en.target);
+        const card = en.target as HTMLElement;
+        const f = listing?.files.find((x) => x.n === card.dataset.name);
+        if (!f || !listing) continue;
+        loadSetup(listing, f)
+          .then((c) => {
+            loaded.set(f.n, c);
+            fillCard(card, f);
+            refreshCreatorsUI();
+            applyFilter();
+          })
+          .catch((err) => {
+            card.classList.add('is-broken');
+            card.querySelector('.st-spec')!.textContent = 'Could not read this file';
+            console.warn(f.n, err);
+          });
+      }
+    },
+    { rootMargin: '600px 0px' },
+  );
+
+  function attachDrawerToggle(card: HTMLElement, drawerSrc: string, lazy = false) {
+    if (card.classList.contains('has-drawer')) return;
+    const screen = card.querySelector('.st-screen')!;
+    const cam = screen.querySelector('.st-cam');
+    const dr = el('img', 'st-drawer');
+    dr.alt = '';
+    dr.decoding = 'async';
+    if (lazy) {
+      dr.loading = 'lazy';
+      dr.dataset.src = drawerSrc;
+    } else {
+      dr.src = drawerSrc;
+    }
+    screen.insertBefore(dr, cam);
+    card.classList.add('has-drawer');
+
+    const sw = el('div', 'st-switch t-mono');
+    const bh = el('button', 'is-on', 'HOME');
+    const bd = el('button', '', 'DRAWER');
+    [bh, bd].forEach((b, i) => {
+      b.type = 'button';
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        card.classList.toggle('show-drawer', i === 1);
+        bh.classList.toggle('is-on', i === 0);
+        bd.classList.toggle('is-on', i === 1);
+        playTickSfx(i === 1 ? 520 : 460, 0.018);
+      });
+    });
+    sw.append(bh, bd);
+    card.insertBefore(sw, card.querySelector('.st-meta'));
+
+    if (lazy) {
+      const wake = () => { if (!dr.src && dr.dataset.src) dr.src = dr.dataset.src; };
+      card.addEventListener('pointerenter', wake, { once: true });
+      sw.addEventListener('pointerdown', wake, { once: true });
+    }
+  }
+
+  function makeCard(f: ListedFile): HTMLElement {
+    const card = el('article', 'st-card is-loading');
+    card.dataset.name = f.n;
+    card.dataset.kind = parseFileName(f.n).kind;
+    card.dataset.tier = 'free';
+    card.dataset.size = String(f.s);
+    card.dataset.time = String(f.t);
+
+    const open = el('a', 'st-open');
+    open.href = `/setups/view?s=${encodeURIComponent(f.n)}`;
+    open.setAttribute('aria-label', `Open ${titleOf(f)}`);
+    const phone = el('div', 'st-phone');
+    const screen = el('div', 'st-screen');
+    const img = el('img', 'st-thumb');
+    img.alt = '';
+    img.decoding = 'async';
+    screen.appendChild(img);
+    screen.appendChild(el('span', 'st-cam'));
+    phone.appendChild(screen);
+
+    const badges = el('div', 'st-badges');
+    if (card.dataset.kind === 'odock') {
+      badges.appendChild(el('span', 'st-badge is-odock t-mono', '.ODOCK'));
+    } else {
+      badges.appendChild(el('span', 'st-badge is-orion t-mono', '.ORION'));
+      if (f.look) badges.appendChild(el('span', 'st-badge is-odock t-mono', '+ .ODOCK'));
+    }
+    phone.appendChild(badges);
+    open.appendChild(phone);
+
+    const drawerShot = f.shots?.find((s) => s.includes('.drawer.'));
+
+    const meta = el('div', 'st-meta');
+    const top = el('div', 'st-top');
+
+    const titleEl = el('h3', 'st-title t-display', titleOf(f));
+    const authorBtn = el('button', 'st-author-btn t-mono', `@${authorOf(f)}`);
+    authorBtn.type = 'button';
+    authorBtn.title = `Show all setups by @${authorOf(f)}`;
+    authorBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setCreatorFilter(authorOf(f));
+    });
+
+    top.append(titleEl, authorBtn);
+    meta.append(top, el('p', 'st-spec', 'Reading archive…'), downloadButtons(f));
+    card.prepend(open);
+    card.appendChild(meta);
+    if (drawerShot) attachDrawerToggle(card, fileUrl(listing!, drawerShot), true);
+
+    if (loaded.has(f.n)) fillCard(card, f);
+    else io.observe(card);
+    return card;
+  }
+
+  function render() {
+    if (!listing) return;
+    const ordered = [...listing.files].sort((a, b) => (sortBy === 'size' ? b.s - a.s : b.t - a.t));
+    const keep = new Set(ordered.map((f) => f.n));
+    const existing = new Map([...grid.children].map((c) => [(c as HTMLElement).dataset.name!, c as HTMLElement]));
+    for (const [n, c] of existing) if (!keep.has(n)) c.remove();
+    ordered.forEach((f, i) => {
+      const card = existing.get(f.n) || makeCard(f);
+      if (grid.children[i] !== card) grid.insertBefore(card, grid.children[i] || null);
+    });
+    statusEl.hidden = listing.files.length > 0;
+    if (!listing.files.length) statusEl.textContent = 'No setups uploaded yet. Be the first to share one!';
+    refreshCreatorsUI();
+    applyFilter();
+  }
+
+  function applyFilter() {
+    if (!listing) return;
+    const q = searchEl.value.trim().toLowerCase();
+    const targetCreator = activeCreator ? normCreator(activeCreator) : null;
+    let shown = 0;
+
+    for (const card of grid.children as HTMLCollectionOf<HTMLElement>) {
+      const f = listing.files.find((x) => x.n === card.dataset.name);
+      if (!f) continue;
+      const c = loaded.get(f.n);
+      const author = authorOf(f);
+      const primeNames = (c?.summary.primeFeatures || []).map((p) => p.label);
+      const hay = [
+        titleOf(f),
+        author,
+        ...(c?.summary.listing.tags || []),
+        c?.summary.listing.description || '',
+        c?.summary.iconPack || '',
+        ...primeNames,
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      const okKind = kind === 'all' || card.dataset.kind === kind;
+      const okTier = tier === 'all' || card.dataset.tier === tier;
+      const okCreator = !targetCreator || normCreator(author) === targetCreator;
+      const okSearch = !q || hay.includes(q);
+
+      const ok = okKind && okTier && okCreator && okSearch;
+      card.hidden = !ok;
+      if (ok) shown++;
+    }
+    countEl.textContent = `${shown} SETUP${shown === 1 ? '' : 'S'}`;
+    emptyEl.hidden = listing.files.length === 0 || shown > 0;
+  }
+
+  kindBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      kind = b.dataset.kind as typeof kind;
+      kindBtns.forEach((x) => x.classList.toggle('is-on', x === b));
+      applyFilter();
+      playTickSfx(500, 0.018);
+    }),
+  );
+
+  tierBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      tier = b.dataset.tier as typeof tier;
+      tierBtns.forEach((x) => x.classList.toggle('is-on', x === b));
+      applyFilter();
+      playTickSfx(520, 0.018);
+    }),
+  );
+
+  sortEl.addEventListener('change', () => {
+    sortBy = sortEl.value === 'size' ? 'size' : 'newest';
+    render();
   });
 
-  clearBtn?.addEventListener('click', () => {
-    activeQuery = '';
-    activeTag = 'all';
-    activeSort = 'featured';
-    if (searchInput) searchInput.value = '';
-    if (sortSelect) sortSelect.value = 'featured';
-    tagBtns.forEach((b) => b.classList.toggle('is-selected', b.dataset.tagFilter === 'all'));
-    runFilterAndSort();
-  });
-
-  // `/` keyboard shortcut focuses search input cleanly
+  searchEl.addEventListener('input', applyFilter);
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
       e.preventDefault();
-      searchInput?.focus();
+      searchEl.focus();
     }
   });
 
-  // Restore query params if shared URL
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const pq = params.get('q');
-    const pt = params.get('tag');
-    const ps = params.get('sort');
-    if (pq || pt || ps) {
-      if (pq && searchInput) {
-        activeQuery = pq;
-        searchInput.value = pq;
-      }
-      if (pt) {
-        activeTag = pt;
-        tagBtns.forEach((b) => b.classList.toggle('is-selected', b.dataset.tagFilter === pt));
-      }
-      if (ps && sortSelect) {
-        activeSort = ps;
-        sortSelect.value = ps;
-      }
-      runFilterAndSort(false);
+  // Subtle ambient cursor border spotlight across setup cards
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    grid.addEventListener('pointermove', (e) => {
+      const card = (e.target as HTMLElement | null)?.closest<HTMLElement>('.st-phone');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`);
+      card.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`);
+    });
+  }
+
+  resetAllBtn?.addEventListener('click', () => {
+    kind = 'all';
+    tier = 'all';
+    searchEl.value = '';
+    kindBtns.forEach((x) => x.classList.toggle('is-on', x.dataset.kind === 'all'));
+    tierBtns.forEach((x) => x.classList.toggle('is-on', x.dataset.tier === 'all'));
+    setCreatorFilter(null);
+  });
+
+  creatorClearBtn.addEventListener('click', () => setCreatorFilter(null));
+  creatorCopyBtn.addEventListener('click', async () => {
+    const url = location.origin + '/setups?creator=' + encodeURIComponent(activeCreator || '');
+    try {
+      await navigator.clipboard.writeText(url);
+      creatorCopyBtn.textContent = 'Copied ✓';
+      playSnapSfx();
+      setTimeout(() => { creatorCopyBtn.textContent = 'Copy creator link'; }, 1400);
+    } catch {}
+  });
+
+  (async () => {
+    if (!SETUPS_API) {
+      statusEl.textContent = 'The setups server is not connected yet.';
+      return;
     }
-  } catch {}
+    const cached = cachedListing();
+    if (cached) {
+      listing = cached;
+      render();
+    }
+    try {
+      const fresh = await fetchListing();
+      const changed = !cached || JSON.stringify(cached.files) !== JSON.stringify(fresh.files);
+      listing = fresh;
+      if (changed) render();
+      pruneCache(new Set(fresh.files.map((f) => f.n)));
+    } catch (e) {
+      if (!cached) {
+        statusEl.textContent = 'Could not reach the setups server right now. Check connection or try again shortly.';
+        globalStatsEl.textContent = 'OFFLINE / RETRY';
+      }
+      console.warn(e);
+    }
+  })();
 </script>
+
+<style is:global>
+  .st-main { min-height: 76vh; padding: clamp(40px, 5vw, 76px) 0 96px; }
+  .st-shell { max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter); }
+
+  .st-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; flex-wrap: wrap; }
+  .st-head-copy { max-width: 68ch; }
+  .st-kicker { display: inline-flex; align-items: center; gap: 10px; color: var(--text-dim); font-size: 11px; letter-spacing: 0.08em; }
+  .st-dot { width: 7px; height: 7px; border-radius: 99px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .st-h1 { margin: 14px 0 12px; font-size: clamp(42px, 5.8vw, 72px); line-height: 0.96; letter-spacing: -0.03em; }
+  .st-accent { color: var(--accent); }
+  .st-lead { margin: 0; color: var(--text-dim); font-size: 16px; line-height: 1.55; max-width: 60ch; }
+  .st-lead code, .st-files code { font-family: var(--font-mono); font-size: 0.9em; color: var(--text); }
+  .st-head-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .st-live-stats { font-size: 11px; color: var(--text-mute); letter-spacing: 0.08em; }
+  @media (max-width: 720px) { .st-head-actions { align-items: flex-start; } }
+
+  /* Creator Banner */
+  .cr-banner {
+    --creator-accent: var(--accent);
+    margin-top: 28px;
+    padding: 18px 22px;
+    border-radius: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    border: 1px solid color-mix(in srgb, var(--creator-accent) 42%, var(--hairline));
+    background: linear-gradient(120deg, color-mix(in srgb, var(--creator-accent) 12%, var(--surface-1)), var(--surface-1));
+  }
+  .cr-banner[hidden] { display: none; }
+  .cr-left { display: flex; align-items: center; gap: 16px; }
+  .cr-avatar {
+    width: 52px; height: 52px; border-radius: 99px; display: grid; place-items: center;
+    font-size: 22px; font-weight: 700; color: #111;
+    background: linear-gradient(135deg, var(--creator-accent), color-mix(in srgb, var(--creator-accent) 60%, #fff));
+  }
+  .cr-kicker { display: block; font-size: 10px; letter-spacing: 0.1em; color: var(--creator-accent); }
+  .cr-name { margin: 2px 0 4px; font-size: clamp(22px, 3vw, 28px); line-height: 1.05; }
+  .cr-stats { margin: 0; font-size: 11px; color: var(--text-dim); letter-spacing: 0.06em; }
+  .cr-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .st-pill-btn {
+    all: unset; cursor: pointer; font-size: 11px; padding: 9px 14px; border-radius: 99px;
+    border: 1px solid var(--hairline); background: var(--surface-2); color: var(--text);
+  }
+  .st-pill-btn:hover { border-color: var(--creator-accent); }
+  .st-pill-btn.is-strong { background: var(--text); color: var(--bg); border-color: transparent; }
+
+  /* Toolbar */
+  .st-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 32px 0 14px; }
+  .st-seg { display: inline-flex; padding: 4px; border-radius: 99px; background: var(--surface-1); border: 1px solid var(--hairline); }
+  .st-seg button { all: unset; cursor: pointer; padding: 7px 13px; border-radius: 99px; font-size: 11.5px; color: var(--text-dim); transition: background 180ms ease, color 180ms ease; }
+  .st-seg button.is-on { background: var(--text); color: var(--bg); }
+  .st-seg button.st-prime-tab.is-on { background: #ffc247; color: #120d02; }
+  .st-seg button:focus-visible { outline: 2px solid var(--accent); }
+
+  .st-search-wrap { flex: 1 1 240px; max-width: 380px; }
+  .st-search {
+    width: 100%; font: inherit; font-size: 14px; padding: 10px 15px; border-radius: 99px;
+    border: 1px solid var(--hairline); background: var(--surface-1); color: var(--text);
+  }
+  .st-toolbar-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+  .st-sort {
+    font-size: 11px; padding: 9px 12px; border-radius: 99px; border: 1px solid var(--hairline);
+    background: var(--surface-1); color: var(--text-dim); cursor: pointer;
+  }
+  .st-count { font-size: 11.5px; color: var(--text-mute); letter-spacing: 0.06em; }
+
+  /* Top Creators Rail */
+  .cr-strip { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 4px; }
+  .cr-strip[hidden] { display: none; }
+  .cr-strip-lbl { font-size: 10px; letter-spacing: 0.1em; color: var(--text-mute); flex-shrink: 0; }
+  .cr-strip-list { display: flex; align-items: center; gap: 8px; }
+  .cr-chip {
+    all: unset; cursor: pointer; flex-shrink: 0; font-size: 11px; padding: 6px 11px; border-radius: 99px;
+    background: var(--surface-1); border: 1px solid var(--hairline); color: var(--text-dim); transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+  }
+  .cr-chip:hover { border-color: var(--chip-accent, var(--accent)); color: var(--text); }
+  .cr-chip.is-on { background: var(--chip-accent, var(--accent)); border-color: transparent; color: #111; }
+
+  .st-status, .st-empty { color: var(--text-dim); padding: 40px 0; font-size: 13px; }
+  .st-reset-link { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; margin-left: 8px; }
+
+  /* Cards Grid */
+  .st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 28px 22px; }
+  .st-card { --card-accent: var(--accent); display: flex; flex-direction: column; gap: 12px; }
+  .st-card[hidden] { display: none; }
+  .st-open { all: unset; cursor: pointer; display: block; }
+  .st-open:focus-visible .st-phone { outline: 2px solid var(--card-accent); outline-offset: 4px; }
+  .st-phone {
+    position: relative; aspect-ratio: 9 / 19.5; border-radius: 28px; overflow: hidden;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--card-accent) 30%, var(--surface-2)), var(--surface-1));
+    border: 6px solid #050506; box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--card-accent) 60%, transparent);
+    transition: transform 220ms ease;
+  }
+  .st-open:hover .st-phone { transform: translateY(-4px); box-shadow: 0 22px 46px -18px color-mix(in srgb, var(--card-accent) 72%, transparent); }
+  .st-phone::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: 0; transition: opacity 220ms ease;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 30%), color-mix(in srgb, var(--card-accent) 26%, transparent), transparent 65%);
+  }
+  .st-open:hover .st-phone::before { opacity: 1; }
+  .st-thumb { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 300ms ease; }
+  .st-thumb[src]:not([src='']) { opacity: 1; }
+  .st-card.is-loading .st-phone::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.06) 50%, transparent 70%);
+    background-size: 200% 100%; animation: st-shimmer 1.4s linear infinite;
+  }
+  @keyframes st-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .st-card.is-loading .st-phone::after { animation: none; } }
+
+  .st-screen { position: absolute; inset: 0; overflow: hidden; border-radius: 22px; }
+  .st-cam, .st-device-screen .st-cam { position: absolute; top: 9px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #050506; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.06); z-index: 3; }
+  .st-thumb, .st-device-screen > img:first-child { transition: transform 520ms cubic-bezier(.2,.8,.2,1), filter 520ms ease, opacity 300ms ease; transform-origin: 50% 40%; }
+  .st-drawer, .st-device-drawer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: translateY(102%); transition: transform 520ms cubic-bezier(.2,.8,.2,1); border-radius: 18px 18px 0 0; box-shadow: 0 -12px 30px rgba(0,0,0,0.35); }
+  .st-card.has-drawer .st-open:hover .st-drawer, .st-card.show-drawer .st-drawer, .st-device.show-drawer .st-device-drawer { transform: none; border-radius: 0; }
+  .st-card.has-drawer .st-open:hover .st-thumb, .st-card.show-drawer .st-thumb, .st-device.show-drawer .st-device-screen > img:first-child { transform: scale(0.92); filter: brightness(0.55) blur(2px); }
+  @media (hover: none) { .st-card.has-drawer .st-open:hover .st-drawer { transform: translateY(102%); } .st-card.has-drawer .st-open:hover .st-thumb { transform: none; filter: none; } .st-card.show-drawer .st-drawer { transform: none; } .st-card.show-drawer .st-thumb { transform: scale(0.92); filter: brightness(0.55) blur(2px); } }
+
+  .st-badges { position: absolute; top: 24px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 5px; z-index: 4; pointer-events: none; }
+  .st-badge { font-size: 9px; letter-spacing: .04em; padding: 4px 8px; border-radius: 99px; background: rgba(0,0,0,0.65); color: #fff; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.14); }
+  .st-badge.is-orion { background: color-mix(in srgb, var(--card-accent) 75%, #000); }
+  .st-badge.is-odock { background: rgba(20,20,24,0.75); color: #cfe9ff; border-color: rgba(143,211,255,0.4); }
+  .st-badge.is-prime { background: rgba(34, 24, 6, 0.85); color: #ffc247; border-color: rgba(255, 194, 71, 0.52); }
+
+  .st-switch { display: flex; align-self: center; gap: 2px; padding: 3px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--hairline); margin-top: -2px; }
+  .st-switch button, .st-d-switch button { all: unset; cursor: pointer; font-size: 10.5px; letter-spacing: .06em; padding: 5px 12px; border-radius: 99px; color: var(--text-mute); transition: background 200ms ease, color 200ms ease; }
+  .st-switch button.is-on, .st-d-switch button.is-on { background: var(--card-accent); color: #111; }
+  .st-switch button:focus-visible, .st-d-switch button:focus-visible { outline: 2px solid var(--card-accent); outline-offset: 2px; }
+
+  .st-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .st-title { margin: 0; font-size: 18px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st-author-btn {
+    all: unset; cursor: pointer; font-size: 11px; color: var(--text-mute); white-space: nowrap;
+    padding: 2px 6px; border-radius: 99px; border: 1px solid transparent; transition: color 150ms ease, border-color 150ms ease;
+  }
+  .st-author-btn:hover { color: var(--card-accent); border-color: color-mix(in srgb, var(--card-accent) 45%, transparent); }
+  .st-author-btn:focus-visible { outline: 2px solid var(--card-accent); }
+  .st-spec { margin: 4px 0 10px; font-size: 13px; color: var(--text-dim); min-height: 1.4em; }
+  .st-card.is-broken .st-spec { color: var(--text-mute); }
+
+  .st-dls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .st-dl {
+    all: unset; cursor: pointer; font-size: 11px; padding: 7px 11px; border-radius: 99px;
+    border: 1px solid var(--hairline); color: var(--text); background: var(--surface-1);
+  }
+  .st-dl:hover { border-color: var(--card-accent); }
+  .st-dl:focus-visible { outline: 2px solid var(--card-accent); }
+  .st-dl-look { background: color-mix(in srgb, var(--card-accent) 18%, var(--surface-1)); }
+  .st-dl[disabled] { opacity: 0.6; cursor: progress; }
+
+  .st-files { margin-top: 64px; border-top: 1px solid var(--hairline); padding-top: 18px; }
+  .st-files summary { cursor: pointer; color: var(--text-dim); font-size: 12px; }
+  .st-files-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 40px; margin-top: 18px; color: var(--text-dim); font-size: 14px; line-height: 1.6; }
+  .st-files h3 { color: var(--text); font-size: 16px; margin: 0 0 6px; }
+  .st-files ul { padding-left: 18px; margin: 8px 0; }
+  .st-privacy { grid-column: 1 / -1; color: var(--text-mute); font-size: 13px; margin: 0; }
+  .st-prime-inline { font-family: var(--font-mono); font-size: 11px; color: #ffc247; }
+  html[data-theme='light'] .st-prime-inline { color: #8c5200; }
+</style>

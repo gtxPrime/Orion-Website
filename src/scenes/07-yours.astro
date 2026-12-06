@@ -1,5 +1,5 @@
 ---
-import { SETUPS_CATALOG, formatBytes, type OrionSetupItem } from '../data/setupsCatalog';
+import { PLAY_URL } from '../data/site';
 
 const siteAccents = [
   { id: 'orange', name: 'Ember Ink', hex: '#F56A36', tint: '#FFB899', deep: '#240D07' },
@@ -9,158 +9,166 @@ const siteAccents = [
   { id: 'amber', name: 'Solar Ochre', hex: '#FFC247', tint: '#FFE1A3', deep: '#191206' },
 ];
 
-const featuredPool: OrionSetupItem[] = SETUPS_CATALOG.slice(0, 6);
-const initialSetup: OrionSetupItem | null = featuredPool[0] || null;
+const initialSlots = [
+  {
+    id: 'slot-0',
+    title: 'Vice Depth Studio',
+    author: 'Orion Studio',
+    isLive: false,
+    creatorUrl: '/setups',
+    detailUrl: '/docs#clock-studio',
+    ctaLabel: 'Try Depth Studio →',
+    tierText: '◈ FIT AROUND DEMO',
+    isPrime: true,
+    sizeLabel: 'Interactive',
+    description: 'Layered 3D Fit Around clock reacting dynamically around foreground subjects over crisp portrait wallpaper blur.',
+    accentHex: '#F56A36',
+    grid: '5 × 11 · circle',
+    clock: 'Tower · Fit Around',
+    drawer: 'Frosted Glass · 4 Tabs',
+    icons: 'Adaptive Masks',
+    homeShot: '/wallpapers/vice-home.webp',
+    drawerShot: '/shots/drawer-folders.webp',
+  },
+  {
+    id: 'slot-1',
+    title: 'Glass Folders Workspace',
+    author: 'GxDevs',
+    isLive: false,
+    creatorUrl: '/setups',
+    detailUrl: '/setups',
+    ctaLabel: 'Explore All Setups →',
+    tierText: '◈ FROSTED GLASS',
+    isPrime: true,
+    sizeLabel: 'Showcase',
+    description: 'Frosted acrylic folder cards, categorized drawer rail, and high-contrast typography synced automatically from wallpaper tones.',
+    accentHex: '#8FD3FF',
+    grid: '5 × 10 · squircle',
+    clock: 'Minimal Rings',
+    drawer: 'Glass Blur · A–Z',
+    icons: 'Material You Tint',
+    homeShot: '/shots/drawer-folders.webp',
+    drawerShot: '/shots/drawer-grid.webp',
+  },
+  {
+    id: 'slot-2',
+    title: 'Minimal Text Home',
+    author: 'Share Yours',
+    isLive: false,
+    creatorUrl: '/setups/submit',
+    detailUrl: '/setups/submit',
+    ctaLabel: '+ Upload .orion →',
+    tierText: '✓ FREE CORE',
+    isPrime: false,
+    sizeLabel: 'Open Studio',
+    description: 'Export your own setup directly from Orion Settings. Hidden apps and personal details are stripped cleanly in your browser.',
+    accentHex: '#C8F560',
+    grid: 'Focus Flow · list',
+    clock: 'Editorial Sans',
+    drawer: 'Minimal List · Search',
+    icons: 'Clean Typography',
+    homeShot: '/shots/drawer-minimal.webp',
+    drawerShot: '/shots/drawer-list-az.webp',
+  },
+];
 
-const clientPool = featuredPool.map((s) => ({
-  slug: s.slug,
-  title: s.title,
-  author: s.author,
-  description: s.description,
-  fileName: s.fileName,
-  sizeLabel: formatBytes(s.fileSizeBytes),
-  downloadUrl: s.downloadUrl,
-  detailUrl: `/setups/${s.slug}`,
-  accentHex: s.specs.accentHex,
-  grid: `${s.specs.grid} · ${s.specs.iconShape.toLowerCase()}`,
-  clock: s.specs.depthClockEnabled
-    ? `${s.specs.depthClockFace || 'Depth'} · ${s.specs.clockFont || 'Default'}`
-    : 'Standard',
-  drawer: `${s.specs.drawerBlur || 'Clean'} · ${s.specs.drawerTabNames.length} Tabs`,
-  icons: s.specs.iconPackName || 'System Icons',
-  homeShot: s.screenshots[0] || s.wallpaperUrl || '/shots/drawer-folders.webp',
-  drawerShot: s.screenshots[1] || '',
-  rawPreviewJson: s.rawPreviewJson,
-}));
+void PLAY_URL;
 ---
 
-<script type="application/json" id="yours-setups-data" set:html={JSON.stringify(clientPool)} />
+<script type="application/json" id="yours-fallback-slots" set:html={JSON.stringify(initialSlots)} />
 
-<section class="yours-scene" id="yours" data-yours-scene aria-label="Featured daily Orion setups and Material You">
+<section class="yours-scene" id="yours" data-yours-scene aria-label="Featured Orion setups and Material You">
   <div class="yours-shell">
     <div class="yours-top">
       <div class="yours-heading">
-        <div class="scene-kicker t-mono">DAILY FEATURED SETUP · PORTABLE .ORION</div>
+        <div class="scene-kicker t-mono">PORTABLE .ORION &amp; .ODOCK · CONNECTED TO /SETUPS</div>
         <h2 class="scene-h2 t-display">One file holds your whole setup.</h2>
       </div>
       <p class="scene-lead">
-        Featured live from <a href="/setups" class="inline-store-link">Orion Setups</a> and rotated daily. Inspect real community screenshots, browse the parsed blueprint, or download the verified <code class="mono-inline">.orion</code> file straight to Android.
+        Click any featured screen on the stage to inspect its blueprint, download its wallpaper &amp; look as <code class="mono-inline">.odock</code>, or head to <a href="/setups" class="inline-store-link">Orion Setups</a> to browse every community creation.
       </p>
     </div>
 
     <div
-      class="yours-strip frosted-panel"
+      class="yours-deck frosted-panel"
       data-yours-deck
-      style={`--stage-accent: ${initialSetup?.specs.accentHex || '#F56A36'};`}
+      style={`--stage-accent: ${initialSlots[0].accentHex};`}
     >
-      <!-- LEFT SHOWCASE DESK (3 Calibrated Hardware Layers) -->
-      <div class="studio-col">
-        <!-- Layer 01: Daily Rotating Community Setups -->
-        <div class="studio-block">
-          <div class="picker-head">
-            <span class="t-mono" data-daily-kicker>01 · FEATURED OF THE DAY</span>
-            <span class="t-mono accent-readout" data-daily-badge>
-              ROTATES DAILY · {featuredPool.length} {featuredPool.length === 1 ? 'SETUP' : 'SETUPS'}
-            </span>
+      <!-- LEFT COLUMN: Active Setup Blueprint + Explore Setups CTA + Material You Swatches -->
+      <div class="ys-left">
+        <div class="ys-spotlight">
+          <div class="ys-meta-row t-mono">
+            <span class="ys-dot" data-ys-dot style={`background: ${initialSlots[0].accentHex};`}></span>
+            <a href="/setups" class="ys-author-link" data-ys-author>@Orion Studio</a>
+            <span class="ys-sep" aria-hidden="true">·</span>
+            <span class="ys-tier is-prime" data-ys-tier>{initialSlots[0].tierText}</span>
+            <span class="ys-size" data-ys-size>{initialSlots[0].sizeLabel}</span>
           </div>
 
-          <div class="setup-thumbs-row" role="tablist" aria-label="Choose featured community setup">
-            {
-              featuredPool.map((s, idx) => (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === 0 ? 'true' : 'false'}
-                  class:list={['setup-plate', idx === 0 && 'is-selected']}
-                  data-featured-pick={s.slug}
-                  style={`--plate-accent: ${s.specs.accentHex};`}
-                  title={`${s.title} by @${s.author}`}
-                >
-                  <span class="sp-cam" aria-hidden="true"></span>
-                  <img
-                    src={s.screenshots[0] || s.wallpaperUrl || '/shots/drawer-folders.webp'}
-                    alt={s.title}
-                    loading="lazy"
-                    class="sp-img"
-                  />
-                  <span class="sp-daily-tag t-mono" data-plate-tag hidden={idx !== 0}>TODAY</span>
-                </button>
-              ))
-            }
+          <h3 class="ys-title t-display">
+            <a href={initialSlots[0].detailUrl} data-ys-title>{initialSlots[0].title}</a>
+          </h3>
 
-            <a href="/setups/submit" class="setup-plate sp-submit-plate" title="Upload your own .orion setup">
-              <span class="sp-plus t-mono" aria-hidden="true">+<br />UPLOAD</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="studio-sep" aria-hidden="true"></div>
-
-        <!-- Layer 02: Active Setup Description & 4-Cell Blueprint Specs -->
-        <div class="studio-block">
-          <div class="featured-head-row">
-            <div>
-              <div class="fh-meta t-mono">
-                <span class="fh-dot" data-ys-dot style={`background: ${initialSetup?.specs.accentHex || '#F56A36'};`}></span>
-                <span data-ys-author>@{initialSetup?.author || 'GxDevs'}</span>
-                <span>·</span>
-                <span data-ys-size>{initialSetup ? formatBytes(initialSetup.fileSizeBytes) : '—'}</span>
-              </div>
-              <h3 class="fh-title t-display">
-                <a href={initialSetup ? `/setups/${initialSetup.slug}` : '/setups'} data-ys-title-link>
-                  {initialSetup?.title || 'Community Setup'}
-                </a>
-              </h3>
-            </div>
-
-            <button
-              type="button"
-              class="copy-hex-pill t-mono"
-              data-ys-copy-hex={initialSetup?.specs.accentHex || '#F56A36'}
-              title="Copy setup accent hex"
-            >
-              <span class="ch-dot" data-ys-hex-dot style={`background: ${initialSetup?.specs.accentHex || '#F56A36'};`}></span>
-              <span data-ys-hex-txt>{initialSetup?.specs.accentHex || '#F56A36'}</span>
-            </button>
-          </div>
-
-          <p class="fh-desc" data-ys-desc>
-            {initialSetup?.description || 'Browse real .orion community setups inside Orion Setups.'}
-          </p>
+          <p class="ys-desc" data-ys-desc>{initialSlots[0].description}</p>
 
           <div class="ys-specs-grid">
             <div class="ys-cell">
               <span class="yc-lbl t-mono">GRID</span>
-              <strong class="yc-val" data-ys-grid>
-                {initialSetup ? `${initialSetup.specs.grid} · ${initialSetup.specs.iconShape.toLowerCase()}` : '—'}
-              </strong>
+              <strong class="yc-val" data-ys-grid>{initialSlots[0].grid}</strong>
             </div>
             <div class="ys-cell">
               <span class="yc-lbl t-mono">CLOCK</span>
-              <strong class="yc-val" data-ys-clock>
-                {initialSetup?.specs.depthClockEnabled
-                  ? `${initialSetup.specs.depthClockFace || 'Depth'} · ${initialSetup.specs.clockFont || 'Default'}`
-                  : 'Standard'}
-              </strong>
+              <strong class="yc-val" data-ys-clock>{initialSlots[0].clock}</strong>
             </div>
             <div class="ys-cell">
               <span class="yc-lbl t-mono">DRAWER</span>
-              <strong class="yc-val" data-ys-drawer>
-                {initialSetup ? `${initialSetup.specs.drawerBlur || 'Clean'} · ${initialSetup.specs.drawerTabNames.length} Tabs` : '—'}
-              </strong>
+              <strong class="yc-val" data-ys-drawer>{initialSlots[0].drawer}</strong>
             </div>
             <div class="ys-cell">
               <span class="yc-lbl t-mono">ICONS</span>
-              <strong class="yc-val" data-ys-icons>{initialSetup?.specs.iconPackName || 'System Icons'}</strong>
+              <strong class="yc-val" data-ys-icons>{initialSlots[0].icons}</strong>
             </div>
+          </div>
+
+          <div class="ys-slot-actions">
+            <a href={initialSlots[0].detailUrl} class="ys-inspect-btn t-mono" data-ys-inspect>
+              {initialSlots[0].ctaLabel}
+            </a>
+            <button
+              type="button"
+              class="copy-hex-pill t-mono"
+              data-ys-copy-hex={initialSlots[0].accentHex}
+              title="Copy accent color hex"
+            >
+              <span class="ch-dot" data-ys-hex-dot style={`background: ${initialSlots[0].accentHex};`}></span>
+              <span data-ys-hex-txt>{initialSlots[0].accentHex}</span>
+            </button>
           </div>
         </div>
 
-        <div class="studio-sep" aria-hidden="true"></div>
+        <div class="ys-divider" aria-hidden="true"></div>
 
-        <!-- Layer 03: Live Material You Accent Tester across Website -->
-        <div class="studio-block site-accent-row">
-          <span class="t-mono sa-lbl">MATERIAL YOU ACCENT</span>
+        <!-- Connected Storefront CTA Banner -->
+        <div class="ys-explore-bar">
+          <div class="ys-explore-copy">
+            <span class="ys-ex-lbl t-mono" data-ys-live-count>ORION SETUPS DIRECTORY</span>
+            <span class="ys-ex-sub">Explore full builds, creator profiles &amp; live Prime badges</span>
+          </div>
+          <div class="ys-explore-btns">
+            <a href="/setups" class="btn-primary ys-explore-cta">
+              Explore More Setups →
+            </a>
+            <a href="/setups/submit" class="ys-upload-cta t-mono">
+              + Upload
+            </a>
+          </div>
+        </div>
+
+        <div class="ys-divider" aria-hidden="true"></div>
+
+        <!-- Sitewide Material You Accent Tester -->
+        <div class="site-accent-row">
+          <span class="t-mono sa-lbl">MATERIAL YOU SITE ACCENT</span>
           <div class="sa-swatches" role="radiogroup" aria-label="Test website Material You accent">
             {
               siteAccents.map((a, idx) => (
@@ -182,88 +190,69 @@ const clientPool = featuredPool.map((s) => ({
         </div>
       </div>
 
-      <!-- RIGHT PROPORTIONED DEVICE SHOWCASE & ACTION DOCK -->
-      <div class="export-col">
-        <div class="phone-stage-wrap">
-          <div class="phone-aura" aria-hidden="true"></div>
-          <div class="yours-phone" data-wp-preview aria-label="Featured setup live screenshots">
-            <div class="yp-cam" aria-hidden="true"></div>
-            <img
-              src={initialSetup?.screenshots[0] || initialSetup?.wallpaperUrl || '/shots/drawer-folders.webp'}
-              alt={`${initialSetup?.title || 'Setup'} home screen`}
-              class="yp-screen is-visible"
-              data-ys-screen="home"
-            />
-            <img
-              src={initialSetup?.screenshots[1] || initialSetup?.screenshots[0] || '/shots/drawer-folders.webp'}
-              alt={`${initialSetup?.title || 'Setup'} app drawer`}
-              class="yp-screen"
-              data-ys-screen="drawer"
-            />
+      <!-- RIGHT COLUMN: Creative 3-Phone Interactive Fanned Stage -->
+      <div class="ys-stage-col">
+        <div class="ys-stage-aura" aria-hidden="true"></div>
 
-            <div class="yp-shot-switch" data-ys-shot-switch hidden={!initialSetup?.screenshots[1]}>
-              <button type="button" class="yp-sw-btn t-mono is-active" data-ys-shot-btn="home">Home</button>
-              <button type="button" class="yp-sw-btn t-mono" data-ys-shot-btn="drawer">Drawer</button>
-            </div>
-          </div>
+        <div class="ys-fan" data-ys-fan>
+          {
+            initialSlots.map((slot, i) => {
+              const pos = i === 0 ? 'center' : i === 1 ? 'right' : 'left';
+              return (
+                <button
+                  type="button"
+                  class="ys-phone-card"
+                  data-stage-card={i}
+                  data-pos={pos}
+                  style={`--card-accent: ${slot.accentHex};`}
+                  aria-label={`Focus ${slot.title} by ${slot.author}`}
+                >
+                  <div class="ys-bezel">
+                    <span class="ys-cam" aria-hidden="true"></span>
+                    <div class="ys-screen">
+                      <img src={slot.homeShot} alt={`${slot.title} screen`} class="ys-img-home" data-card-home={i} decoding="async" />
+                      <img src={slot.drawerShot} alt={`${slot.title} drawer`} class="ys-img-drawer" data-card-drawer={i} decoding="async" />
+                    </div>
+                  </div>
+                  <span class="ys-card-cap t-mono" data-card-cap={i}>
+                    <span class="ys-cap-dot" style={`background:${slot.accentHex};`}></span>
+                    <span class="ys-cap-name">{slot.title}</span>
+                  </span>
+                </button>
+              );
+            })
+          }
         </div>
 
-        <div class="export-dock">
-          <div class="dock-utils" role="group" aria-label="Blueprint inspection and handoff">
-            <button
-              type="button"
-              class="du-btn t-mono"
-              data-preview-orion
-              aria-expanded="false"
-              aria-controls="orion-json-drawer"
-            >
-              &#123; &#125; JSON
-            </button>
-            <span class="du-sep" aria-hidden="true"></span>
-            <button
-              type="button"
-              class="du-btn t-mono"
-              data-yours-qr={initialSetup?.downloadUrl || '/setups'}
-              data-yours-qr-title={`${initialSetup?.title || 'Orion Setup'} (.orion)`}
-              title="Scan QR code to transfer .orion straight to Android"
-            >
-              QR ↗
-            </button>
-            <span class="du-sep" aria-hidden="true"></span>
-            <a href={initialSetup ? `/setups/${initialSetup.slug}` : '/setups'} class="du-btn t-mono" data-ys-blueprint-link>
-              Blueprint →
-            </a>
-            <span class="du-sep" aria-hidden="true"></span>
-            <a href="/setups" class="du-btn t-mono">Store ↗</a>
+        <div class="ys-stage-controls">
+          <div class="ys-shot-pill t-mono" data-ys-shot-switch>
+            <button type="button" class="ys-sw-btn is-on" data-ys-shot-btn="home">HOME</button>
+            <button type="button" class="ys-sw-btn" data-ys-shot-btn="drawer">DRAWER</button>
           </div>
-
-          <a
-            href={initialSetup?.downloadUrl || '/setups'}
-            download={initialSetup?.fileName || undefined}
-            class="btn-primary export-btn"
-            data-export-orion
-          >
-            {initialSetup ? `Download ${initialSetup.fileName} (${formatBytes(initialSetup.fileSizeBytes)})` : 'Browse .orion Setups →'}
-          </a>
+          <div class="ys-slot-dots t-mono" role="tablist" aria-label="Switch featured screen">
+            {
+              initialSlots.map((s, i) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={i === 0 ? 'true' : 'false'}
+                  class:list={['ys-slot-dot', i === 0 && 'is-on']}
+                  data-slot-pill={i}
+                >
+                  0{i + 1} · {s.title}
+                </button>
+              ))
+            }
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="orion-json-drawer" id="orion-json-drawer" data-orion-drawer hidden>
-      <div class="json-drawer-head t-mono">
-        <span data-json-filename>{(initialSetup?.fileName || 'BACKUP.ORION').toUpperCase()}</span>
-        <span class="json-schema-tag" data-json-schema>SANITIZED BACKUP.JSON</span>
-      </div>
-      <pre class="orion-json-code t-mono" data-orion-json>{JSON.stringify(initialSetup?.rawPreviewJson || {}, null, 2)}</pre>
-    </div>
-
-    <p class="sr-only" data-yours-live aria-live="polite">
-      Featured setup: {initialSetup?.title || 'Orion Setups'}
-    </p>
+    <p class="sr-only" data-yours-live aria-live="polite">Featured Orion showcase</p>
   </div>
 </section>
 
-<style>
+<style is:global>
   .yours-scene {
     position: relative;
     padding: var(--section-py) 0;
@@ -279,243 +268,86 @@ const clientPool = featuredPool.map((s) => ({
     padding: 0 var(--gutter);
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 28px;
   }
 
   .yours-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    gap: 32px;
+    gap: 28px;
     flex-wrap: wrap;
   }
 
-  .yours-heading {
-    max-width: 620px;
-  }
-
-  .scene-kicker {
-    color: var(--text-mute);
-    margin-bottom: 14px;
-  }
-
-  .scene-h2 {
-    margin: 0;
-    font-size: var(--t-h2);
-    color: var(--text);
-  }
-
-  .scene-lead {
-    margin: 0;
-    max-width: 46ch;
-    color: var(--text-dim);
-  }
-
-  .inline-store-link {
+  .yours-heading { max-width: 620px; }
+  .yours-heading .scene-h2 { margin-top: 8px; }
+  .yours-top .scene-lead { max-width: 48ch; }
+  .yours-top .inline-store-link {
     color: var(--accent);
     text-decoration: underline;
-    text-underline-offset: 3px;
+    text-underline-offset: 4px;
   }
 
-  .mono-inline {
-    font-family: var(--font-mono);
-    font-size: 0.9em;
-    color: var(--accent);
-  }
-
-  .yours-strip {
-    padding: clamp(22px, 3vw, 34px);
+  .yours-deck {
     display: grid;
-    grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
-    gap: clamp(24px, 3.6vw, 44px);
+    grid-template-columns: minmax(0, 1.05fr) minmax(320px, 1fr);
+    gap: clamp(24px, 4vw, 48px);
+    padding: clamp(22px, 3.2vw, 38px);
+    border-radius: var(--r-l);
+    border: 1px solid color-mix(in srgb, var(--stage-accent, var(--accent)) 28%, var(--hairline));
+    box-shadow: 0 32px 72px -44px color-mix(in srgb, var(--stage-accent, var(--accent)) 45%, transparent);
     align-items: center;
+    transition: border-color 300ms ease, box-shadow 300ms ease;
   }
 
-  .studio-col {
+  .ys-left {
     display: flex;
     flex-direction: column;
     gap: 18px;
     min-width: 0;
   }
 
-  .studio-block {
+  .ys-spotlight {
     display: flex;
     flex-direction: column;
     gap: 12px;
   }
 
-  .studio-sep {
-    height: 1px;
-    width: 100%;
-    background: var(--hairline);
-  }
-
-  .picker-head {
+  .ys-meta-row {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    color: var(--text-mute);
-    font-size: 10.5px;
-    flex-wrap: wrap;
-  }
-
-  .accent-readout {
-    color: var(--accent);
-  }
-
-  .setup-thumbs-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .setup-plate {
-    width: 66px;
-    height: 92px;
-    border-radius: 16px;
-    border: 2px solid var(--hairline);
-    position: relative;
-    overflow: hidden;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    background: #101114;
-    transition:
-      transform var(--spring-fast),
-      border-color var(--fx-fast),
-      border-radius var(--spring-fast);
-  }
-
-  .sp-cam {
-    position: absolute;
-    top: 6px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 5px;
-    height: 5px;
-    border-radius: 9999px;
-    background: rgba(6, 6, 8, 0.78);
-    z-index: 3;
-    pointer-events: none;
-  }
-
-  .sp-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .sp-daily-tag {
-    position: absolute;
-    left: 50%;
-    bottom: 5px;
-    transform: translateX(-50%);
-    padding: 2px 6px;
-    border-radius: 9999px;
-    background: rgba(11, 11, 12, 0.86);
-    color: #fff;
-    font-size: 7.5px;
-    letter-spacing: 0.08em;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-  }
-  .sp-daily-tag[hidden] {
-    display: none;
-  }
-
-  .setup-plate:hover {
-    transform: translateY(-2px);
-    border-color: var(--plate-accent, var(--accent));
-  }
-
-  .setup-plate.is-selected {
-    border-color: var(--plate-accent, var(--accent));
-    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--plate-accent, var(--accent)) 65%, transparent);
-    transform: translateY(-2px) scale(1.04);
-  }
-
-  .sp-submit-plate {
-    border-style: dashed;
-    border-color: var(--hairline-strong);
-    background: var(--surface-2);
-    color: var(--text-dim);
-  }
-  .sp-submit-plate:hover {
-    border-style: solid;
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .sp-plus {
-    font-size: 9px;
-    text-align: center;
-    line-height: 1.3;
-  }
-
-  .featured-head-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .fh-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 10.5px;
-    color: var(--text-mute);
-    margin-bottom: 4px;
-  }
-  .fh-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 9999px;
-  }
-
-  .fh-title {
-    margin: 0;
-    font-size: clamp(24px, 2.8vw, 34px);
-    line-height: 1.02;
-  }
-  .fh-title a:hover {
-    color: var(--accent);
-  }
-
-  .copy-hex-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 11px;
-    border-radius: var(--r-pill);
-    border: 1px solid var(--hairline);
-    background: var(--surface-2);
-    font-size: 10.5px;
-    color: var(--text);
-  }
-  .copy-hex-pill:hover {
-    border-color: var(--accent);
-  }
-  .ch-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 9999px;
-  }
-
-  .fh-desc {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--text-dim);
-    max-width: 58ch;
-  }
-
-  .ys-specs-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+    flex-wrap: wrap;
+    font-size: 10.5px;
+    color: var(--text-mute);
   }
+
+  .ys-dot { width: 8px; height: 8px; border-radius: 99px; flex-shrink: 0; }
+  .ys-author-link {
+    color: var(--text-dim);
+    text-decoration: none;
+    border-bottom: 1px dotted color-mix(in srgb, var(--text-dim) 40%, transparent);
+  }
+  .ys-author-link:hover { color: var(--stage-accent, var(--accent)); border-bottom-color: currentColor; }
+
+  .ys-tier {
+    font-size: 9.5px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    letter-spacing: 0.05em;
+  }
+  .ys-tier.is-prime { background: rgba(255, 194, 71, 0.14); color: #ffc247; border: 1px solid rgba(255, 194, 71, 0.4); }
+  .ys-tier.is-free { background: rgba(63, 182, 139, 0.12); color: #52d6a6; border: 1px solid rgba(63, 182, 139, 0.36); }
+  html[data-theme='light'] .ys-tier.is-prime { background: rgba(180, 108, 0, 0.12); color: #8c5200; border-color: rgba(180, 108, 0, 0.34); }
+  html[data-theme='light'] .ys-tier.is-free { background: rgba(16, 130, 88, 0.1); color: #0e6f4b; border-color: rgba(16, 130, 88, 0.3); }
+
+  .ys-title { margin: 0; font-size: clamp(26px, 3vw, 38px); line-height: 1.03; }
+  .ys-title a { color: inherit; text-decoration: none; }
+  .ys-title a:hover { color: var(--stage-accent, var(--accent)); }
+
+  .ys-desc { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--text-dim); max-width: 56ch; }
+
+  .ys-specs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .ys-cell {
     padding: 9px 12px;
     border-radius: var(--r-s);
@@ -526,258 +358,297 @@ const clientPool = featuredPool.map((s) => ({
     gap: 2px;
     min-width: 0;
   }
-  .yc-lbl {
-    font-size: 9px;
-    color: var(--text-mute);
-  }
-  .yc-val {
-    font-size: 12.5px;
-    font-weight: 600;
+  .yc-lbl { font-size: 9px; color: var(--text-mute); }
+  .yc-val { font-size: 12.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .ys-slot-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+  .ys-inspect-btn {
+    padding: 9px 15px;
+    border-radius: 99px;
+    border: 1px solid color-mix(in srgb, var(--stage-accent, var(--accent)) 45%, var(--hairline));
+    background: color-mix(in srgb, var(--stage-accent, var(--accent)) 14%, var(--surface-2));
     color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    transition: border-color 160ms ease, background 160ms ease;
   }
+  .ys-inspect-btn:hover { border-color: var(--stage-accent, var(--accent)); background: var(--stage-accent, var(--accent)); color: #111; }
 
-  .site-accent-row {
-    flex-direction: row;
+  .copy-hex-pill {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-2);
+    font-size: 10.5px;
+    color: var(--text);
+    cursor: pointer;
   }
-  .sa-lbl {
-    font-size: 10px;
-    color: var(--text-mute);
-  }
-  .sa-swatches {
+  .copy-hex-pill:hover { border-color: var(--stage-accent, var(--accent)); }
+  .ch-dot { width: 9px; height: 9px; border-radius: 99px; }
+
+  .ys-divider { height: 1px; background: var(--hairline); }
+
+  .ys-explore-bar {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 9px;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    border-radius: var(--r-m);
+    border: 1px solid var(--hairline);
+    background: color-mix(in srgb, var(--stage-accent, var(--accent)) 7%, var(--surface-1));
   }
-  .sa-dot {
-    width: 22px;
-    height: 22px;
-    border-radius: 9999px;
-    border: 2px solid transparent;
-    transition: transform var(--spring-fast), border-color var(--fx-fast);
+  .ys-explore-copy { display: flex; flex-direction: column; gap: 3px; }
+  .ys-ex-lbl { font-size: 10px; letter-spacing: 0.08em; color: var(--stage-accent, var(--accent)); }
+  .ys-ex-sub { font-size: 13px; color: var(--text-dim); }
+  .ys-explore-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ys-explore-cta { font-size: 13px; padding: 10px 18px; }
+  .ys-upload-cta {
+    padding: 10px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-2);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 11px;
   }
-  .sa-dot:hover {
-    transform: scale(1.14);
-  }
-  .sa-dot.is-selected {
-    border-color: var(--text);
-    transform: scale(1.16);
-  }
+  .ys-upload-cta:hover { border-color: var(--accent); color: var(--accent); }
 
-  /* RIGHT HARDWARE DEVICE STAGE */
-  .export-col {
+  .site-accent-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .sa-lbl { font-size: 10px; color: var(--text-mute); }
+  .sa-swatches { display: flex; align-items: center; gap: 9px; }
+  .sa-dot { width: 22px; height: 22px; border-radius: 99px; border: 2px solid transparent; cursor: pointer; transition: transform 180ms ease, border-color 180ms ease; }
+  .sa-dot:hover { transform: scale(1.14); }
+  .sa-dot.is-selected { border-color: var(--text); transform: scale(1.16); }
+
+  /* RIGHT 3-PHONE FANNED SHOWCASE STAGE */
+  .ys-stage-col {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: 18px;
-    border-left: 1px solid var(--hairline);
-    padding-left: clamp(20px, 3vw, 38px);
+    min-width: 0;
   }
 
-  .phone-stage-wrap {
-    position: relative;
-    display: grid;
-    place-items: center;
-  }
-
-  .phone-aura {
+  .ys-stage-aura {
     position: absolute;
-    inset: -14%;
+    inset: 4% 8%;
     border-radius: 50%;
-    background: radial-gradient(circle, color-mix(in srgb, var(--stage-accent, var(--accent)) 32%, transparent), transparent 68%);
-    filter: blur(26px);
+    background: radial-gradient(circle, color-mix(in srgb, var(--stage-accent, var(--accent)) 28%, transparent), transparent 68%);
+    filter: blur(34px);
     pointer-events: none;
     transition: background 320ms ease;
   }
 
-  .yours-phone {
+  .ys-fan {
     position: relative;
-    width: 196px;
-    aspect-ratio: 9 / 19.2;
-    border-radius: 30px;
-    padding: 6px;
-    background: #0d0e11;
-    border: 2px solid color-mix(in srgb, var(--stage-accent, var(--accent)) 45%, rgba(255, 255, 255, 0.14));
-    box-shadow: 0 28px 60px -18px rgba(0, 0, 0, 0.72);
-    overflow: hidden;
-  }
-
-  .yp-cam {
-    position: absolute;
-    top: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 9px;
-    height: 9px;
-    border-radius: 9999px;
-    background: #050507;
-    z-index: 6;
-  }
-
-  .yp-screen {
-    position: absolute;
-    inset: 6px;
-    width: calc(100% - 12px);
-    height: calc(100% - 12px);
-    border-radius: 24px;
-    object-fit: cover;
-    opacity: 0;
-    transition: opacity 240ms ease;
-  }
-  .yp-screen.is-visible {
-    opacity: 1;
-  }
-
-  .yp-shot-switch {
-    position: absolute;
-    left: 50%;
-    bottom: 14px;
-    transform: translateX(-50%);
-    z-index: 6;
-    display: inline-flex;
-    padding: 3px;
-    border-radius: var(--r-pill);
-    background: rgba(11, 11, 12, 0.84);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    gap: 2px;
-  }
-  .yp-shot-switch[hidden] {
-    display: none;
-  }
-  .yp-sw-btn {
-    padding: 4px 10px;
-    border-radius: var(--r-pill);
-    font-size: 9px;
-    color: rgba(242, 239, 232, 0.72);
-  }
-  .yp-sw-btn.is-active {
-    background: var(--stage-accent, var(--accent));
-    color: #fff;
-  }
-
-  /* CALIBRATED ACTION DOCK */
-  .export-dock {
     width: 100%;
-    max-width: 320px;
+    height: 410px;
+    display: grid;
+    place-items: center;
+    perspective: 1100px;
+  }
+
+  .ys-phone-card {
+    all: unset;
+    cursor: pointer;
+    position: absolute;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    align-items: center;
+    gap: 8px;
+    width: 176px;
+    transition:
+      transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 360ms ease,
+      filter 360ms ease;
   }
 
-  .dock-utils {
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-radius: var(--r-pill);
-    border: 1px solid var(--hairline-strong);
-    background: color-mix(in srgb, var(--surface) 78%, transparent);
+  .ys-phone-card[data-pos='center'] {
+    z-index: 4;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+    filter: none;
+  }
+  .ys-phone-card[data-pos='left'] {
+    z-index: 2;
+    transform: translate3d(-118px, 16px, -60px) rotate(-7.5deg) scale(0.84);
+    opacity: 0.78;
+    filter: saturate(0.86);
+  }
+  .ys-phone-card[data-pos='right'] {
+    z-index: 2;
+    transform: translate3d(118px, 16px, -60px) rotate(7.5deg) scale(0.84);
+    opacity: 0.78;
+    filter: saturate(0.86);
+  }
+
+  .ys-phone-card[data-pos='left']:hover {
+    transform: translate3d(-124px, 8px, -20px) rotate(-5.5deg) scale(0.88);
+    opacity: 0.98;
+  }
+  .ys-phone-card[data-pos='right']:hover {
+    transform: translate3d(124px, 8px, -20px) rotate(5.5deg) scale(0.88);
+    opacity: 0.98;
+  }
+
+  .ys-bezel {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9 / 19.3;
+    border-radius: 28px;
+    padding: 5px;
+    background: linear-gradient(145deg, #4a4c52, #18191d 45%, #0c0c0e 75%, #34363c);
+    border: 1.5px solid color-mix(in srgb, var(--card-accent, var(--accent)) 48%, rgba(255, 255, 255, 0.16));
+    box-shadow:
+      0 26px 56px -18px rgba(0, 0, 0, 0.7),
+      0 18px 40px -20px color-mix(in srgb, var(--card-accent, var(--accent)) 60%, transparent);
     overflow: hidden;
   }
 
-  .du-btn {
-    flex: 1;
+  .ys-cam {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background: #060608;
+    z-index: 4;
+  }
+
+  .ys-screen {
+    position: relative;
+    width: 100%;
     height: 100%;
+    border-radius: 23px;
+    overflow: hidden;
+    background: #09090c;
+  }
+
+  .ys-img-home,
+  .ys-img-drawer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+  }
+  .ys-img-drawer {
+    transform: translateY(102%);
+  }
+  .ys-phone-card[data-pos='center'].show-drawer .ys-img-drawer {
+    transform: none;
+  }
+
+  .ys-card-cap {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--surface-1) 86%, transparent);
+    border: 1px solid var(--hairline);
     font-size: 9.5px;
     color: var(--text-dim);
-    white-space: nowrap;
-    padding: 0 6px;
-    transition: color var(--fx-fast), background-color var(--fx-fast);
+    backdrop-filter: blur(8px);
   }
-  .du-btn:hover,
-  .du-btn[aria-expanded='true'] {
+  .ys-phone-card[data-pos='center'] .ys-card-cap {
     color: var(--text);
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 45%, var(--hairline));
   }
-  .du-sep {
-    width: 1px;
-    height: 16px;
-    background: var(--hairline);
-    flex-shrink: 0;
+  .ys-cap-dot { width: 6px; height: 6px; border-radius: 99px; flex-shrink: 0; }
+  .ys-cap-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 132px; }
+
+  .ys-stage-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 3;
   }
 
-  .export-btn {
-    width: 100%;
-    height: 46px;
-    min-height: 46px;
-    font-size: 13.5px;
-    text-align: center;
-  }
-
-  .orion-json-drawer {
-    border-radius: var(--r-m);
+  .ys-shot-pill {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 99px;
     background: var(--surface-1);
     border: 1px solid var(--hairline);
-    padding: 18px 22px;
+    gap: 2px;
   }
-
-  .json-drawer-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
+  .ys-shot-pill[hidden] { display: none; }
+  .ys-sw-btn {
+    all: unset;
+    cursor: pointer;
+    font-size: 10px;
+    padding: 5px 12px;
+    border-radius: 99px;
     color: var(--text-mute);
-    font-size: 11px;
+  }
+  .ys-sw-btn.is-on { background: var(--stage-accent, var(--accent)); color: #111; }
+
+  .ys-slot-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  .ys-slot-dot {
+    all: unset;
+    cursor: pointer;
+    font-size: 10px;
+    padding: 5px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-1);
+    color: var(--text-mute);
+    transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+  }
+  .ys-slot-dot:hover { border-color: var(--stage-accent, var(--accent)); color: var(--text); }
+  .ys-slot-dot.is-on { background: var(--text); color: var(--bg); border-color: transparent; }
+
+  @media (max-width: 960px) {
+    .yours-deck { grid-template-columns: minmax(0, 1fr); }
+    .ys-stage-col { order: -1; }
   }
 
-  .json-schema-tag {
-    color: var(--accent);
-  }
-
-  .orion-json-code {
-    margin: 0;
-    font-size: 12px;
-    line-height: 1.55;
-    text-transform: none;
-    letter-spacing: 0.01em;
-    color: var(--text-dim);
-    overflow-x: auto;
-  }
-
-  @media (max-width: 959px) {
-    .yours-strip {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 24px;
-    }
-
-    .export-col {
-      border-left: none;
-      border-top: 1px solid var(--hairline);
-      padding-left: 0;
-      padding-top: 24px;
-    }
-  }
-
-  @media (max-width: 540px) {
-    .ys-specs-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  @media (max-width: 600px) {
+    .ys-fan { height: 370px; }
+    .ys-phone-card { width: 164px; }
+    .ys-phone-card[data-pos='left'] { transform: translate3d(-72px, 18px, -60px) rotate(-6deg) scale(0.76); }
+    .ys-phone-card[data-pos='right'] { transform: translate3d(72px, 18px, -60px) rotate(6deg) scale(0.76); }
+    .ys-specs-grid { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 
 <script>
   import { playSnapSfx, playTickSfx } from '../scripts/soundfx';
+  import { SETUPS_API, fetchListing, fileUrl, loadSetup, parseFileName, safeHex } from '../scripts/communityCache';
+  import { humanize } from '../scripts/orionSetupFile';
 
-  interface FeaturedSetupClient {
-    slug: string;
+  interface StageSlot {
+    id: string;
     title: string;
     author: string;
-    description: string;
-    fileName: string;
-    sizeLabel: string;
-    downloadUrl: string;
+    isLive: boolean;
+    creatorUrl: string;
     detailUrl: string;
+    ctaLabel: string;
+    tierText: string;
+    isPrime: boolean;
+    sizeLabel: string;
+    description: string;
     accentHex: string;
     grid: string;
     clock: string;
@@ -785,133 +656,153 @@ const clientPool = featuredPool.map((s) => ({
     icons: string;
     homeShot: string;
     drawerShot: string;
-    rawPreviewJson: Record<string, unknown>;
   }
 
-  const rawText = document.getElementById('yours-setups-data')?.textContent || '[]';
-  const pool: FeaturedSetupClient[] = JSON.parse(rawText);
+  const slots: StageSlot[] = JSON.parse(document.getElementById('yours-fallback-slots')?.textContent || '[]');
+  let activeIdx = 0;
+  let activeShot: 'home' | 'drawer' = 'home';
 
-  const yoursDeck = document.querySelector<HTMLElement>('[data-yours-deck]');
-  const plateBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-featured-pick]'));
-  const wpBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-wp-accent]'));
-  const live = document.querySelector<HTMLElement>('[data-yours-live]');
+  const deck = document.querySelector<HTMLElement>('[data-yours-deck]');
   const root = document.documentElement;
+  const live = document.querySelector<HTMLElement>('[data-yours-live]');
+  const wpBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-wp-accent]'));
 
-  const dailyBadgeEl = document.querySelector<HTMLElement>('[data-daily-badge]');
   const ysDot = document.querySelector<HTMLElement>('[data-ys-dot]');
-  const ysAuthor = document.querySelector<HTMLElement>('[data-ys-author]');
+  const ysAuthor = document.querySelector<HTMLAnchorElement>('[data-ys-author]');
+  const ysTier = document.querySelector<HTMLElement>('[data-ys-tier]');
   const ysSize = document.querySelector<HTMLElement>('[data-ys-size]');
-  const ysTitleLink = document.querySelector<HTMLAnchorElement>('[data-ys-title-link]');
+  const ysTitle = document.querySelector<HTMLAnchorElement>('[data-ys-title]');
   const ysDesc = document.querySelector<HTMLElement>('[data-ys-desc]');
   const ysGrid = document.querySelector<HTMLElement>('[data-ys-grid]');
   const ysClock = document.querySelector<HTMLElement>('[data-ys-clock]');
   const ysDrawer = document.querySelector<HTMLElement>('[data-ys-drawer]');
   const ysIcons = document.querySelector<HTMLElement>('[data-ys-icons]');
+  const ysInspect = document.querySelector<HTMLAnchorElement>('[data-ys-inspect]');
   const ysHexBtn = document.querySelector<HTMLButtonElement>('[data-ys-copy-hex]');
   const ysHexDot = document.querySelector<HTMLElement>('[data-ys-hex-dot]');
   const ysHexTxt = document.querySelector<HTMLElement>('[data-ys-hex-txt]');
+  const ysLiveCount = document.querySelector<HTMLElement>('[data-ys-live-count]');
 
-  const homeImg = document.querySelector<HTMLImageElement>('[data-ys-screen="home"]');
-  const drawerImg = document.querySelector<HTMLImageElement>('[data-ys-screen="drawer"]');
-  const shotSwitchWrap = document.querySelector<HTMLElement>('[data-ys-shot-switch]');
+  const stageCards = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-stage-card]'));
+  const slotPills = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-slot-pill]'));
+  const shotSwitch = document.querySelector<HTMLElement>('[data-ys-shot-switch]');
   const shotBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ys-shot-btn]'));
 
-  const previewBtn = document.querySelector<HTMLButtonElement>('[data-preview-orion]');
-  const jsonDrawer = document.querySelector<HTMLElement>('[data-orion-drawer]');
-  const jsonCodeEl = document.querySelector<HTMLElement>('[data-orion-json]');
-  const jsonFileEl = document.querySelector<HTMLElement>('[data-json-filename]');
-  const qrBtn = document.querySelector<HTMLButtonElement>('[data-yours-qr]');
-  const bpLink = document.querySelector<HTMLAnchorElement>('[data-ys-blueprint-link]');
-  const exportLink = document.querySelector<HTMLAnchorElement>('[data-export-orion]');
+  const fmtBytes = (n: number) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`);
 
-  let activeSetup: FeaturedSetupClient | null = pool[0] || null;
-  let activeShot: 'home' | 'drawer' = 'home';
+  const setImgSafe = (img: HTMLImageElement | null, url: string) => {
+    if (!img || !url || img.src === url) return;
+    const probe = new Image();
+    probe.onload = () => { img.src = url; };
+    probe.src = url;
+  };
 
-  function selectShot(which: 'home' | 'drawer') {
-    activeShot = which;
-    shotBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.ysShotBtn === which));
-    if (homeImg) homeImg.classList.toggle('is-visible', which === 'home');
-    if (drawerImg) drawerImg.classList.toggle('is-visible', which === 'drawer');
+  function syncCardsDom() {
+    stageCards.forEach((card, i) => {
+      const s = slots[i];
+      if (!s) return;
+      card.style.setProperty('--card-accent', s.accentHex);
+      card.setAttribute('aria-label', `Focus ${s.title} by ${s.author}`);
+
+      const homeImg = card.querySelector<HTMLImageElement>(`[data-card-home="${i}"]`);
+      const drImg = card.querySelector<HTMLImageElement>(`[data-card-drawer="${i}"]`);
+      const capDot = card.querySelector<HTMLElement>('.ys-cap-dot');
+      const capName = card.querySelector<HTMLElement>('.ys-cap-name');
+      setImgSafe(homeImg, s.homeShot);
+      setImgSafe(drImg, s.drawerShot || s.homeShot);
+      if (capDot) capDot.style.background = s.accentHex;
+      if (capName) capName.textContent = s.title;
+
+      const pill = slotPills[i];
+      if (pill) pill.textContent = `0${i + 1} · ${s.title}`;
+    });
   }
 
-  function renderSetup(setup: FeaturedSetupClient, isDaily = false) {
-    activeSetup = setup;
-    if (yoursDeck) yoursDeck.style.setProperty('--stage-accent', setup.accentHex);
+  function applyPositions() {
+    const n = slots.length;
+    const prevIdx = (activeIdx - 1 + n) % n;
+    const nextIdx = (activeIdx + 1) % n;
 
-    plateBtns.forEach((btn, idx) => {
-      const match = btn.dataset.featuredPick === setup.slug;
-      btn.classList.toggle('is-selected', match);
-      btn.setAttribute('aria-selected', String(match));
-      const tag = btn.querySelector<HTMLElement>('[data-plate-tag]');
-      if (tag && isDaily) tag.hidden = !match;
-      void idx;
+    stageCards.forEach((card, i) => {
+      const pos = i === activeIdx ? 'center' : i === nextIdx ? 'right' : 'left';
+      card.dataset.pos = pos;
+      card.classList.toggle('show-drawer', pos === 'center' && activeShot === 'drawer');
     });
 
-    if (ysDot) ysDot.style.background = setup.accentHex;
-    if (ysAuthor) ysAuthor.textContent = `@${setup.author}`;
-    if (ysSize) ysSize.textContent = setup.sizeLabel;
-    if (ysTitleLink) {
-      ysTitleLink.textContent = setup.title;
-      ysTitleLink.href = setup.detailUrl;
-    }
-    if (ysDesc) ysDesc.textContent = setup.description;
-    if (ysGrid) ysGrid.textContent = setup.grid;
-    if (ysClock) ysClock.textContent = setup.clock;
-    if (ysDrawer) ysDrawer.textContent = setup.drawer;
-    if (ysIcons) ysIcons.textContent = setup.icons;
-    if (ysHexBtn) ysHexBtn.dataset.ysCopyHex = setup.accentHex;
-    if (ysHexDot) ysHexDot.style.background = setup.accentHex;
-    if (ysHexTxt) ysHexTxt.textContent = setup.accentHex;
+    slotPills.forEach((pill, i) => {
+      const hit = i === activeIdx;
+      pill.classList.toggle('is-on', hit);
+      pill.setAttribute('aria-selected', String(hit));
+    });
 
-    if (homeImg) {
-      homeImg.src = setup.homeShot;
-      homeImg.alt = `${setup.title} home screen`;
-    }
-    if (drawerImg) {
-      drawerImg.src = setup.drawerShot || setup.homeShot;
-      drawerImg.alt = `${setup.title} app drawer`;
-    }
-    if (shotSwitchWrap) shotSwitchWrap.hidden = !setup.drawerShot;
-    selectShot('home');
-
-    if (bpLink) bpLink.href = setup.detailUrl;
-    if (qrBtn) {
-      qrBtn.dataset.yoursQr = setup.downloadUrl;
-      qrBtn.dataset.yoursQrTitle = `${setup.title} (${setup.fileName})`;
-    }
-    if (exportLink) {
-      exportLink.href = setup.downloadUrl;
-      exportLink.setAttribute('download', setup.fileName);
-      exportLink.textContent = `Download ${setup.fileName} (${setup.sizeLabel})`;
-    }
-
-    if (jsonFileEl) jsonFileEl.textContent = setup.fileName.toUpperCase();
-    if (jsonCodeEl) jsonCodeEl.textContent = JSON.stringify(setup.rawPreviewJson, null, 2);
-    if (live) live.textContent = `Selected setup: ${setup.title} by @${setup.author}`;
+    void prevIdx;
   }
 
-  // Automatic UTC daily rotation across all uploaded setups in pool
-  if (pool.length > 0) {
-    const utcDay = Math.floor(Date.now() / 86400000);
-    const dailyIdx = utcDay % pool.length;
-    const todayStr = new Date().toISOString().slice(0, 10);
-    if (dailyBadgeEl) dailyBadgeEl.textContent = `TODAY · ${todayStr} · ${pool.length} IN ARCHIVE`;
-    renderSetup(pool[dailyIdx], true);
+  function focusSlot(idx: number) {
+    activeIdx = ((idx % slots.length) + slots.length) % slots.length;
+    activeShot = 'home';
+    const s = slots[activeIdx];
+    if (!s) return;
+
+    if (deck) deck.style.setProperty('--stage-accent', s.accentHex);
+    if (ysDot) ysDot.style.background = s.accentHex;
+    if (ysAuthor) {
+      ysAuthor.textContent = s.author.startsWith('@') || s.author.includes(' ') ? s.author : `@${s.author}`;
+      ysAuthor.href = s.creatorUrl;
+    }
+    if (ysTier) {
+      ysTier.textContent = s.tierText;
+      ysTier.className = `ys-tier t-mono ${s.isPrime ? 'is-prime' : 'is-free'}`;
+    }
+    if (ysSize) ysSize.textContent = s.sizeLabel;
+    if (ysTitle) {
+      ysTitle.textContent = s.title;
+      ysTitle.href = s.detailUrl;
+    }
+    if (ysDesc) ysDesc.textContent = s.description;
+    if (ysGrid) ysGrid.textContent = s.grid;
+    if (ysClock) ysClock.textContent = s.clock;
+    if (ysDrawer) ysDrawer.textContent = s.drawer;
+    if (ysIcons) ysIcons.textContent = s.icons;
+    if (ysInspect) {
+      ysInspect.textContent = s.ctaLabel;
+      ysInspect.href = s.detailUrl;
+    }
+    if (ysHexBtn) ysHexBtn.dataset.ysCopyHex = s.accentHex;
+    if (ysHexDot) ysHexDot.style.background = s.accentHex;
+    if (ysHexTxt) ysHexTxt.textContent = s.accentHex;
+
+    if (shotSwitch) shotSwitch.hidden = !s.drawerShot;
+    shotBtns.forEach((b) => b.classList.toggle('is-on', b.dataset.ysShotBtn === 'home'));
+
+    applyPositions();
+    if (live) live.textContent = `Focused setup: ${s.title}`;
   }
 
-  plateBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const item = pool.find((x) => x.slug === btn.dataset.featuredPick);
-      if (!item) return;
+  stageCards.forEach((card, i) => {
+    card.addEventListener('click', () => {
+      if (i === activeIdx) {
+        window.location.href = slots[i].detailUrl;
+        return;
+      }
       playTickSfx(540, 0.02);
-      renderSetup(item, false);
+      focusSlot(i);
     });
   });
 
-  shotBtns.forEach((b) => {
-    b.addEventListener('click', () => {
-      selectShot(b.dataset.ysShotBtn === 'drawer' ? 'drawer' : 'home');
-      playTickSfx(500, 0.02);
+  slotPills.forEach((pill, i) => {
+    pill.addEventListener('click', () => {
+      playTickSfx(540, 0.02);
+      focusSlot(i);
+    });
+  });
+
+  shotBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeShot = btn.dataset.ysShotBtn === 'drawer' ? 'drawer' : 'home';
+      shotBtns.forEach((b) => b.classList.toggle('is-on', b === btn));
+      applyPositions();
+      playTickSfx(500, 0.018);
     });
   });
 
@@ -940,25 +831,84 @@ const clientPool = featuredPool.map((s) => ({
     });
   });
 
-  previewBtn?.addEventListener('click', () => {
-    if (!jsonDrawer) return;
-    const opening = jsonDrawer.hidden;
-    jsonDrawer.hidden = !opening;
-    previewBtn.setAttribute('aria-expanded', String(opening));
-    playTickSfx(520, 0.02);
-  });
+  // Hydrate top 1–3 live uploaded setups from SETUPS_API (instant shots + filename pass, then full ZIP enrichment)
+  if (SETUPS_API) {
+    const applyListing = (listing: Awaited<ReturnType<typeof fetchListing>>) => {
+      if (ysLiveCount) {
+        ysLiveCount.textContent = `${listing.files.length} LIVE SETUP${listing.files.length === 1 ? '' : 'S'} ON /SETUPS`;
+      }
+      const top = listing.files.slice(0, 3);
+      if (!top.length) return;
 
-  qrBtn?.addEventListener('click', () => {
-    const rel = qrBtn.dataset.yoursQr || activeSetup?.downloadUrl || '/setups';
-    const absUrl = new URL(rel, window.location.href).toString();
-    window.dispatchEvent(
-      new CustomEvent('orion:open-qr', {
-        detail: {
-          url: absUrl,
-          title: qrBtn.dataset.yoursQrTitle || 'Download .orion on Android',
-          kicker: 'DIRECT PHONE TRANSFER · SCAN QR',
-        },
-      })
-    );
-  });
+      // Pass 1: instant update from list.php shots + filename metadata
+      top.forEach((f, idx) => {
+        const p = parseFileName(f.n);
+        const homeFile = f.shots?.find((x) => x.includes('.home.'));
+        const drawerFile = f.shots?.find((x) => x.includes('.drawer.'));
+        slots[idx] = {
+          ...slots[idx],
+          id: f.n,
+          title: humanize(p.slug),
+          author: p.author,
+          isLive: true,
+          creatorUrl: `/setups?creator=${encodeURIComponent(p.author)}`,
+          detailUrl: `/setups/view?s=${encodeURIComponent(f.n)}`,
+          ctaLabel: 'Open Blueprint →',
+          tierText: `.${p.kind.toUpperCase()} · LIVE`,
+          isPrime: false,
+          sizeLabel: fmtBytes(f.s),
+          description: 'Live community setup uploaded to Orion Setups.',
+          homeShot: homeFile ? fileUrl(listing, homeFile) : slots[idx].homeShot,
+          drawerShot: drawerFile ? fileUrl(listing, drawerFile) : '',
+        };
+      });
+      syncCardsDom();
+      focusSlot(activeIdx);
+
+      // Pass 2: byte-range ZIP summary + Prime features + accent enrichment
+      top.forEach(async (f, idx) => {
+        try {
+          const cached = await loadSetup(listing, f);
+          const p = parseFileName(f.n);
+          const s = cached.summary;
+          const homeFile = f.shots?.find((x) => x.includes('.home.'));
+          const drawerFile = f.shots?.find((x) => x.includes('.drawer.'));
+          const author = s.listing.author || p.author;
+          const primeCount = s.primeFeatures?.length ?? 0;
+          slots[idx] = {
+            id: f.n,
+            title: s.listing.title || humanize(p.slug),
+            author,
+            isLive: true,
+            creatorUrl: `/setups?creator=${encodeURIComponent(author)}`,
+            detailUrl: `/setups/view?s=${encodeURIComponent(f.n)}`,
+            ctaLabel: 'Open Blueprint →',
+            tierText: primeCount > 0 ? `◈ ${primeCount} PRIME` : '✓ FREE',
+            isPrime: primeCount > 0,
+            sizeLabel: fmtBytes(f.s),
+            description: s.listing.description || 'Live community Orion setup ready to import.',
+            accentHex: safeHex(s.accentHex),
+            grid: `${s.grid || s.drawerGrid} · ${s.iconShape.toLowerCase()}`,
+            clock: s.clock || 'Standard',
+            drawer: [s.drawerEffect || 'Clean', `${s.drawerTabs.length} Tabs`].join(' · '),
+            icons: s.iconPack || 'System Icons',
+            homeShot: homeFile
+              ? fileUrl(listing, homeFile)
+              : cached.thumb
+                ? URL.createObjectURL(cached.thumb)
+                : slots[idx].homeShot,
+            drawerShot: drawerFile
+              ? fileUrl(listing, drawerFile)
+              : cached.drawerThumb
+                ? URL.createObjectURL(cached.drawerThumb)
+                : '',
+          };
+          syncCardsDom();
+          focusSlot(activeIdx);
+        } catch {}
+      });
+    };
+
+    fetchListing().then(applyListing).catch(() => {});
+  }
 </script>

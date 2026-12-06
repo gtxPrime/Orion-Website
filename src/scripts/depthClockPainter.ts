@@ -1,7 +1,8 @@
 /**
  * Shared Depth Clock & Studio renderer for /docs (3D Orion Phone Twin + mobile canvas fallback).
- * Composites two-layer subject depth (zen-bg + zen-subject, orion-noir-bg + orion-noir-subject)
- * with Behind / Fit around / Front digit adaptation and Background-only blur.
+ * Composites two-layer foreground subject mattes (Zen, Orion Noir, The Batman, Vice City, Miles)
+ * with Behind / Fit around / Front digit adaptation, Width/Height/Y sliders, and overscanned
+ * Background-only blur (keeping foreground cutouts razor-sharp with optical rim separation).
  */
 
 export const CLOCK_STYLES = [
@@ -29,10 +30,14 @@ export interface DepthSubjectDef {
   id: string;
   label: string;
   bgUrl: string;
-  fgUrl?: string;
-  setupShotUrl?: string;
+  fgUrl: string;
   isLightBg: boolean;
   defaultColor: string;
+  defaultStyle: string;
+  defaultWidth: number;
+  defaultHeight: number;
+  defaultFitY: number;
+  behindScanY: number;
 }
 
 export const CLOCK_SUBJECTS: DepthSubjectDef[] = [
@@ -43,6 +48,11 @@ export const CLOCK_SUBJECTS: DepthSubjectDef[] = [
     fgUrl: '/wallpapers/zen-subject.webp',
     isLightBg: true,
     defaultColor: '#2A2926',
+    defaultStyle: 'brush',
+    defaultWidth: 86,
+    defaultHeight: 40,
+    defaultFitY: 16,
+    behindScanY: 0.25,
   },
   {
     id: 'noir',
@@ -51,30 +61,50 @@ export const CLOCK_SUBJECTS: DepthSubjectDef[] = [
     fgUrl: '/wallpapers/orion-noir-subject.webp',
     isLightBg: false,
     defaultColor: '#FBF6E6',
-  },
-  {
-    id: 'vice',
-    label: 'Vice City',
-    bgUrl: '/setups-generated/vice-city-depth/wallpaper_preview.webp',
-    setupShotUrl: '/setups-generated/vice-city-depth/home.web.webp',
-    isLightBg: false,
-    defaultColor: '#FBF6E6',
+    defaultStyle: 'poster',
+    defaultWidth: 84,
+    defaultHeight: 48,
+    defaultFitY: 15,
+    behindScanY: 0.30,
   },
   {
     id: 'batman',
     label: 'The Batman',
-    bgUrl: '/setups-generated/the-batman/wallpaper_preview.webp',
-    setupShotUrl: '/setups-generated/the-batman/home.web.webp',
+    bgUrl: '/wallpapers/batman-bg.webp',
+    fgUrl: '/wallpapers/batman-subject.webp',
     isLightBg: false,
     defaultColor: '#FF6A36',
+    defaultStyle: 'poster',
+    defaultWidth: 86,
+    defaultHeight: 54,
+    defaultFitY: 10,
+    behindScanY: 0.14,
+  },
+  {
+    id: 'vice',
+    label: 'Vice City',
+    bgUrl: '/wallpapers/vice-bg.webp',
+    fgUrl: '/wallpapers/vice-subject.webp',
+    isLightBg: false,
+    defaultColor: '#FBF6E6',
+    defaultStyle: 'bold',
+    defaultWidth: 84,
+    defaultHeight: 46,
+    defaultFitY: 11,
+    behindScanY: 0.20,
   },
   {
     id: 'miles',
     label: 'Miles Morales',
-    bgUrl: '/setups-generated/miles-morales-depth/wallpaper_preview.webp',
-    setupShotUrl: '/setups-generated/miles-morales-depth/home.web.webp',
+    bgUrl: '/wallpapers/miles-bg.webp',
+    fgUrl: '/wallpapers/miles-subject.webp',
     isLightBg: false,
     defaultColor: '#FBF6E6',
+    defaultStyle: 'bold',
+    defaultWidth: 84,
+    defaultHeight: 48,
+    defaultFitY: 9,
+    behindScanY: 0.12,
   },
 ];
 
@@ -85,14 +115,15 @@ export interface DepthClockOptions {
   mode?: DepthLayerMode;
   styleId?: string;
   color?: string;
-  clockY?: number; // 12..62 (% from top)
-  wpBlur?: number; // 0..14 (px blur applied to background only)
+  widthPct?: number;  // 25..100 (% of phone width)
+  heightPct?: number; // 8..70 (% of phone height)
+  clockY?: number;    // 6..62 (% from top)
+  wpBlur?: number;    // 0..14 (px bokeh blur on background layer only)
 }
 
 interface AssetEntry {
   bg: HTMLImageElement;
-  fg?: HTMLImageElement;
-  setupShot?: HTMLImageElement;
+  fg: HTMLImageElement;
   mask?: Uint8ClampedArray;
   ready: boolean;
 }
@@ -108,17 +139,19 @@ export function createDepthClockPainter(onReady?: () => void) {
 
   let glyphLayer: HTMLCanvasElement | null = null;
   let ringLayer: HTMLCanvasElement | null = null;
+  let bgBlurLayer: HTMLCanvasElement | null = null;
 
   function ensureLayers(w: number, h: number) {
     if (!glyphLayer) {
       glyphLayer = document.createElement('canvas');
       ringLayer = document.createElement('canvas');
+      bgBlurLayer = document.createElement('canvas');
     }
     if (glyphLayer.width !== w || glyphLayer.height !== h) {
       glyphLayer.width = ringLayer!.width = w;
       glyphLayer.height = ringLayer!.height = h;
     }
-    return { gctx: glyphLayer.getContext('2d')!, rctx: ringLayer!.getContext('2d')! };
+    return { gctx: glyphLayer.getContext('2d')!, rctx: ringLayer!.getContext('2d')!, bCanvas: bgBlurLayer! };
   }
 
   function ensureFont(family: string) {
@@ -137,7 +170,21 @@ export function createDepthClockPainter(onReady?: () => void) {
       c.height = MH;
       const g = c.getContext('2d', { willReadFrequently: true });
       if (!g) return undefined;
-      g.drawImage(fgImg, 0, 0, MW, MH);
+      // Cover-crop onto MWxMH identically to drawCover so coordinates align pixel-for-pixel
+      const tr = MW / MH;
+      const sr = fgImg.naturalWidth / fgImg.naturalHeight;
+      let sw = fgImg.naturalWidth;
+      let sh = fgImg.naturalHeight;
+      let sx = 0;
+      let sy = 0;
+      if (sr > tr) {
+        sw = sh * tr;
+        sx = (fgImg.naturalWidth - sw) / 2;
+      } else {
+        sh = sw / tr;
+        sy = (fgImg.naturalHeight - sh) / 2;
+      }
+      g.drawImage(fgImg, sx, sy, sw, sh, 0, 0, MW, MH);
       return g.getImageData(0, 0, MW, MH).data;
     } catch {
       return undefined;
@@ -149,48 +196,38 @@ export function createDepthClockPainter(onReady?: () => void) {
     if (existing) return existing;
 
     const bg = new Image();
+    const fg = new Image();
     bg.decoding = 'async';
-    const entry: AssetEntry = { bg, ready: false };
+    fg.decoding = 'async';
+    const entry: AssetEntry = { bg, fg, ready: false };
 
     const checkReady = () => {
       const bgOk = bg.complete && bg.naturalWidth > 0;
-      const fgOk = !entry.fg || (entry.fg.complete && entry.fg.naturalWidth > 0);
+      const fgOk = fg.complete && fg.naturalWidth > 0;
       if (bgOk && fgOk) {
-        if (entry.fg && !entry.mask) entry.mask = buildMask(entry.fg);
+        if (!entry.mask) entry.mask = buildMask(fg);
         entry.ready = true;
         onReady?.();
       }
     };
 
     bg.onload = checkReady;
+    fg.onload = checkReady;
     bg.src = def.bgUrl;
-
-    if (def.fgUrl) {
-      const fg = new Image();
-      fg.decoding = 'async';
-      fg.onload = checkReady;
-      fg.src = def.fgUrl;
-      entry.fg = fg;
-    }
-
-    if (def.setupShotUrl) {
-      const s = new Image();
-      s.decoding = 'async';
-      s.onload = () => onReady?.();
-      s.src = def.setupShotUrl;
-      entry.setupShot = s;
-    }
+    fg.src = def.fgUrl;
 
     assets.set(def.id, entry);
     return entry;
   }
 
-  function subjectTop(mask: Uint8ClampedArray | undefined, W: number, H: number, x0: number, x1: number, y: number): number {
+  /** Returns Y coordinate (in W×H canvas px) of highest opaque foreground pixel in columns [x0..x1] at or below yStart. */
+  function subjectTop(mask: Uint8ClampedArray | undefined, W: number, H: number, x0: number, x1: number, yStart: number): number {
     if (!mask) return H;
-    const MK = W / MW;
-    const c0 = Math.max(0, Math.floor(x0 / MK));
-    const c1 = Math.min(MW - 1, Math.ceil(x1 / MK));
-    const r0 = Math.max(0, Math.floor(y / MK));
+    const kx = W / MW;
+    const ky = H / MH;
+    const c0 = Math.max(0, Math.floor(x0 / kx));
+    const c1 = Math.min(MW - 1, Math.ceil(x1 / kx));
+    const r0 = Math.max(0, Math.floor(yStart / ky));
     let best = MH;
     for (let c = c0; c <= c1; c++) {
       for (let r = r0; r < best; r++) {
@@ -200,10 +237,10 @@ export function createDepthClockPainter(onReady?: () => void) {
         }
       }
     }
-    return best * (H / MH);
+    return best * ky;
   }
 
-  function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, W: number, H: number, blurPx = 0) {
+  function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, W: number, H: number) {
     const tr = W / H;
     const sr = img.naturalWidth / img.naturalHeight;
     let sw = img.naturalWidth;
@@ -217,48 +254,77 @@ export function createDepthClockPainter(onReady?: () => void) {
       sh = sw / tr;
       sy = (img.naturalHeight - sh) / 2;
     }
-    ctx.save();
-    if (blurPx > 0) ctx.filter = `blur(${blurPx}px)`;
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
-    ctx.restore();
+  }
+
+  /** Renders background with overscan padding so Gaussian blur never introduces dark border vignettes. */
+  function drawBlurredBg(ctx: CanvasRenderingContext2D, bgImg: HTMLImageElement, W: number, H: number, blurPx: number) {
+    if (blurPx <= 0.2) {
+      drawCover(ctx, bgImg, W, H);
+      return;
+    }
+    const { bCanvas } = ensureLayers(W, H);
+    const pad = Math.ceil(blurPx * 2.4);
+    const bw = W + pad * 2;
+    const bh = H + pad * 2;
+    if (bCanvas.width !== bw || bCanvas.height !== bh) {
+      bCanvas.width = bw;
+      bCanvas.height = bh;
+    }
+    const bctx = bCanvas.getContext('2d')!;
+    bctx.clearRect(0, 0, bw, bh);
+    bctx.save();
+    bctx.filter = `blur(${blurPx}px)`;
+    // Stretch cover slightly over the padded buffer so border kernels always sample valid wallpaper colors
+    const tr = bw / bh;
+    const sr = bgImg.naturalWidth / bgImg.naturalHeight;
+    let sw = bgImg.naturalWidth;
+    let sh = bgImg.naturalHeight;
+    let sx = 0;
+    let sy = 0;
+    if (sr > tr) {
+      sw = sh * tr;
+      sx = (bgImg.naturalWidth - sw) / 2;
+    } else {
+      sh = sw / tr;
+      sy = (bgImg.naturalHeight - sh) / 2;
+    }
+    bctx.drawImage(bgImg, sx, sy, sw, sh, 0, 0, bw, bh);
+    bctx.restore();
+    ctx.drawImage(bCanvas, pad, pad, W, H, 0, 0, W, H);
   }
 
   return {
     preloadDefault() {
-      ensureSubject(CLOCK_SUBJECTS[0]);
-      ensureSubject(CLOCK_SUBJECTS[1]);
+      CLOCK_SUBJECTS.forEach((s, i) => {
+        if (i < 3) ensureSubject(s);
+      });
       ensureFont(CLOCK_STYLES[0].family);
     },
 
     paint(ctx: CanvasRenderingContext2D, W: number, H: number, opts: DepthClockOptions = {}): boolean {
       const subDef = CLOCK_SUBJECTS.find((s) => s.id === opts.subjectId) || CLOCK_SUBJECTS[0];
-      const stDef = CLOCK_STYLES.find((s) => s.id === opts.styleId) || CLOCK_STYLES[0];
+      const styleId = opts.styleId || subDef.defaultStyle;
+      const stDef = CLOCK_STYLES.find((s) => s.id === styleId) || CLOCK_STYLES[0];
       const mode: DepthLayerMode = opts.mode || 'fit';
       const color = opts.color || subDef.defaultColor;
-      const wpBlur = Math.max(0, opts.wpBlur ?? 0);
+      const wpBlur = Math.max(0, Math.min(18, opts.wpBlur ?? 0));
+      const isOutline = 'outline' in stDef && stDef.outline;
 
       ensureFont(stDef.family);
       const entry = ensureSubject(subDef);
-
       ctx.clearRect(0, 0, W, H);
 
-      // If this subject is a captured real setup and bgBlur is 0 (and not forced front/custom), show the authentic setup capture cleanly,
-      // otherwise composite the wallpaper with custom depth clock overlay!
-      const useCapturedSetup = Boolean(entry.setupShot && entry.setupShot.complete && entry.setupShot.naturalWidth > 0 && wpBlur === 0 && !opts.styleId && !opts.color);
-      if (useCapturedSetup && entry.setupShot) {
-        drawCover(ctx, entry.setupShot, W, H, 0);
-        return true;
-      }
-
-      if (entry.bg.complete && entry.bg.naturalWidth > 0) {
-        drawCover(ctx, entry.bg, W, H, wpBlur);
-      } else {
+      if (!entry.bg.complete || !entry.bg.naturalWidth) {
         ctx.fillStyle = subDef.isLightBg ? '#E9E1C8' : '#101218';
         ctx.fillRect(0, 0, W, H);
         return false;
       }
 
-      // Compute clock geometry
+      // 1. Background plate (padded overscanned bokeh when wpBlur > 0)
+      drawBlurredBg(ctx, entry.bg, W, H, wpBlur);
+
+      // 2. Clock digit layout (with safe horizontal cushion for wide & outline glyphs)
       const now = new Date();
       const two = (n: number) => String(n).padStart(2, '0');
       const hh = two(now.getHours() % 12 || 12);
@@ -266,8 +332,11 @@ export function createDepthClockPainter(onReady?: () => void) {
       const timeStr = `${hh}:${mm}`;
       const dateStr = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
 
-      const share = 0.84;
-      const heightShare = mode === 'fit' ? 0.40 : mode === 'behind' ? 0.36 : 0.24;
+      const rawWidth = opts.widthPct ?? subDef.defaultWidth;
+      const rawHeight = opts.heightPct ?? subDef.defaultHeight;
+      // Keep outline/wide glyphs cleanly inside bezels
+      const share = Math.min(isOutline ? 0.86 : 0.90, Math.max(0.25, rawWidth / 100));
+      const heightShare = Math.min(0.70, Math.max(0.08, rawHeight / 100));
       const boxH = H * heightShare;
 
       ctx.save();
@@ -290,38 +359,42 @@ export function createDepthClockPainter(onReady?: () => void) {
       });
       ctx.restore();
 
-      const defaultY = mode === 'behind' ? 28 : mode === 'fit' ? 16 : 21;
-      const clockYNorm = (opts.clockY ?? defaultY) / 100;
-      let clockTop = H * clockYNorm;
+      // Compute anchor top Y identically to ClockStudio behindTop() unless user dragged / slid Clock Y explicitly
+      let clockTop = H * ((opts.clockY ?? subDef.defaultFitY) / 100);
       if (mode === 'behind' && opts.clockY === undefined && entry.mask) {
-        const markTop = subjectTop(entry.mask, W, H, xs[0], xs[4] + ws[4], H * 0.24);
-        clockTop = Math.max(H * 0.10, Math.min(H * 0.62, markTop - boxH * 0.52));
+        const markTop = subjectTop(entry.mask, W, H, xs[0], xs[4] + ws[4], H * subDef.behindScanY);
+        clockTop = Math.max(H * 0.085, Math.min(H * 0.62, markTop - boxH * 0.56));
+      } else if (mode === 'front' && opts.clockY === undefined) {
+        clockTop = H * 0.14;
       }
 
-      const fullStretch = Math.max(0.45, boxH / Math.max(1, gh));
+      // Compute per-digit vertical stretch: fills boxH in Behind/Front, or stretches until meeting subject alpha mask in Fit around
+      const fullStretch = Math.max(0.32, boxH / Math.max(1, gh));
+      const padBottom = Math.round(H * 0.011);
       const stretches = timeStr.split('').map((_, i) => {
         if (i === 2) return 1;
         if (mode !== 'fit' || !entry.mask) return fullStretch;
-        const bottom = subjectTop(entry.mask, W, H, xs[i] + ws[i] * 0.08, xs[i] + ws[i] * 0.92, clockTop + gh * 0.45) - Math.round(H * 0.012);
-        return Math.max(Math.min(1, fullStretch), Math.min(fullStretch, (bottom - clockTop) / Math.max(1, gh)));
+        const scanStart = Math.max(clockTop + gh * 0.28, H * Math.min(0.32, subDef.behindScanY));
+        const bottom = subjectTop(entry.mask, W, H, xs[i] + ws[i] * 0.08, xs[i] + ws[i] * 0.92, scanStart) - padBottom;
+        const fitStretch = (bottom - clockTop) / Math.max(1, gh);
+        return Math.max(Math.min(0.85, fullStretch), Math.min(fullStretch, fitStretch));
       });
 
       // Date above digits
-      const isOutline = 'outline' in stDef && stDef.outline;
       ctx.save();
       ctx.fillStyle = color;
       ctx.globalAlpha = 0.94;
       ctx.font = isOutline
-        ? `${Math.round(W * 0.056)}px '${stDef.family}', system-ui, sans-serif`
-        : `700 ${Math.round(W * 0.04)}px 'Geist', system-ui, sans-serif`;
+        ? `${Math.round(W * 0.052)}px '${stDef.family}', system-ui, sans-serif`
+        : `700 ${Math.round(W * 0.038)}px 'Geist', system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      ctx.shadowColor = isOutline ? 'transparent' : 'rgba(0,0,0,0.35)';
-      ctx.shadowBlur = 10;
-      ctx.fillText(dateStr, W / 2, Math.max(78, clockTop - 18));
+      ctx.shadowColor = isOutline ? 'transparent' : 'rgba(0,0,0,0.42)';
+      ctx.shadowBlur = 12;
+      ctx.fillText(dateStr, W / 2, Math.max(Math.round(H * 0.068), clockTop - 16));
       ctx.restore();
 
-      // Digits (with optional outline ring compositing for Brush style)
+      // 3. Draw digits (composited behind foreground subject except in Front mode)
       const glow = stDef.family === 'Clock Monoton';
       const layers = isOutline ? ensureLayers(W, H) : null;
       const g = layers ? layers.gctx : ctx;
@@ -333,8 +406,8 @@ export function createDepthClockPainter(onReady?: () => void) {
       g.textAlign = 'left';
       g.fillStyle = isOutline ? '#000' : color;
       if (!isOutline) {
-        g.shadowColor = glow ? color : 'rgba(0,0,0,0.32)';
-        g.shadowBlur = glow ? 24 : 16;
+        g.shadowColor = glow ? color : 'rgba(0,0,0,0.34)';
+        g.shadowBlur = glow ? 24 : 18;
         g.shadowOffsetY = glow ? 0 : 4;
       }
       timeStr.split('').forEach((ch, i) => {
@@ -351,7 +424,7 @@ export function createDepthClockPainter(onReady?: () => void) {
       g.restore();
 
       if (layers && isOutline) {
-        const d = Math.max(3, F * 0.036);
+        const d = Math.max(3, F * 0.034);
         const { gctx, rctx } = layers;
         rctx.clearRect(0, 0, W, H);
         rctx.globalCompositeOperation = 'source-over';
@@ -374,13 +447,19 @@ export function createDepthClockPainter(onReady?: () => void) {
         ctx.drawImage(ringLayer!, 0, 0);
       }
 
-      // Foreground cutout layer (remains unblurred even when wpBlur > 0 -> "Background only soft edges")
-      if (mode !== 'front' && entry.fg && entry.fg.complete && entry.fg.naturalWidth > 0) {
-        drawCover(ctx, entry.fg, W, H, 0);
+      // 4. Foreground subject cutout (razor-sharp over both blurred background and occluded digits!)
+      if (mode !== 'front' && entry.fg.complete && entry.fg.naturalWidth > 0) {
+        ctx.save();
+        if (wpBlur > 0) {
+          ctx.shadowColor = 'rgba(0,0,0,0.45)';
+          ctx.shadowBlur = Math.round(wpBlur * 1.3);
+        }
+        drawCover(ctx, entry.fg, W, H);
+        ctx.restore();
       }
 
-      // Authentic status bar + frosted dock pill
-      const ink = subDef.isLightBg && mode !== 'front' ? 'rgba(32,31,28,0.84)' : 'rgba(245,244,240,0.88)';
+      // 5. Status bar + frosted search pill
+      const ink = subDef.isLightBg && mode !== 'front' ? 'rgba(32,31,28,0.86)' : 'rgba(245,244,240,0.9)';
       ctx.save();
       ctx.fillStyle = ink;
       ctx.font = `600 ${Math.round(W * 0.034)}px 'Geist', system-ui, sans-serif`;
@@ -390,7 +469,7 @@ export function createDepthClockPainter(onReady?: () => void) {
       ctx.fillRect(W - Math.round(W * 0.11), Math.round(H * 0.032), Math.round(W * 0.048), Math.round(H * 0.011));
 
       ctx.fillStyle = subDef.isLightBg ? 'rgba(255,255,255,0.42)' : 'rgba(18,20,28,0.52)';
-      ctx.strokeStyle = subDef.isLightBg ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.18)';
+      ctx.strokeStyle = subDef.isLightBg ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.20)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.roundRect(Math.round(W * 0.07), H - Math.round(H * 0.105), W - Math.round(W * 0.14), Math.round(H * 0.052), 28);

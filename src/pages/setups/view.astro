@@ -1,0 +1,1019 @@
+---
+/*
+ * Setup Workbench Page (/setups/view?s=<file>):
+ * Full-page dedicated view for any .orion setup or .odock look — sticky Titanium phone
+ * frame (HOME / DRAWER / WALLPAPER + 1:1 lightbox + live setupScreen fallback),
+ * Material You 5-swatch palette extraction, 3-mode Phone QR handoff, Prime breakdown,
+ * standalone Wallpaper download, { } JSON inspector, SharePanel + Reddit/X Copy Specs,
+ * and More from @creator.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import InkCursor from '../../components/InkCursor.astro';
+import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
+import SharePanel from '../../components/SharePanel.astro';
+---
+
+<BaseLayout
+  title="Setup Blueprint — Orion Setups"
+  description="Inspect specs, Material You palette, Orion Prime features, wallpaper, and QR handoff for this Orion Launcher setup."
+  ogImage="/og/setups.jpg"
+  ogImageAlt="Orion Launcher setup blueprint and download"
+>
+  <FestiveEnvironment />
+  <Nav />
+  <InkCursor />
+
+  <main id="main-content" class="sv-main">
+    <div class="sv-shell">
+      <!-- Breadcrumbs + Prev/Next Pager -->
+      <nav class="sv-crumb-bar t-mono" aria-label="Breadcrumb">
+        <div class="sv-crumbs">
+          <a href="/setups" class="sv-crumb-link">← ORION SETUPS</a>
+          <span aria-hidden="true">/</span>
+          <a href="/setups" class="sv-crumb-link" data-v-crumb-author hidden>@creator</a>
+          <span class="sv-crumb-sep" data-v-crumb-sep hidden aria-hidden="true">/</span>
+          <span class="sv-crumb-cur" data-v-crumb-title>Loading setup…</span>
+        </div>
+
+        <div class="sv-pager">
+          <a href="/setups" class="sv-page-btn" data-v-prev hidden title="Previous setup (←)">← Prev</a>
+          <a href="/setups" class="sv-page-btn" data-v-next hidden title="Next setup (→)">Next →</a>
+        </div>
+      </nav>
+
+      <!-- Status / Error banner -->
+      <div class="sv-state t-mono" data-v-state>Loading setup archive…</div>
+
+      <!-- Main 2-Column Workbench -->
+      <div class="sv-grid" data-v-workbench hidden>
+        <!-- Left Sticky Titanium Phone Stage -->
+        <aside class="sv-phone-col" aria-label="Setup visual preview">
+          <div class="sv-phone-sticky">
+            <button type="button" class="sv-device-trigger" data-v-zoom aria-label="Open 1:1 full-resolution screenshot lightbox">
+              <div class="sv-device" data-v-device>
+                <span class="sv-device-btn is-power"></span>
+                <span class="sv-device-btn is-vol"></span>
+                <div class="sv-device-screen" data-v-screen>
+                  <img data-v-img alt="" />
+                  <img class="sv-device-drawer" data-v-drawer alt="App drawer" />
+                  <img class="sv-device-wall" data-v-wall alt="Wallpaper" />
+                  <span class="sv-cam" aria-hidden="true"></span>
+                </div>
+              </div>
+            </button>
+
+            <div class="sv-view-bar">
+              <div class="sv-view-switch t-mono" role="tablist" aria-label="Preview screen">
+                <button type="button" data-v-tab="home" class="is-on">HOME</button>
+                <button type="button" data-v-tab="drawer">DRAWER</button>
+                <button type="button" data-v-tab="wall">WALLPAPER</button>
+              </div>
+              <span class="sv-zoom-hint t-mono">CLICK PHONE FOR 1:1 VIEW</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Spacious Workbench -->
+        <section class="sv-info-col" aria-label="Setup details and downloads">
+          <div class="sv-topline">
+            <span class="sv-kind t-mono" data-v-kind>.ORION · WHOLE SETUP</span>
+            <span class="sv-tier t-mono" data-v-tier hidden></span>
+            <span class="sv-size t-mono" data-v-size></span>
+          </div>
+
+          <h1 class="sv-title t-display" data-v-title>Setup</h1>
+
+          <div class="sv-author-row">
+            <a href="/setups" class="sv-author-pill t-mono" data-v-author-link>
+              <span class="sv-author-dot" data-v-author-dot aria-hidden="true"></span>
+              <span data-v-author>@creator</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <span class="sv-date t-mono" data-v-date></span>
+          </div>
+
+          <p class="sv-desc" data-v-desc></p>
+
+          <!-- Prime Feature Breakdown -->
+          <div class="sv-prime-box" data-v-prime-box hidden>
+            <div class="sv-pb-head t-mono">◈ ORION PRIME FEATURES USED IN THIS SETUP</div>
+            <div class="sv-pb-chips" data-v-prime-chips></div>
+            <p class="sv-pb-note">
+              Requires Orion Prime for these effects. Free users can still import this file — core layout and wallpaper apply normally.
+            </p>
+          </div>
+
+          <!-- Tags -->
+          <div class="sv-tags" data-v-tags></div>
+
+          <!-- 1-Click Action Deck: .orion / .odock / Wallpaper / Icon Pack -->
+          <div class="sv-actions-card frosted-panel">
+            <div class="sv-dl-row" data-v-dl></div>
+            <div class="sv-extra-links">
+              <button type="button" class="sv-sub-btn t-mono" data-v-dl-wall disabled>
+                ↓ Download Wallpaper
+              </button>
+              <a href="#" target="_blank" rel="noopener noreferrer" class="sv-sub-btn t-mono" data-v-iconpack-link hidden>
+                Icon Pack on Play Store ↗
+              </a>
+              <button type="button" class="sv-sub-btn t-mono" data-v-json-toggle aria-expanded="false">
+                &#123; &#125; Inspect JSON
+              </button>
+            </div>
+            <p class="sv-dl-note" data-v-note></p>
+          </div>
+
+          <!-- Collapsible { } JSON Blueprint -->
+          <div class="sv-json-box" data-v-json-box hidden>
+            <div class="sv-json-head t-mono">
+              <span>SANITIZED SETUP MANIFEST</span>
+              <button type="button" class="sv-copy-mini t-mono" data-v-json-copy>Copy JSON</button>
+            </div>
+            <pre class="sv-json-pre t-mono" data-v-json-pre>{}</pre>
+          </div>
+
+          <!-- 5-Swatch Material You Wallpaper Palette -->
+          <div class="sv-palette-card frosted-panel" data-v-palette-card hidden>
+            <div class="sv-pal-head">
+              <div>
+                <span class="sv-sec-lbl t-mono">MATERIAL YOU PALETTE</span>
+                <p class="sv-pal-sub">Extracted tones from this setup’s wallpaper — click any hex to copy.</p>
+              </div>
+              <button type="button" class="sv-sub-btn t-mono" data-v-preview-accent aria-pressed="false">
+                Preview on Page
+              </button>
+            </div>
+            <div class="sv-swatches" data-v-swatches></div>
+          </div>
+
+          <!-- 3-Mode Phone QR Handoff Card -->
+          <div class="sv-qr-card frosted-panel">
+            <div class="sv-qr-left">
+              <div class="sv-qr-frame" data-v-qr-box aria-label="Scannable Android handoff QR code"></div>
+            </div>
+            <div class="sv-qr-right">
+              <span class="sv-sec-lbl t-mono">SCAN ON ANDROID PHONE</span>
+              <div class="sv-qr-modes t-mono" role="tablist" aria-label="QR payload mode">
+                <button type="button" class="is-on" data-v-qr-mode="app">Open in Orion</button>
+                <button type="button" data-v-qr-mode="look" data-v-qr-look-tab>.odock Look</button>
+                <button type="button" data-v-qr-mode="full">.orion Full</button>
+              </div>
+              <p class="sv-qr-caption" data-v-qr-caption>
+                Opens this setup directly in Orion Launcher (or falls back to your browser share card).
+              </p>
+              <div class="sv-qr-url t-mono" data-v-qr-url></div>
+            </div>
+          </div>
+
+          <!-- Specifications <dl> -->
+          <div class="sv-specs-card frosted-panel">
+            <span class="sv-sec-lbl t-mono">EXTRACTED SPECIFICATIONS</span>
+            <dl class="sv-specs" data-v-specs></dl>
+          </div>
+
+          <!-- Share Panel + One-Click Reddit/X Specs Copy -->
+          <div class="sv-share-wrap">
+            <div class="sv-share-head">
+              <span class="sv-sec-lbl t-mono">SHARE OR POST TO COMMUNITY</span>
+              <button type="button" class="sv-sub-btn t-mono" data-v-copy-recipe>
+                Copy Setup Specs (Reddit / X)
+              </button>
+            </div>
+            <SharePanel />
+          </div>
+        </section>
+      </div>
+
+      <!-- Related Shelves: More from Creator + More Setups -->
+      <section class="sv-related" data-v-more-creator hidden>
+        <div class="sv-rel-head">
+          <h2 class="sv-rel-title t-display" data-v-more-title>More from @creator</h2>
+          <a href="/setups" class="sv-rel-all t-mono" data-v-more-all>View all →</a>
+        </div>
+        <div class="sv-rel-grid" data-v-more-grid></div>
+      </section>
+
+      <section class="sv-related" data-v-other-sec hidden>
+        <div class="sv-rel-head">
+          <h2 class="sv-rel-title t-display">Explore more setups</h2>
+          <a href="/setups" class="sv-rel-all t-mono">Browse archive →</a>
+        </div>
+        <div class="sv-rel-grid" data-v-other-grid></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Desktop 1:1 Gallery Lightbox -->
+  <dialog class="sv-lightbox" data-v-lightbox aria-label="Full-resolution setup viewer">
+    <div class="sv-lb-bar">
+      <div class="sv-lb-tabs t-mono">
+        <button type="button" data-lb-tab="home" class="is-on">HOME</button>
+        <button type="button" data-lb-tab="drawer">DRAWER</button>
+        <button type="button" data-lb-tab="wall">WALLPAPER</button>
+      </div>
+      <span class="sv-lb-hint t-mono">← / → SWITCH · ESC CLOSE</span>
+      <button type="button" class="sv-lb-close" data-v-lb-close aria-label="Close lightbox">×</button>
+    </div>
+    <div class="sv-lb-stage">
+      <img class="sv-lb-img" data-v-lb-img alt="Full resolution preview" />
+    </div>
+  </dialog>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  import { Hct, Score } from '@material/material-color-utilities';
+  import { quantizeCelebi } from '../../scripts/quantize';
+  import { buildQrSvg } from '../../scripts/qrSvg';
+  import {
+    SETUPS_API,
+    cachedListing,
+    fetchListing,
+    fileUrl,
+    loadSetup,
+    parseFileName,
+    safeHex,
+    shareUrl,
+    type ListedFile,
+    type Listing,
+  } from '../../scripts/communityCache';
+  import { urlSource } from '../../scripts/orionZip';
+  import {
+    buildOdock,
+    humanize,
+    readSetup,
+    readWallpaper,
+    summaryLine,
+    type ReadSetup,
+    type SetupSummary,
+  } from '../../scripts/orionSetupFile';
+  import { renderArchiveScreens } from '../../scripts/renderArchiveScreens';
+  import { fillSharePanel } from '../../scripts/sharePanel';
+  import { playSnapSfx, playTickSfx } from '../../scripts/soundfx';
+
+  const q = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  const fmtBytes = (n: number) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`);
+
+  const params = new URLSearchParams(location.search);
+  const targetName = (params.get('s') || params.get('f') || decodeURIComponent(location.hash.slice(1))).trim();
+
+  const stateEl = q<HTMLElement>('[data-v-state]');
+  const workbenchEl = q<HTMLElement>('[data-v-workbench]');
+  const deviceEl = q<HTMLElement>('[data-v-device]');
+  const homeImg = q<HTMLImageElement>('[data-v-img]');
+  const drawerImg = q<HTMLImageElement>('[data-v-drawer]');
+  const wallImg = q<HTMLImageElement>('[data-v-wall]');
+  const tabBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-v-tab]')];
+
+  const lightbox = q<HTMLDialogElement>('[data-v-lightbox]');
+  const lbImg = q<HTMLImageElement>('[data-v-lb-img]');
+  const lbTabs = [...document.querySelectorAll<HTMLButtonElement>('[data-lb-tab]')];
+
+  let listing: Listing | null = null;
+  let activeFile: ListedFile | null = null;
+  let parsedSetup: ReadSetup | null = null;
+  let wallpaperData: { bytes: Uint8Array; mime: string; url: string } | null = null;
+  let viewSrc: { home: string; drawer: string; wall: string } = { home: '', drawer: '', wall: '' };
+  let activeTab: 'home' | 'drawer' | 'wall' = 'home';
+  let qrMode: 'app' | 'look' | 'full' = 'app';
+  let accentPreviewOn = false;
+
+  function setActiveTab(tab: 'home' | 'drawer' | 'wall') {
+    if (tab === 'drawer' && !viewSrc.drawer) return;
+    if (tab === 'wall' && !viewSrc.wall) return;
+    activeTab = tab;
+    deviceEl.dataset.view = tab;
+    deviceEl.classList.toggle('show-drawer', tab === 'drawer');
+    deviceEl.classList.toggle('show-wall', tab === 'wall');
+    tabBtns.forEach((b) => b.classList.toggle('is-on', b.dataset.vTab === tab));
+    lbTabs.forEach((b) => b.classList.toggle('is-on', b.dataset.lbTab === tab));
+    if (lightbox.open) {
+      lbImg.src = tab === 'drawer' ? viewSrc.drawer : tab === 'wall' ? viewSrc.wall : viewSrc.home;
+    }
+  }
+
+  tabBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      setActiveTab(b.dataset.vTab as typeof activeTab);
+      playTickSfx(500, 0.018);
+    }),
+  );
+
+  // Swipe up/down gesture on phone frame
+  {
+    let y0 = 0;
+    deviceEl.addEventListener('pointerdown', (e) => { y0 = e.clientY; });
+    deviceEl.addEventListener('pointerup', (e) => {
+      const dy = e.clientY - y0;
+      if (Math.abs(dy) > 40) setActiveTab(dy < 0 ? 'drawer' : 'home');
+    });
+  }
+
+  // Lightbox controls
+  q('[data-v-zoom]').addEventListener('click', () => {
+    if (!viewSrc.home) return;
+    lbImg.src = activeTab === 'drawer' ? viewSrc.drawer : activeTab === 'wall' ? viewSrc.wall : viewSrc.home;
+    lightbox.showModal();
+    playTickSfx(540, 0.02);
+  });
+  q('[data-v-lb-close]').addEventListener('click', () => lightbox.close());
+  lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.close(); });
+  lbTabs.forEach((b) =>
+    b.addEventListener('click', () => {
+      setActiveTab(b.dataset.lbTab as typeof activeTab);
+      playTickSfx(500, 0.018);
+    }),
+  );
+
+  // QR Handoff Modes
+  function updateQr(f: ListedFile) {
+    if (!listing) return;
+    const isLook = parseFileName(f.n).kind === 'odock';
+    const lookTab = q<HTMLButtonElement>('[data-v-qr-look-tab]');
+    lookTab.hidden = !isLook && !f.look;
+    if (qrMode === 'look' && lookTab.hidden) qrMode = 'app';
+
+    document.querySelectorAll<HTMLButtonElement>('[data-v-qr-mode]').forEach((b) => b.classList.toggle('is-on', b.dataset.vQrMode === qrMode));
+
+    let url = shareUrl(f.n);
+    let caption = 'Opens this setup directly in Orion Launcher on your Android phone.';
+    if (qrMode === 'full') {
+      url = fileUrl(listing, f.n);
+      caption = isLook ? 'Direct download of this .odock look file.' : 'Direct download of the complete .orion setup archive.';
+    } else if (qrMode === 'look') {
+      url = fileUrl(listing, isLook ? f.n : f.look!);
+      caption = 'Direct download of the style-only .odock archive (keeps your own apps).';
+    }
+
+    q('[data-v-qr-box]').innerHTML = buildQrSvg(url, { label: f.n });
+    q('[data-v-qr-caption]').textContent = caption;
+    q('[data-v-qr-url]').textContent = url;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-v-qr-mode]').forEach((b) =>
+    b.addEventListener('click', () => {
+      qrMode = b.dataset.vQrMode as typeof qrMode;
+      if (activeFile) updateQr(activeFile);
+      playTickSfx(520, 0.018);
+    }),
+  );
+
+  // Palette Extractor (prefers preview.json.tones; falls back to quantizeCelebi from wallpaper pixels)
+  const hexFromArgb = (argb: number) => `#${(argb & 0xffffff).toString(16).padStart(6, '0').toUpperCase()}`;
+  const isLightHex = (hex: string) => {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 155;
+  };
+
+  async function buildPalette(s: SetupSummary, wallUrl: string | null): Promise<string[]> {
+    const out: string[] = [];
+    const seen = new Set<string>();
+    const push = (hex: string) => {
+      const h = safeHex(hex, '').toUpperCase();
+      if (h && !seen.has(h)) { seen.add(h); out.push(h); }
+    };
+    push(s.accentHex);
+    (s.previewTones || []).forEach(push);
+    if (out.length < 5 && wallUrl) {
+      try {
+        const img = await new Promise<HTMLImageElement>((res, rej) => {
+          const i = new Image();
+          i.onload = () => res(i);
+          i.onerror = rej;
+          i.src = wallUrl;
+        });
+        const c = document.createElement('canvas');
+        c.width = 96;
+        c.height = 96;
+        const ctx = c.getContext('2d')!;
+        ctx.drawImage(img, 0, 0, 96, 96);
+        const data = ctx.getImageData(0, 0, 96, 96).data;
+        const pixels: number[] = [];
+        for (let k = 0; k < data.length; k += 4) {
+          if (data[k + 3] < 200) continue;
+          pixels.push(((255 << 24) | (data[k] << 16) | (data[k + 1] << 8) | data[k + 2]) >>> 0);
+        }
+        if (pixels.length) {
+          const quantized = quantizeCelebi(pixels, 32);
+          const ranked = Score.score(quantized, { desired: 5, fallbackColorARGB: 0xfff56a36 });
+          for (const argb of ranked) {
+            const hct = Hct.fromInt(argb);
+            push(hexFromArgb(Hct.from(hct.hue, Math.max(hct.chroma, 24), hct.tone).toInt()));
+            if (out.length >= 5) break;
+          }
+          if (out.length < 5) {
+            for (const argb of quantized.keys()) {
+              push(hexFromArgb(argb));
+              if (out.length >= 5) break;
+            }
+          }
+        }
+      } catch {}
+    }
+    return out.slice(0, 5);
+  }
+
+  function renderPaletteSwatches(hexes: string[]) {
+    const card = q('[data-v-palette-card]');
+    const box = q('[data-v-swatches]');
+    if (!hexes.length) { card.hidden = true; return; }
+    card.hidden = false;
+    box.replaceChildren(
+      ...hexes.map((hex) => {
+        const btn = el('button', 'sv-swatch t-mono');
+        btn.type = 'button';
+        btn.style.background = hex;
+        btn.style.color = isLightHex(hex) ? '#111' : '#fff';
+        btn.textContent = hex;
+        btn.title = `Copy ${hex}`;
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(hex);
+            btn.textContent = 'COPIED';
+            playSnapSfx();
+            setTimeout(() => { btn.textContent = hex; }, 1200);
+          } catch {}
+        });
+        return btn;
+      }),
+    );
+
+    const prevBtn = q<HTMLButtonElement>('[data-v-preview-accent]');
+    prevBtn.onclick = () => {
+      accentPreviewOn = !accentPreviewOn;
+      prevBtn.setAttribute('aria-pressed', String(accentPreviewOn));
+      prevBtn.textContent = accentPreviewOn ? 'Reset Site Accent' : 'Preview on Page';
+      if (accentPreviewOn) {
+        document.documentElement.style.setProperty('--accent', hexes[0]);
+      } else {
+        document.documentElement.style.removeProperty('--accent');
+      }
+      playTickSfx(accentPreviewOn ? 580 : 440, 0.02);
+    };
+  }
+
+  function downloadBlob(blob: Blob, name: string) {
+    const u = URL.createObjectURL(blob);
+    const a = el('a');
+    a.href = u;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+  }
+
+  function renderDownloadDeck(f: ListedFile) {
+    if (!listing) return;
+    const isLook = parseFileName(f.n).kind === 'odock';
+    const dl = q('[data-v-dl]');
+    dl.replaceChildren();
+
+    const primary = el('a', 'btn-primary sv-main-dl t-mono', isLook ? `↓ Download Look (.odock · ${fmtBytes(f.s)})` : `↓ Download Setup (.orion · ${fmtBytes(f.s)})`);
+    primary.href = fileUrl(listing, f.n);
+    primary.download = f.n;
+    dl.appendChild(primary);
+
+    if (!isLook && f.look) {
+      const look = el('a', 'sv-look-dl t-mono', '↓ Just the look (.odock)');
+      look.href = fileUrl(listing, f.look);
+      look.download = f.look.replace('.look.odock', '.odock');
+      dl.appendChild(look);
+    } else if (!isLook) {
+      const lookBtn = el('button', 'sv-look-dl t-mono', '↓ Just the look (.odock)');
+      lookBtn.type = 'button';
+      lookBtn.addEventListener('click', async () => {
+        const orig = lookBtn.textContent;
+        lookBtn.disabled = true;
+        lookBtn.textContent = 'Building .odock…';
+        try {
+          const read = parsedSetup || await readSetup(await urlSource(fileUrl(listing!, f.n), f.s));
+          const blob = await buildOdock(read);
+          downloadBlob(blob, f.n.replace(/--[a-f0-9]+\.orion$/, '.odock').replace(/\.orion$/, '.odock'));
+          lookBtn.textContent = 'Downloaded ✓';
+          playSnapSfx();
+        } catch {
+          lookBtn.textContent = 'Failed, retry';
+        } finally {
+          setTimeout(() => { lookBtn.disabled = false; lookBtn.textContent = orig; }, 1800);
+        }
+      });
+      dl.appendChild(lookBtn);
+    }
+  }
+
+  function renderPrime(s: SetupSummary) {
+    const primes = s.primeFeatures || [];
+    const tierEl = q('[data-v-tier]');
+    const box = q('[data-v-prime-box]');
+    const chips = q('[data-v-prime-chips]');
+    tierEl.hidden = false;
+    if (primes.length > 0) {
+      tierEl.textContent = `◈ ${primes.length} PRIME FEATURE${primes.length === 1 ? '' : 'S'}`;
+      tierEl.className = 'sv-tier t-mono is-prime';
+      box.hidden = false;
+      chips.replaceChildren(...primes.map((p) => el('span', 'sv-pb-chip t-mono', p.label)));
+    } else {
+      tierEl.textContent = '✓ FREE COMPATIBLE';
+      tierEl.className = 'sv-tier t-mono is-free';
+      box.hidden = true;
+    }
+  }
+
+  async function tryLiveRender(read: ReadSetup, _accent: string, wallUrl: string | null) {
+    try {
+      const screens = await renderArchiveScreens(read, wallUrl);
+      viewSrc.home = screens.home.toDataURL('image/webp', 0.9);
+      viewSrc.drawer = screens.drawer.toDataURL('image/webp', 0.9);
+      homeImg.src = viewSrc.home;
+      drawerImg.src = viewSrc.drawer;
+      q<HTMLButtonElement>('[data-v-tab="drawer"]').disabled = false;
+      q<HTMLButtonElement>('[data-lb-tab="drawer"]').disabled = false;
+    } catch {}
+  }
+
+  function renderRelated(all: ListedFile[], current: ListedFile, author: string) {
+    const byCreator = all.filter((x) => x.n !== current.n && parseFileName(x.n).author.toLowerCase() === author.toLowerCase()).slice(0, 4);
+    const others = all.filter((x) => x.n !== current.n && !byCreator.includes(x)).slice(0, 4);
+
+    const fillShelf = (secSel: string, gridSel: string, items: ListedFile[]) => {
+      const sec = q(secSel);
+      const gr = q(gridSel);
+      if (!items.length) { sec.hidden = true; return; }
+      sec.hidden = false;
+      gr.replaceChildren(
+        ...items.map((item) => {
+          const p = parseFileName(item.n);
+          const a = el('a', 'sv-rel-card');
+          a.href = `/setups/view?s=${encodeURIComponent(item.n)}`;
+          const img = el('img', 'sv-rel-img');
+          const shot = item.shots?.find((x) => x.includes('.home.'));
+          img.src = shot ? fileUrl(listing!, shot) : '';
+          img.alt = humanize(p.slug);
+          img.loading = 'lazy';
+          const info = el('div', 'sv-rel-info');
+          info.append(
+            el('strong', 'sv-rel-name t-display', humanize(p.slug)),
+            el('span', 'sv-rel-meta t-mono', `@${p.author} · .${p.kind.toUpperCase()} · ${fmtBytes(item.s)}`),
+          );
+          a.append(img, info);
+          loadSetup(listing!, item).then((c) => {
+            a.style.setProperty('--card-accent', safeHex(c.summary.accentHex));
+            info.querySelector('.sv-rel-name')!.textContent = c.summary.listing.title || humanize(p.slug);
+            if (!shot && c.thumb) img.src = URL.createObjectURL(c.thumb);
+          }).catch(() => {});
+          return a;
+        }),
+      );
+    };
+
+    q('[data-v-more-title]').textContent = `More from @${author}`;
+    const moreAll = q<HTMLAnchorElement>('[data-v-more-all]');
+    moreAll.href = `/setups?creator=${encodeURIComponent(author)}`;
+    fillShelf('[data-v-more-creator]', '[data-v-more-grid]', byCreator);
+    fillShelf('[data-v-other-sec]', '[data-v-other-grid]', others);
+  }
+
+  async function hydrateSetup(list: Listing, f: ListedFile) {
+    activeFile = f;
+    listing = list;
+    const p = parseFileName(f.n);
+    const idx = list.files.findIndex((x) => x.n === f.n);
+    const prevBtn = q<HTMLAnchorElement>('[data-v-prev]');
+    const nextBtn = q<HTMLAnchorElement>('[data-v-next]');
+    if (idx > 0) {
+      prevBtn.hidden = false;
+      prevBtn.href = `/setups/view?s=${encodeURIComponent(list.files[idx - 1].n)}`;
+    }
+    if (idx >= 0 && idx < list.files.length - 1) {
+      nextBtn.hidden = false;
+      nextBtn.href = `/setups/view?s=${encodeURIComponent(list.files[idx + 1].n)}`;
+    }
+
+    const isLook = p.kind === 'odock';
+    const initialTitle = humanize(p.slug);
+    const initialAuthor = p.author;
+
+    document.title = `${initialTitle} by @${initialAuthor} — Orion Setups`;
+    q('[data-v-crumb-title]').textContent = initialTitle;
+    const crumbAuth = q<HTMLAnchorElement>('[data-v-crumb-author]');
+    crumbAuth.textContent = `@${initialAuthor}`;
+    crumbAuth.href = `/setups?creator=${encodeURIComponent(initialAuthor)}`;
+    crumbAuth.hidden = false;
+    q('[data-v-crumb-sep]').hidden = false;
+
+    q('[data-v-kind]').textContent = isLook ? '.ODOCK · JUST THE LOOK' : '.ORION · WHOLE SETUP';
+    q('[data-v-size]').textContent = fmtBytes(f.s);
+    q('[data-v-title]').textContent = initialTitle;
+    q('[data-v-author]').textContent = `@${initialAuthor}`;
+    q<HTMLAnchorElement>('[data-v-author-link]').href = `/setups?creator=${encodeURIComponent(initialAuthor)}`;
+    q('[data-v-date]').textContent = `Uploaded ${new Date(f.t * 1000).toLocaleDateString()}`;
+    q('[data-v-note]').textContent = isLook
+      ? 'Opening this .odock in Orion changes only style & wallpaper — apps and layout stay untouched.'
+      : 'Opening this .orion restores the full workspace. Pick “Just the look” to keep your own apps.';
+
+    const homeShot = f.shots?.find((s) => s.includes('.home.'));
+    const drawerShot = f.shots?.find((s) => s.includes('.drawer.'));
+    viewSrc.home = homeShot ? fileUrl(list, homeShot) : '';
+    viewSrc.drawer = drawerShot ? fileUrl(list, drawerShot) : '';
+    if (viewSrc.home) homeImg.src = viewSrc.home;
+    if (viewSrc.drawer) drawerImg.src = viewSrc.drawer;
+    q<HTMLButtonElement>('[data-v-tab="drawer"]').disabled = !viewSrc.drawer;
+    q<HTMLButtonElement>('[data-lb-tab="drawer"]').disabled = !viewSrc.drawer;
+
+    stateEl.hidden = true;
+    workbenchEl.hidden = false;
+
+    renderDownloadDeck(f);
+    updateQr(f);
+    renderRelated(list.files, f, initialAuthor);
+
+    const fillShareAndSpecs = (s: SetupSummary, rawSettings: Record<string, unknown>) => {
+      const title = s.listing.title || initialTitle;
+      const author = s.listing.author || initialAuthor;
+      const accent = safeHex(s.accentHex);
+
+      workbenchEl.style.setProperty('--card-accent', accent);
+      document.title = `${title} by @${author} — Orion Setups`;
+      q('[data-v-title]').textContent = title;
+      q('[data-v-crumb-title]').textContent = title;
+      q('[data-v-author]').textContent = `@${author}`;
+      q('[data-v-author-dot]').style.background = accent;
+      q<HTMLAnchorElement>('[data-v-author-link]').href = `/setups?creator=${encodeURIComponent(author)}`;
+      crumbAuth.textContent = `@${author}`;
+      crumbAuth.href = `/setups?creator=${encodeURIComponent(author)}`;
+      q('[data-v-desc]').textContent = s.listing.description || summaryLine(s);
+      q('[data-v-tags]').replaceChildren(...(s.listing.tags || []).map((t) => el('a', 'sv-tag t-mono', t)));
+      q('[data-v-tags]').querySelectorAll('a').forEach((a) => { a.href = `/setups?q=${encodeURIComponent(a.textContent || '')}`; });
+
+      renderPrime(s);
+
+      // Play Store icon pack deep link
+      const iconBtn = q<HTMLAnchorElement>('[data-v-iconpack-link]');
+      if (s.iconPackPackage) {
+        iconBtn.hidden = false;
+        iconBtn.href = `https://play.google.com/store/apps/details?id=${encodeURIComponent(s.iconPackPackage)}`;
+        iconBtn.textContent = `${s.iconPack || 'Icon Pack'} on Play Store ↗`;
+      } else {
+        iconBtn.hidden = true;
+      }
+
+      // Specs grid
+      const rows: [string, string | null][] = [
+        ['Home grid', s.grid],
+        ['Drawer grid', s.drawerGrid],
+        ['Icon style', `${humanize(s.iconShape)} · ${Math.round(s.iconScale * 100)}%`],
+        ['Icon pack', s.iconPack],
+        ['Clock', [s.clock, s.clockFont].filter(Boolean).join(' · ')],
+        ['Drawer', [s.drawerEffect, s.drawerTabs.length ? `${s.drawerTabs.length} tabs (${s.drawerTabs.slice(0, 4).join(', ')})` : null].filter(Boolean).join(' · ') || null],
+        ['Transition', s.transition],
+        ['App launch', s.appOpen],
+        ['Accent color', accent],
+        ['Widgets', s.kind === 'orion' ? String(s.widgets) : null],
+      ];
+      q('[data-v-specs]').replaceChildren(...rows.filter(([, v]) => v).flatMap(([k, v]) => [el('dt', 't-mono', k), el('dd', '', v!)]));
+
+      const manifestObj = { summary: { title, author, kind: s.kind, primeFeatures: s.primeFeatures.map((x) => x.label) }, settings: rawSettings };
+      const jsonStr = JSON.stringify(manifestObj, null, 2);
+      q('[data-v-json-pre]').textContent = jsonStr;
+      q('[data-v-json-copy]').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(jsonStr);
+          q('[data-v-json-copy]').textContent = 'Copied ✓';
+          playSnapSfx();
+          setTimeout(() => { q('[data-v-json-copy]').textContent = 'Copy JSON'; }, 1400);
+        } catch {}
+      };
+
+      fillSharePanel(q('[data-share-panel]'), {
+        url: shareUrl(f.n),
+        title: `${title} by @${author} · Orion ${isLook ? 'look' : 'setup'}`,
+        text: `${title} by @${author}: ${isLook ? 'an Orion look (wallpaper, clock, colours)' : 'an Orion Launcher setup. Whole setup or just the look'}.`,
+        image: fileUrl(list, f.n.replace(/\.(orion|odock)$/, '.poster.jpg')),
+        appUrl: shareUrl(f.n),
+      });
+
+      const recipeBtn = q<HTMLButtonElement>('[data-v-copy-recipe]');
+      recipeBtn.onclick = async () => {
+        const lines = [
+          `**${title}** by @${author} (Orion Launcher)`,
+          s.grid ? `• Grid: ${s.grid} (${humanize(s.iconShape)})` : null,
+          `• Clock: ${[s.clock, s.clockFont].filter(Boolean).join(' · ')}`,
+          s.iconPackPackage ? `• Icons: ${s.iconPack} — https://play.google.com/store/apps/details?id=${s.iconPackPackage}` : s.iconPack ? `• Icons: ${s.iconPack}` : null,
+          s.primeFeatures.length ? `• Prime Features: ${s.primeFeatures.map((x) => x.label).join(', ')}` : '• 100% Free Orion features',
+          `• Get it: ${location.origin}/setups/view?s=${encodeURIComponent(f.n)}`,
+        ].filter(Boolean).join('\n');
+        try {
+          await navigator.clipboard.writeText(lines);
+          recipeBtn.textContent = 'Copied Recipe ✓';
+          playSnapSfx();
+          setTimeout(() => { recipeBtn.textContent = 'Copy Setup Specs (Reddit / X)'; }, 1800);
+        } catch {}
+      };
+    };
+
+    // Instant cached pass
+    try {
+      const cached = await loadSetup(list, f);
+      fillShareAndSpecs(cached.summary, {});
+    } catch {}
+
+    // Full archive read (settings + wallpaper bytes + Material You palette + live render fallback)
+    try {
+      const full = await readSetup(await urlSource(fileUrl(list, f.n), f.s));
+      parsedSetup = full;
+      fillShareAndSpecs(full.summary, full.settings);
+
+      const wall = await readWallpaper(full.zip);
+      if (wall) {
+        const ext = wall.mime === 'image/webp' ? 'webp' : wall.mime === 'image/jpeg' ? 'jpg' : 'png';
+        const wUrl = URL.createObjectURL(new Blob([wall.bytes as BlobPart], { type: wall.mime }));
+        wallpaperData = { bytes: wall.bytes, mime: wall.mime, url: wUrl };
+        viewSrc.wall = wUrl;
+        wallImg.src = wUrl;
+        if (!viewSrc.home) {
+          viewSrc.home = wUrl;
+          homeImg.src = wUrl;
+        }
+        q<HTMLButtonElement>('[data-v-tab="wall"]').disabled = false;
+        q<HTMLButtonElement>('[data-lb-tab="wall"]').disabled = false;
+
+        const wallBtn = q<HTMLButtonElement>('[data-v-dl-wall]');
+        wallBtn.disabled = false;
+        wallBtn.textContent = `↓ Wallpaper (${ext.toUpperCase()})`;
+        wallBtn.onclick = () => {
+          downloadBlob(new Blob([wall.bytes as BlobPart], { type: wall.mime }), `${p.slug}-wallpaper.${ext}`);
+          playSnapSfx();
+        };
+
+        const palette = await buildPalette(full.summary, wUrl);
+        renderPaletteSwatches(palette);
+
+        if (!homeShot) {
+          await tryLiveRender(full, safeHex(full.summary.accentHex), wUrl);
+        }
+      } else {
+        const palette = await buildPalette(full.summary, null);
+        renderPaletteSwatches(palette);
+        q<HTMLButtonElement>('[data-v-tab="wall"]').disabled = true;
+        q<HTMLButtonElement>('[data-lb-tab="wall"]').disabled = true;
+      }
+    } catch (e) {
+      console.warn('Full setup read error:', e);
+    }
+  }
+
+  // JSON toggle
+  const jsonToggle = q<HTMLButtonElement>('[data-v-json-toggle]');
+  const jsonBox = q('[data-v-json-box]');
+  jsonToggle.addEventListener('click', () => {
+    const open = jsonBox.hidden;
+    jsonBox.hidden = !open;
+    jsonToggle.setAttribute('aria-expanded', String(open));
+    playTickSfx(520, 0.018);
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (lightbox.open) {
+      const order: ('home' | 'drawer' | 'wall')[] = ['home', ...(viewSrc.drawer ? ['drawer' as const] : []), ...(viewSrc.wall ? ['wall' as const] : [])];
+      const cur = order.indexOf(activeTab);
+      if (e.key === 'ArrowRight' && order.length > 1) setActiveTab(order[(cur + 1) % order.length]);
+      else if (e.key === 'ArrowLeft' && order.length > 1) setActiveTab(order[(cur - 1 + order.length) % order.length]);
+      return;
+    }
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key === 'ArrowLeft') {
+      const prev = q<HTMLAnchorElement>('[data-v-prev]');
+      if (!prev.hidden) location.href = prev.href;
+    } else if (e.key === 'ArrowRight') {
+      const next = q<HTMLAnchorElement>('[data-v-next]');
+      if (!next.hidden) location.href = next.href;
+    }
+  });
+
+  (async () => {
+    if (!targetName) {
+      stateEl.innerHTML = 'No setup specified. <a href="/setups" style="color:var(--accent)">Browse Orion Setups →</a>';
+      return;
+    }
+    const cached = cachedListing();
+    const cachedHit = cached?.files.find((x) => x.n === targetName);
+    if (cached && cachedHit) {
+      hydrateSetup(cached, cachedHit);
+    }
+    try {
+      const fresh = await fetchListing();
+      const freshHit = fresh.files.find((x) => x.n === targetName);
+      if (!freshHit) {
+        if (!cachedHit) {
+          stateEl.innerHTML = 'That setup could not be found on the shelf. <a href="/setups" style="color:var(--accent)">Back to Orion Setups →</a>';
+        }
+        return;
+      }
+      if (!cachedHit || cachedHit.n !== freshHit.n) {
+        hydrateSetup(fresh, freshHit);
+      } else {
+        listing = fresh;
+      }
+    } catch {
+      if (!cachedHit) {
+        stateEl.innerHTML = 'Could not reach the setups server right now. <a href="/setups" style="color:var(--accent)">Back to Orion Setups →</a>';
+      }
+    }
+  })();
+</script>
+
+<style is:global>
+  .sv-main { min-height: 78vh; padding: clamp(28px, 4vw, 52px) 0 96px; }
+  .sv-shell { max-width: 1280px; margin: 0 auto; padding: 0 var(--gutter); }
+
+  .sv-crumb-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; font-size: 11px; color: var(--text-mute); }
+  .sv-crumbs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sv-crumb-link { color: var(--text-dim); text-decoration: none; }
+  .sv-crumb-link:hover { color: var(--accent); }
+  .sv-crumb-cur { color: var(--text); }
+  .sv-pager { display: flex; gap: 8px; }
+  .sv-page-btn { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--hairline); background: var(--surface-1); color: var(--text-dim); text-decoration: none; font-size: 11px; }
+  .sv-page-btn:hover { border-color: var(--accent); color: var(--text); }
+  .sv-page-btn[hidden] { display: none; }
+
+  .sv-state { padding: 56px 0; color: var(--text-dim); font-size: 13px; }
+  .sv-state[hidden] { display: none; }
+
+  .sv-grid { --card-accent: var(--accent); display: grid; grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); gap: clamp(28px, 4.5vw, 60px); align-items: start; }
+  .sv-grid[hidden] { display: none; }
+  @media (max-width: 860px) { .sv-grid { grid-template-columns: minmax(0, 1fr); } .sv-phone-col { max-width: 310px; margin: 0 auto; width: 100%; } }
+
+  .sv-phone-sticky { position: sticky; top: 88px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  @media (max-width: 860px) { .sv-phone-sticky { position: static; } }
+
+  .sv-device-trigger { all: unset; cursor: zoom-in; display: block; width: 100%; }
+  .sv-device-trigger:focus-visible .sv-device { outline: 2px solid var(--card-accent); outline-offset: 6px; }
+
+  .sv-device {
+    position: relative; aspect-ratio: 9 / 19.5; border-radius: 40px; padding: 8px; user-select: none; touch-action: pan-x;
+    background: linear-gradient(145deg, #4a4c52, #1d1e22 35%, #0c0c0e 60%, #3a3c42);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset, 0 32px 72px -26px color-mix(in srgb, var(--card-accent) 70%, transparent), 0 12px 32px rgba(0,0,0,0.48);
+  }
+  .sv-device-screen { position: relative; width: 100%; height: 100%; border-radius: 33px; overflow: hidden; background: #08080a; box-shadow: 0 0 0 3px #050506; }
+  .sv-device-screen > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sv-device-screen > img:first-child { transition: transform 480ms cubic-bezier(.2,.8,.2,1), filter 480ms ease; }
+  .sv-device-drawer { transform: translateY(102%); transition: transform 480ms cubic-bezier(.2,.8,.2,1); border-radius: 18px 18px 0 0; }
+  .sv-device-wall { opacity: 0; transition: opacity 280ms ease; pointer-events: none; }
+  .sv-device.show-drawer .sv-device-drawer { transform: none; border-radius: 0; }
+  .sv-device.show-drawer > .sv-device-screen > img:first-child { transform: scale(0.92); filter: brightness(0.55) blur(2px); }
+  .sv-device.show-wall .sv-device-wall { opacity: 1; }
+  .sv-device-btn { position: absolute; right: -3px; width: 3px; border-radius: 0 2px 2px 0; background: linear-gradient(#55575d, #2a2b30); }
+  .sv-device-btn.is-power { top: 22%; height: 9%; }
+  .sv-device-btn.is-vol { top: 34%; height: 15%; }
+  .sv-cam { position: absolute; top: 10px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #050506; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.06); z-index: 3; }
+
+  .sv-view-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .sv-view-switch { display: inline-flex; padding: 3px; border-radius: 99px; background: var(--surface-1); border: 1px solid var(--hairline); gap: 2px; }
+  .sv-view-switch button { all: unset; cursor: pointer; font-size: 10.5px; letter-spacing: 0.06em; padding: 6px 13px; border-radius: 99px; color: var(--text-dim); }
+  .sv-view-switch button.is-on { background: var(--card-accent); color: #111; }
+  .sv-view-switch button[disabled] { opacity: 0.35; cursor: not-allowed; }
+  .sv-zoom-hint { font-size: 9.5px; color: var(--text-mute); letter-spacing: 0.08em; }
+
+  .sv-info-col { display: flex; flex-direction: column; gap: 18px; }
+  .sv-topline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sv-kind { font-size: 11px; color: var(--card-accent); letter-spacing: 0.06em; }
+  .sv-size { font-size: 11px; color: var(--text-mute); margin-left: auto; }
+  .sv-tier { font-size: 10px; padding: 4px 10px; border-radius: 99px; letter-spacing: 0.06em; }
+  .sv-tier.is-prime { background: rgba(255, 194, 71, 0.14); color: #ffc247; border: 1px solid rgba(255, 194, 71, 0.42); }
+  .sv-tier.is-free { background: rgba(63, 182, 139, 0.12); color: #52d6a6; border: 1px solid rgba(63, 182, 139, 0.36); }
+
+  .sv-title { margin: 0; font-size: clamp(32px, 4.4vw, 52px); line-height: 1.02; letter-spacing: -0.025em; }
+  .sv-author-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sv-author-pill {
+    display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+    font-size: 12px; color: var(--card-accent); padding: 5px 12px; border-radius: 99px;
+    background: color-mix(in srgb, var(--card-accent) 14%, var(--surface-1));
+    border: 1px solid color-mix(in srgb, var(--card-accent) 36%, transparent);
+  }
+  .sv-author-pill:hover { background: var(--card-accent); color: #111; }
+  .sv-author-dot { width: 7px; height: 7px; border-radius: 99px; background: currentColor; }
+  .sv-date { font-size: 11.5px; color: var(--text-mute); }
+  .sv-desc { margin: 0; font-size: 16px; color: var(--text-dim); line-height: 1.55; max-width: 62ch; }
+
+  .sv-prime-box { padding: 14px 16px; border-radius: 16px; background: rgba(255, 194, 71, 0.08); border: 1px solid rgba(255, 194, 71, 0.34); }
+  .sv-prime-box[hidden] { display: none; }
+  .sv-pb-head { font-size: 10.5px; letter-spacing: 0.08em; color: #ffc247; margin-bottom: 8px; }
+  .sv-pb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .sv-pb-chip { font-size: 10.5px; padding: 4px 10px; border-radius: 99px; background: rgba(255, 194, 71, 0.16); color: #ffe09a; border: 1px solid rgba(255, 194, 71, 0.32); }
+  .sv-pb-note { margin: 0; font-size: 12.5px; color: var(--text-dim); line-height: 1.45; }
+
+  .sv-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sv-tag { font-size: 11px; padding: 5px 10px; border-radius: 99px; background: var(--surface-1); border: 1px solid var(--hairline); color: var(--text-dim); text-decoration: none; }
+  .sv-tag:hover { border-color: var(--card-accent); color: var(--text); }
+
+  .sv-actions-card, .sv-palette-card, .sv-qr-card, .sv-specs-card {
+    padding: 18px 20px; border-radius: 20px; border: 1px solid var(--hairline); background: var(--surface-1);
+  }
+  .sv-dl-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .sv-main-dl { font-size: 12px; padding: 12px 20px; }
+  .sv-look-dl {
+    all: unset; cursor: pointer; font-size: 12px; padding: 11px 16px; border-radius: 99px;
+    border: 1px solid color-mix(in srgb, var(--card-accent) 45%, var(--hairline));
+    background: color-mix(in srgb, var(--card-accent) 16%, var(--surface-2)); color: var(--text);
+  }
+  .sv-look-dl:hover { border-color: var(--card-accent); }
+  .sv-extra-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .sv-sub-btn {
+    all: unset; cursor: pointer; display: inline-flex; align-items: center; font-size: 11px;
+    padding: 7px 12px; border-radius: 99px; border: 1px solid var(--hairline);
+    background: var(--surface-2); color: var(--text-dim); text-decoration: none;
+  }
+  .sv-sub-btn:hover:not([disabled]) { border-color: var(--card-accent); color: var(--text); }
+  .sv-sub-btn[aria-pressed='true'] { background: var(--card-accent); color: #111; border-color: transparent; }
+  .sv-sub-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+  .sv-sub-btn[hidden] { display: none; }
+  .sv-dl-note { margin: 12px 0 0; font-size: 13px; color: var(--text-mute); line-height: 1.5; }
+
+  .sv-json-box { border-radius: 16px; border: 1px solid var(--hairline); background: var(--surface-1); overflow: hidden; }
+  .sv-json-box[hidden] { display: none; }
+  .sv-json-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--hairline); font-size: 10.5px; color: var(--text-dim); }
+  .sv-copy-mini { all: unset; cursor: pointer; font-size: 10.5px; color: var(--card-accent); }
+  .sv-json-pre { margin: 0; padding: 14px; max-height: 280px; overflow: auto; font-size: 11.5px; line-height: 1.5; color: var(--text-dim); text-transform: none; }
+
+  .sv-sec-lbl { display: block; font-size: 10.5px; letter-spacing: 0.08em; color: var(--text-mute); margin-bottom: 10px; }
+  .sv-pal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .sv-pal-sub { margin: 0; font-size: 13px; color: var(--text-dim); }
+  .sv-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+  .sv-swatch {
+    all: unset; cursor: pointer; padding: 14px 10px; border-radius: 12px; text-align: center;
+    font-size: 11px; letter-spacing: 0.05em; border: 1px solid rgba(255,255,255,0.12); transition: transform 160ms ease;
+  }
+  .sv-swatch:hover { transform: translateY(-2px); }
+
+  .sv-qr-card { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 20px; align-items: center; }
+  @media (max-width: 540px) { .sv-qr-card { grid-template-columns: 1fr; } }
+  .sv-qr-frame { width: 128px; height: 128px; padding: 8px; border-radius: 14px; background: #f2efe8; display: grid; place-items: center; }
+  .sv-qr-frame svg { width: 100%; height: 100%; display: block; }
+  .sv-qr-modes { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--hairline); margin-bottom: 8px; }
+  .sv-qr-modes button { all: unset; cursor: pointer; font-size: 10.5px; padding: 5px 10px; border-radius: 99px; color: var(--text-dim); }
+  .sv-qr-modes button.is-on { background: var(--card-accent); color: #111; }
+  .sv-qr-modes button[hidden] { display: none; }
+  .sv-qr-caption { margin: 0 0 6px; font-size: 13px; color: var(--text-dim); line-height: 1.45; }
+  .sv-qr-url { font-size: 10.5px; color: var(--text-mute); word-break: break-all; text-transform: none; }
+
+  .sv-specs { display: grid; grid-template-columns: max-content 1fr; gap: 9px 22px; margin: 0; font-size: 14px; }
+  .sv-specs dt { color: var(--text-mute); font-size: 11px; padding-top: 3px; }
+  .sv-specs dd { margin: 0; }
+
+  .sv-share-wrap { margin-top: 4px; }
+  .sv-share-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sv-share-head .sv-sec-lbl { margin-bottom: 0; }
+
+  .sv-related { margin-top: 56px; border-top: 1px solid var(--hairline); padding-top: 28px; }
+  .sv-related[hidden] { display: none; }
+  .sv-rel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 20px; }
+  .sv-rel-title { margin: 0; font-size: clamp(24px, 3vw, 32px); }
+  .sv-rel-all { font-size: 11.5px; color: var(--accent); text-decoration: none; }
+  .sv-rel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+  .sv-rel-card {
+    --card-accent: var(--accent);
+    display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit;
+    padding: 10px; border-radius: 18px; border: 1px solid var(--hairline); background: var(--surface-1);
+    transition: border-color 180ms ease, transform 180ms ease;
+  }
+  .sv-rel-card:hover { border-color: var(--card-accent); transform: translateY(-2px); }
+  .sv-rel-img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; background: var(--surface-2); }
+  .sv-rel-info { display: flex; flex-direction: column; gap: 2px; padding: 0 4px 4px; }
+  .sv-rel-name { font-size: 16px; }
+  .sv-rel-meta { font-size: 10.5px; color: var(--text-mute); }
+
+  /* Lightbox */
+  .sv-lightbox { width: min(92vw, 960px); height: min(92vh, 920px); padding: 0; border-radius: 22px; border: 1px solid var(--hairline); background: #08080a; color: #f2efe8; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+  .sv-lightbox:not([open]) { display: none; }
+  .sv-lightbox::backdrop { background: rgba(0,0,0,0.84); backdrop-filter: blur(8px); }
+  .sv-lb-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .sv-lb-tabs { display: flex; gap: 4px; }
+  .sv-lb-tabs button { all: unset; cursor: pointer; font-size: 11px; padding: 6px 12px; border-radius: 99px; color: rgba(255,255,255,0.65); }
+  .sv-lb-tabs button.is-on { background: var(--accent); color: #111; }
+  .sv-lb-tabs button[disabled] { opacity: 0.35; cursor: not-allowed; }
+  .sv-lb-hint { margin-left: auto; font-size: 10px; color: rgba(255,255,255,0.5); }
+  .sv-lb-close { all: unset; cursor: pointer; width: 32px; height: 32px; border-radius: 99px; display: grid; place-items: center; background: rgba(255,255,255,0.1); font-size: 18px; }
+  .sv-lb-stage { display: grid; place-items: center; padding: 20px; overflow: auto; }
+  .sv-lb-img { max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 14px; }
+
+  /* Light Theme Contrast Fixes */
+  html[data-theme='light'] .sv-tier.is-prime { background: rgba(180, 108, 0, 0.12); color: #8c5200; border-color: rgba(180, 108, 0, 0.35); }
+  html[data-theme='light'] .sv-tier.is-free { background: rgba(16, 130, 88, 0.1); color: #0e6f4b; border-color: rgba(16, 130, 88, 0.3); }
+  html[data-theme='light'] .sv-prime-box { background: rgba(255, 194, 71, 0.16); border-color: rgba(180, 108, 0, 0.32); }
+  html[data-theme='light'] .sv-pb-head { color: #8c5200; }
+  html[data-theme='light'] .sv-pb-chip { background: rgba(255, 194, 71, 0.34); color: #5f3600; border-color: rgba(180, 108, 0, 0.32); }
+  html[data-theme='light'] .sv-author-pill:hover { color: #fff; }
+</style>

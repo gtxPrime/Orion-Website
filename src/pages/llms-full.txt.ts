@@ -8,7 +8,6 @@ import {
   SETTINGS_REFERENCE,
   TROUBLESHOOTING_ITEMS,
 } from '../data/orionGuideData';
-import { SETUPS_CATALOG } from '../data/setupsCatalog';
 
 export const GET: APIRoute = ({ site }) => {
   const origin = site ? site.toString().replace(/\/$/, '') : 'https://orionlauncher.space';
@@ -65,12 +64,10 @@ export const GET: APIRoute = ({ site }) => {
     lines.push(`  - *Fix:* ${t.fix}`);
   }
 
-  lines.push('', '## 9. Community .orion Setups Catalog');
-  for (const s of SETUPS_CATALOG) {
-    lines.push(
-      `- **${s.title}** by @${s.author} (${origin}/setups/${s.slug}) — Grid: ${s.specs.grid}, Drawer: ${s.specs.drawerGrid}, Clock: ${s.specs.depthClockEnabled ? s.specs.depthClockFace : 'Standard'}, Icons: ${s.specs.iconPackName || 'System Icons'}, Tags: ${s.tags.join(', ')}`
-    );
-  }
+  lines.push('', '## 9. Unified Orion Setups Archive & Creator System');
+  lines.push(`- **Unified Setups Storefront:** ${origin}/setups — Live gallery read directly from community \`.orion\` (whole workspace) and \`.odock\` (style only) archives, displaying automatic **Orion Prime feature badges** when a setup uses Prime capabilities.`);
+  lines.push(`- **Creator Profiles:** Every \`@username\` on ${origin}/setups opens \`${origin}/setups?creator=<handle>\` displaying all setups uploaded by that creator.`);
+  lines.push(`- **Share a Setup:** ${origin}/setups/submit — Strips hidden apps, app-lock settings, name, and city automatically before uploading.`);
 
   return new Response(lines.join('\n') + '\n', {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },

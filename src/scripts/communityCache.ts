@@ -33,13 +33,14 @@ export interface Listing {
  * Bump when what readSetup() puts in a summary changes: cached rows from an older version are
  * read again from their files (once).
  */
-const PARSE_VERSION = 2;
+const PARSE_VERSION = 5;
 
 export interface CachedSetup {
   name: string;
   v?: number;
   summary: SetupSummary;
   thumb: Blob | null;
+  drawerThumb?: Blob | null;
 }
 
 export const SETUPS_API: string = (import.meta.env.PUBLIC_SETUPS_API || DEFAULT_SETUPS_API).replace(/\/+$/, '');
@@ -70,7 +71,13 @@ function cleanListing(raw: unknown): Listing | null {
   if (base.protocol !== 'https:' && !(base.protocol === 'http:' && base.hostname === 'localhost')) return null;
   const files = l.files
     .filter((f): f is ListedFile => !!f && typeof f.n === 'string' && NAME_RE.test(f.n) && Number.isFinite(f.s) && f.s > 0 && Number.isFinite(f.t))
-    .map((f) => ({ n: f.n, s: f.s, t: f.t, shots: Array.isArray(f.shots) ? f.shots.filter((x) => typeof x === 'string' && SHOT_RE.test(x)) : [] }));
+    .map((f) => ({
+      n: f.n,
+      s: f.s,
+      t: f.t,
+      shots: Array.isArray(f.shots) ? f.shots.filter((x) => typeof x === 'string' && SHOT_RE.test(x)) : [],
+      ...(typeof f.look === 'string' && NAME_RE.test(f.look) ? { look: f.look } : {}),
+    }));
   return { base: base.toString().replace(/\/+$/, ''), files };
 }
 
@@ -168,6 +175,24 @@ export async function pruneCache(keep: Set<string>): Promise<void> {
   };
 }
 
+/** Scales a rendered HTMLCanvasElement down to a compact WebP thumbnail blob for grid/stage cards. */
+async function canvasThumb(canvas: HTMLCanvasElement, width = 460, quality = 0.85): Promise<Blob | null> {
+  try {
+    const w = Math.min(width, canvas.width || width);
+    const h = Math.max(1, Math.round((canvas.height / Math.max(1, canvas.width)) * w));
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(canvas, 0, 0, w, h);
+    return await new Promise<Blob | null>((r) => c.toBlob(r, 'image/webp', quality));
+  } catch {
+    return null;
+  }
+}
+
 /** A small WebP of a wallpaper for the grid (keeps the cache tiny). */
 async function makeThumb(bytes: Uint8Array, mime: string, width = 420): Promise<Blob | null> {
   try {
@@ -224,11 +249,35 @@ export function loadSetup(listing: Listing, file: ListedFile): Promise<CachedSet
       const read = await readSetup(await urlSource(fileUrl(listing, file.n), file.s));
       const wall = await readWallpaper(read.zip);
       if (wall) read.summary.wallpaperMime = wall.mime;
+
+      let thumb: Blob | null = null;
+      let drawerThumb: Blob | null = null;
+      const hasHomeShot = file.shots?.some((x) => x.includes('.home.'));
+      if (wall && !hasHomeShot && typeof document !== 'undefined') {
+        const wUrl = URL.createObjectURL(new Blob([wall.bytes as BlobPart], { type: wall.mime }));
+        try {
+          const { renderArchiveScreens } = await import('./renderArchiveScreens');
+          const screens = await renderArchiveScreens(read, wUrl);
+          [thumb, drawerThumb] = await Promise.all([
+            canvasThumb(screens.home, 460, 0.86),
+            canvasThumb(screens.drawer, 460, 0.84),
+          ]);
+        } catch {
+          /* Fall back to wallpaper thumbnail below if canvas rendering fails. */
+        } finally {
+          URL.revokeObjectURL(wUrl);
+        }
+      }
+      if (!thumb && wall) {
+        thumb = await makeThumb(wall.bytes, wall.mime);
+      }
+
       const entry: CachedSetup = {
         name: file.n,
         v: PARSE_VERSION,
         summary: read.summary,
-        thumb: wall ? await makeThumb(wall.bytes, wall.mime) : null,
+        thumb,
+        drawerThumb,
       };
       await idbPut(entry);
       return entry;
