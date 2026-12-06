@@ -842,6 +842,18 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
   }
   setInterval(() => { if (parsed && !document.hidden) renderScreens(); }, 60000);
 
+  /** A drawn screen as a 720 px wide WebP, the size the server keeps. */
+  async function shotBlob(src: HTMLCanvasElement): Promise<Blob | null> {
+    const w = Math.min(720, src.width), h = Math.round((src.height * w) / src.width);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(src, 0, 0, w, h);
+    return new Promise((res) => c.toBlob((b) => res(b), 'image/webp', 0.86));
+  }
+
   function formatBytes(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
     const kb = bytes / 1024;
@@ -1029,6 +1041,15 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
     form.append('description', descEl?.value.trim() || parsed.description);
     form.append('tags', currentTags().join(','));
     form.append('website', cloudTrap?.value || '');
+    // The screens drawn here go along as the setup's preview pictures (sample apps only), so the
+    // review panel and the list have a home and a drawer to show.
+    if (!screens) await renderScreens();
+    if (screens) {
+      for (const [kind, c] of [['home', screens.home], ['drawer', screens.drawer]] as const) {
+        const shot = await shotBlob(c);
+        if (shot) form.append(`shot_${kind}`, shot, `${kind}.webp`);
+      }
+    }
 
     cloudBtn.disabled = true;
     if (cloudLog) cloudLog.textContent = 'Uploading…';

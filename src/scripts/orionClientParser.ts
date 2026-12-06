@@ -1,5 +1,6 @@
 import { sniffImageMime } from './orionZip';
 import { parseDepthSubjectBytes, parseSetupPreviewBytes } from './orionSetupFile';
+import { detectPrimeFeatures, type PrimeFeatureHit } from './orionPrimeFeatures';
 
 export interface ClientParsedSpecs {
   accentHex: string;

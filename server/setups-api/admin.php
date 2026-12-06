@@ -667,7 +667,7 @@ if ($authed && isset($_GET['get'])) {
             <div class="dev <?= $drawer ? 'has-drawer' : '' ?>" data-dev>
               <span class="key k1"></span><span class="key k2"></span>
               <div class="scr">
-                <?php if ($home): ?><img class="home" src="<?= h($src($home)) ?>" alt="Home screen" loading="lazy"><?php else: ?><div class="noshot mono">No screenshots sent</div><?php endif; ?>
+                <?php if ($home): ?><img class="home" src="<?= h($src($home)) ?>" alt="Home screen" loading="lazy"><?php elseif (!$pending): ?><div class="noshot mono">No pictures sent<br><a href="<?= h(rtrim((string) cfg('site_url'), '/') . '/view?s=' . rawurlencode($name)) ?>" target="_blank" rel="noopener">See it drawn on the site ↗</a></div><?php else: ?><div class="noshot mono">No pictures sent (sent before previews were added)</div><?php endif; ?>
                 <?php if ($drawer): ?><img class="drawer" src="<?= h($src($drawer)) ?>" alt="App drawer" loading="lazy"><?php endif; ?>
                 <span class="cam"></span>
               </div>
