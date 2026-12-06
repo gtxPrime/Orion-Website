@@ -51,11 +51,6 @@ import SharePanel from '../../components/SharePanel.astro';
         <!-- Left Sticky Titanium Phone Stage -->
         <aside class="sv-phone-col" aria-label="Setup visual preview">
           <div class="sv-phone-sticky">
-            <div class="sv-stage">
-            <!-- The other screen, a phone laid behind this one; tap it to bring it forward. -->
-            <button type="button" class="sv-back" data-v-back hidden aria-label="Show the other screen">
-              <span class="sv-back-screen"><img data-v-back-img alt="" /></span>
-            </button>
             <button type="button" class="sv-device-trigger" data-v-zoom aria-label="Open 1:1 full-resolution screenshot lightbox">
               <div class="sv-device" data-v-device>
                 <span class="sv-device-btn is-power"></span>
@@ -68,7 +63,6 @@ import SharePanel from '../../components/SharePanel.astro';
                 </div>
               </div>
             </button>
-            </div>
 
             <div class="sv-view-bar">
               <div class="sv-view-switch t-mono" role="tablist" aria-label="Preview screen">
@@ -124,20 +118,8 @@ import SharePanel from '../../components/SharePanel.astro';
               <a href="#" target="_blank" rel="noopener noreferrer" class="sv-sub-btn t-mono" data-v-iconpack-link hidden>
                 Icon Pack on Play Store ↗
               </a>
-              <button type="button" class="sv-sub-btn t-mono" data-v-json-toggle aria-expanded="false">
-                &#123; &#125; Inspect JSON
-              </button>
             </div>
             <p class="sv-dl-note" data-v-note></p>
-          </div>
-
-          <!-- Collapsible { } JSON Blueprint -->
-          <div class="sv-json-box" data-v-json-box hidden>
-            <div class="sv-json-head t-mono">
-              <span>SANITIZED SETUP MANIFEST</span>
-              <button type="button" class="sv-copy-mini t-mono" data-v-json-copy>Copy JSON</button>
-            </div>
-            <pre class="sv-json-pre t-mono" data-v-json-pre>{}</pre>
           </div>
 
           <!-- 5-Swatch Material You Wallpaper Palette -->
@@ -145,9 +127,9 @@ import SharePanel from '../../components/SharePanel.astro';
             <div class="sv-pal-head">
               <div>
                 <span class="sv-sec-lbl t-mono">MATERIAL YOU PALETTE</span>
-                <p class="sv-pal-sub">Extracted tones from this setup’s wallpaper — click any hex to copy.</p>
+                <p class="sv-pal-sub">Tones from this setup’s wallpaper. Click one to copy it; with Preview on Page on, the page wears it.</p>
               </div>
-              <button type="button" class="sv-sub-btn t-mono" data-v-preview-accent aria-pressed="false">
+              <button type="button" class="sv-sub-btn t-mono" data-v-preview-accent aria-pressed="false" title="Paints the page in a swatch: click a swatch to pick it">
                 Preview on Page
               </button>
             </div>
@@ -293,19 +275,6 @@ import SharePanel from '../../components/SharePanel.astro';
   let qrMode: 'app' | 'look' | 'full' = 'app';
   let accentPreviewOn = false;
 
-  const backBtn = q<HTMLButtonElement>('[data-v-back]');
-  const backImg = q<HTMLImageElement>('[data-v-back-img]');
-  /** The phone behind shows the screen that isn't in front: the drawer, or home when the drawer is. */
-  function syncBack() {
-    const other = activeTab === 'drawer' ? viewSrc.home : viewSrc.drawer;
-    backBtn.hidden = !other || !viewSrc.drawer;
-    if (other && backImg.getAttribute('src') !== other) backImg.src = other;
-  }
-  backBtn.addEventListener('click', () => {
-    setActiveTab(activeTab === 'drawer' ? 'home' : 'drawer');
-    playTickSfx(500, 0.018);
-  });
-
   function setActiveTab(tab: 'home' | 'drawer' | 'wall') {
     if (tab === 'drawer' && !viewSrc.drawer) return;
     if (tab === 'wall' && !viewSrc.wall) return;
@@ -315,7 +284,6 @@ import SharePanel from '../../components/SharePanel.astro';
     deviceEl.classList.toggle('show-wall', tab === 'wall');
     tabBtns.forEach((b) => b.classList.toggle('is-on', b.dataset.vTab === tab));
     lbTabs.forEach((b) => b.classList.toggle('is-on', b.dataset.lbTab === tab));
-    syncBack();
     if (lightbox.open) {
       lbImg.src = tab === 'drawer' ? viewSrc.drawer : tab === 'wall' ? viewSrc.wall : viewSrc.home;
     }
@@ -448,6 +416,20 @@ import SharePanel from '../../components/SharePanel.astro';
     const box = q('[data-v-swatches]');
     if (!hexes.length) { card.hidden = true; return; }
     card.hidden = false;
+    // The swatch Preview on Page shows: the first, or the last one clicked.
+    let picked = hexes[0];
+    const applyAccent = () => {
+      const roots = [document.documentElement, document.body];
+      if (accentPreviewOn) {
+        if (!workbenchEl.dataset.ownAccent) workbenchEl.dataset.ownAccent = workbenchEl.style.getPropertyValue('--card-accent');
+        roots.forEach((r) => r.style.setProperty('--accent', picked));
+        workbenchEl.style.setProperty('--card-accent', picked);
+      } else {
+        roots.forEach((r) => r.style.removeProperty('--accent'));
+        if (workbenchEl.dataset.ownAccent) workbenchEl.style.setProperty('--card-accent', workbenchEl.dataset.ownAccent);
+      }
+      box.querySelectorAll<HTMLElement>('.sv-swatch').forEach((b) => b.classList.toggle('is-picked', accentPreviewOn && b.dataset.hex === picked));
+    };
     box.replaceChildren(
       ...hexes.map((hex) => {
         const btn = el('button', 'sv-swatch t-mono');
@@ -455,8 +437,11 @@ import SharePanel from '../../components/SharePanel.astro';
         btn.style.background = hex;
         btn.style.color = isLightHex(hex) ? '#111' : '#fff';
         btn.textContent = hex;
-        btn.title = `Copy ${hex}`;
+        btn.title = `Copy ${hex} (and preview it, when Preview on Page is on)`;
+        btn.dataset.hex = hex;
         btn.addEventListener('click', async () => {
+          picked = hex;
+          applyAccent();
           try {
             await navigator.clipboard.writeText(hex);
             btn.textContent = 'COPIED';
@@ -473,11 +458,9 @@ import SharePanel from '../../components/SharePanel.astro';
       accentPreviewOn = !accentPreviewOn;
       prevBtn.setAttribute('aria-pressed', String(accentPreviewOn));
       prevBtn.textContent = accentPreviewOn ? 'Reset Site Accent' : 'Preview on Page';
-      if (accentPreviewOn) {
-        document.documentElement.style.setProperty('--accent', hexes[0]);
-      } else {
-        document.documentElement.style.removeProperty('--accent');
-      }
+      // The page's accent (html and body, where the theme sets it) and the setup's own
+      // (--card-accent on the workbench, which its panels and buttons use).
+      applyAccent();
       playTickSfx(accentPreviewOn ? 580 : 440, 0.02);
     };
   }
@@ -557,7 +540,6 @@ import SharePanel from '../../components/SharePanel.astro';
       viewSrc.drawer = screens.drawer.toDataURL('image/webp', 0.9);
       homeImg.src = viewSrc.home;
       drawerImg.src = viewSrc.drawer;
-      syncBack();
       q<HTMLButtonElement>('[data-v-tab="drawer"]').disabled = false;
       q<HTMLButtonElement>('[data-lb-tab="drawer"]').disabled = false;
     } catch {}
@@ -649,7 +631,6 @@ import SharePanel from '../../components/SharePanel.astro';
     viewSrc.drawer = drawerShot ? fileUrl(list, drawerShot) : '';
     if (viewSrc.home) homeImg.src = viewSrc.home;
     if (viewSrc.drawer) drawerImg.src = viewSrc.drawer;
-    syncBack();
     q<HTMLButtonElement>('[data-v-tab="drawer"]').disabled = !viewSrc.drawer;
     q<HTMLButtonElement>('[data-lb-tab="drawer"]').disabled = !viewSrc.drawer;
 
@@ -705,23 +686,12 @@ import SharePanel from '../../components/SharePanel.astro';
       ];
       q('[data-v-specs]').replaceChildren(...rows.filter(([, v]) => v).flatMap(([k, v]) => [el('dt', 't-mono', k), el('dd', '', v!)]));
 
-      const manifestObj = { summary: { title, author, kind: s.kind, primeFeatures: s.primeFeatures.map((x) => x.label) }, settings: rawSettings };
-      const jsonStr = JSON.stringify(manifestObj, null, 2);
-      q('[data-v-json-pre]').textContent = jsonStr;
-      q('[data-v-json-copy]').onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(jsonStr);
-          q('[data-v-json-copy]').textContent = 'Copied ✓';
-          playSnapSfx();
-          setTimeout(() => { q('[data-v-json-copy]').textContent = 'Copy JSON'; }, 1400);
-        } catch {}
-      };
 
       fillSharePanel(q('[data-share-panel]'), {
         url: shareUrl(f.n),
         title: `${title} by @${author} · Orion ${isLook ? 'look' : 'setup'}`,
         text: `${title} by @${author}: ${isLook ? 'an Orion look (wallpaper, clock, colours)' : 'an Orion Launcher setup. Whole setup or just the look'}.`,
-        image: fileUrl(list, f.n.replace(/\.(orion|odock)$/, '.poster.jpg')),
+        image: fileUrl(list, f.n.replace(/\.(orion|odock)$/, '.poster2.jpg')),
         appUrl: shareUrl(f.n),
       });
 
@@ -794,16 +764,6 @@ import SharePanel from '../../components/SharePanel.astro';
       console.warn('Full setup read error:', e);
     }
   }
-
-  // JSON toggle
-  const jsonToggle = q<HTMLButtonElement>('[data-v-json-toggle]');
-  const jsonBox = q('[data-v-json-box]');
-  jsonToggle.addEventListener('click', () => {
-    const open = jsonBox.hidden;
-    jsonBox.hidden = !open;
-    jsonToggle.setAttribute('aria-expanded', String(open));
-    playTickSfx(520, 0.018);
-  });
 
   // Keyboard shortcuts
   document.addEventListener('keydown', (e) => {
@@ -881,24 +841,7 @@ import SharePanel from '../../components/SharePanel.astro';
   .sv-phone-sticky { position: sticky; top: 88px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
   @media (max-width: 860px) { .sv-phone-sticky { position: static; } }
 
-  /* Two phones, layered: the one in front a little to the left, the other tucked behind it. */
-  .sv-stage { position: relative; width: 100%; }
-  .sv-stage:has(.sv-back:not([hidden])) .sv-device-trigger { transform: scale(0.9); transform-origin: 28% 50%; }
-  .sv-back {
-    all: unset; cursor: pointer; position: absolute; inset: 0; z-index: 0;
-    transform: translateX(14%) translateY(3%) rotate(4deg) scale(0.84); transform-origin: 50% 60%;
-    aspect-ratio: 9 / 19.5; border-radius: 40px; padding: 7px;
-    background: linear-gradient(145deg, #3a3c42, #141417 45%, #0c0c0e);
-    box-shadow: 0 0 0 1px rgba(255,255,255,0.06) inset, 0 26px 50px -18px rgba(0,0,0,0.75);
-    filter: brightness(0.62) saturate(0.9);
-    transition: transform 420ms cubic-bezier(.2,.8,.2,1), filter 300ms ease;
-  }
-  .sv-back[hidden] { display: none; }
-  .sv-stage:has(.sv-back:not([hidden])) .sv-device { box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset, 18px 22px 44px -12px rgba(0,0,0,0.7), 0 32px 72px -26px color-mix(in srgb, var(--card-accent) 60%, transparent); }
-  .sv-back:hover, .sv-back:focus-visible { filter: brightness(0.85); transform: translateX(17%) translateY(2%) rotate(5.5deg) scale(0.85); }
-  .sv-back-screen { display: block; width: 100%; height: 100%; border-radius: 33px; overflow: hidden; background: #08080a; }
-  .sv-back-screen img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .sv-device-trigger { all: unset; cursor: zoom-in; display: block; width: 100%; position: relative; z-index: 1; transition: transform 420ms cubic-bezier(.2,.8,.2,1); }
+  .sv-device-trigger { all: unset; cursor: zoom-in; display: block; width: 100%; }
   .sv-device-trigger:focus-visible .sv-device { outline: 2px solid var(--card-accent); outline-offset: 6px; }
 
   .sv-device {
@@ -981,15 +924,12 @@ import SharePanel from '../../components/SharePanel.astro';
   .sv-sub-btn[hidden] { display: none; }
   .sv-dl-note { margin: 12px 0 0; font-size: 13px; color: var(--text-mute); line-height: 1.5; }
 
-  .sv-json-box { border-radius: 16px; border: 1px solid var(--hairline); background: var(--surface-1); overflow: hidden; }
-  .sv-json-box[hidden] { display: none; }
-  .sv-json-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--hairline); font-size: 10.5px; color: var(--text-dim); }
   .sv-copy-mini { all: unset; cursor: pointer; font-size: 10.5px; color: var(--card-accent); }
-  .sv-json-pre { margin: 0; padding: 14px; max-height: 280px; overflow: auto; font-size: 11.5px; line-height: 1.5; color: var(--text-dim); text-transform: none; }
 
   .sv-sec-lbl { display: block; font-size: 10.5px; letter-spacing: 0.08em; color: var(--text-mute); margin-bottom: 10px; }
   .sv-pal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
   .sv-pal-sub { margin: 0; font-size: 13px; color: var(--text-dim); }
+  .sv-swatch.is-picked { outline: 2px solid var(--text); outline-offset: 3px; }
   .sv-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
   .sv-swatch {
     all: unset; cursor: pointer; padding: 14px 10px; border-radius: 12px; text-align: center;

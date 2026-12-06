@@ -422,10 +422,10 @@ function setup_files(string $dir): array
 
 // ── Share posters ────────────────────────────────────────────────────────────
 
-/** The poster file next to a setup: "<base>.poster.jpg". */
+/** The poster file next to a setup: "<base>.poster2.jpg" (2: with the drawn home and drawer). */
 function poster_name(string $setupName): string
 {
-    return preg_replace('/\.(orion|odock)$/', '', $setupName) . '.poster.jpg';
+    return preg_replace('/\.(orion|odock)$/', '', $setupName) . '.poster2.jpg';
 }
 
 /** title/author/description/tags from a setup's listing.json, plus the facts a card shows. */
@@ -487,10 +487,69 @@ function hex_color($img, string $hex, int $alpha = 0)
     return imagecolorallocatealpha($img, hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2)), $alpha);
 }
 
+/** An image file decoded by GD, or null (missing, unreadable, or past 24 MP). */
+function poster_load(string $path)
+{
+    $bytes = is_file($path) ? (string) @file_get_contents($path) : '';
+    $dims = $bytes !== '' ? @getimagesizefromstring($bytes) : false;
+    return $dims && $dims[0] * $dims[1] <= 24000000 ? @imagecreatefromstring($bytes) : null;
+}
+
+/** A rounded rectangle filled with [col] (GD has none). */
+function poster_round_rect($img, int $x, int $y, int $w, int $h, int $r, $col): void
+{
+    imagefilledrectangle($img, $x + $r, $y, $x + $w - $r, $y + $h, $col);
+    imagefilledrectangle($img, $x, $y + $r, $x + $w, $y + $h - $r, $col);
+    foreach ([[$x + $r, $y + $r], [$x + $w - $r, $y + $r], [$x + $r, $y + $h - $r], [$x + $w - $r, $y + $h - $r]] as [$cx, $cy]) {
+        imagefilledellipse($img, $cx, $cy, $r * 2, $r * 2, $col);
+    }
+}
+
 /**
- * A 1200×630 share poster for a setup: its wallpaper blurred behind, the wallpaper in a phone
- * on the right, title, author and what's in it on the left. Saved as "<base>.poster.jpg" next to
- * the setup. Returns the poster's file name, or null when GD can't (no WebP/FreeType support).
+ * A phone on the poster: a soft shadow, a dark frame and [screen] cover-fit inside it with all
+ * four corners rounded. [dim] (0–1) darkens the screen, for a phone laid behind another.
+ */
+function poster_phone($img, $screen, int $x, int $y, int $w, int $h, float $dim = 0.0): void
+{
+    $r = (int) round($w * 0.15);
+    // Shadow: wide, faint layers down and to the left, under the frame.
+    for ($i = 14; $i >= 1; $i--) {
+        poster_round_rect($img, $x - $i * 2 - 6, $y + $i * 2 + 4, $w + $i * 4, $h + $i * 2, $r + $i * 2, imagecolorallocatealpha($img, 0, 0, 0, 122));
+    }
+    poster_round_rect($img, $x, $y, $w, $h, $r, hex_color($img, '#050506'));
+    poster_round_rect($img, $x + 1, $y + 1, $w - 2, $h - 2, $r - 1, hex_color($img, '#2A2B30'));
+    poster_round_rect($img, $x + 3, $y + 3, $w - 6, $h - 6, $r - 3, hex_color($img, '#050506'));
+    $b = max(6, (int) round($w * 0.032));
+    $iw = $w - 2 * $b; $ih = $h - 2 * $b; $ir = $r - $b;
+    $sc = imagecreatetruecolor($iw, $ih);
+    $sw0 = imagesx($screen); $sh0 = imagesy($screen);
+    $k = max($iw / $sw0, $ih / $sh0);
+    $cw = (int) ceil($iw / $k); $ch = (int) ceil($ih / $k);
+    imagecopyresampled($sc, $screen, 0, 0, (int) (($sw0 - $cw) / 2), (int) (($sh0 - $ch) / 2), $iw, $ih, $cw, $ch);
+    if ($dim > 0) imagefilledrectangle($sc, 0, 0, $iw, $ih, imagecolorallocatealpha($sc, 0, 0, 0, (int) round(127 * (1 - $dim))));
+    // Round the four corners by painting the frame colour outside each arc.
+    $frame = imagecolorallocate($sc, 5, 5, 6);
+    for ($yy = 0; $yy < $ir; $yy++) {
+        for ($xx = 0; $xx < $ir; $xx++) {
+            $dx = $ir - $xx - 0.5; $dy = $ir - $yy - 0.5;
+            if ($dx * $dx + $dy * $dy > $ir * $ir) {
+                imagesetpixel($sc, $xx, $yy, $frame); imagesetpixel($sc, $iw - 1 - $xx, $yy, $frame);
+                imagesetpixel($sc, $xx, $ih - 1 - $yy, $frame); imagesetpixel($sc, $iw - 1 - $xx, $ih - 1 - $yy, $frame);
+            }
+        }
+    }
+    imagecopy($img, $sc, $x + $b, $y + $b, 0, 0, $iw, $ih);
+    imagedestroy($sc);
+    // The camera hole.
+    imagefilledellipse($img, $x + (int) ($w / 2), $y + $b + (int) round($w * 0.05), (int) round($w * 0.04), (int) round($w * 0.04), hex_color($img, '#050506'));
+}
+
+/**
+ * A 1200×630 share poster for a setup: the setup's own home screen on a phone, its drawer on a
+ * second phone tucked behind (both drawn from the file: see the admin panel and the submit page),
+ * over the wallpaper blurred; title, author and what's in it on the left. Without drawn screens
+ * the wallpaper stands in for home. Saved as "<base>.poster2.jpg" next to the setup.
+ * Returns the poster's file name, or null when GD can't (no FreeType support).
  */
 function make_poster(string $dir, string $setupName): ?string
 {
@@ -506,53 +565,55 @@ function make_poster(string $dir, string $setupName): ?string
     }
     $z->close();
     $meta = setup_meta("$dir/$setupName") + ['title' => '', 'author' => '', 'facts' => [], 'kind' => 'orion', 'accent' => '#F56A36'];
-    // GD holds 4 bytes a pixel: skip decoding anything past 24 MP rather than run out of memory.
     $dims = $wallBytes ? @getimagesizefromstring($wallBytes) : false;
-    $wall = $dims && $dims[0] * $dims[1] <= 24000000 ? @imagecreatefromstring($wallBytes) : false;
+    $wall = $dims && $dims[0] * $dims[1] <= 24000000 ? @imagecreatefromstring($wallBytes) : null;
     $wallBytes = null;
+    $home = $drawer = null;
+    foreach (shots_for($dir, $setupName) as $shot) {
+        if (strpos($shot, '.home.') !== false) $home = poster_load("$dir/$shot");
+        elseif (strpos($shot, '.drawer.') !== false) $drawer = poster_load("$dir/$shot");
+    }
+    $front = $home ?: $wall;
 
     $W = 1200; $H = 630;
     $img = imagecreatetruecolor($W, $H);
     imagefilledrectangle($img, 0, 0, $W, $H, hex_color($img, '#0B0B0C'));
 
-    if ($wall) {
-        // Backdrop: the wallpaper, cover-fit, blurred cheaply (shrink, blur, grow) and darkened.
-        $ww = imagesx($wall); $wh = imagesy($wall);
-        $small = imagecreatetruecolor(120, 63);
-        $scale = max(120 / $ww, 63 / $wh);
-        $sw = (int) ceil(120 / $scale); $sh = (int) ceil(63 / $scale);
-        imagecopyresampled($small, $wall, 0, 0, (int) (($ww - $sw) / 2), (int) (($wh - $sh) / 2), 120, 63, $sw, $sh);
-        for ($i = 0; $i < 6; $i++) imagefilter($small, IMG_FILTER_GAUSSIAN_BLUR);
-        imagecopyresampled($img, $small, 0, 0, 0, 0, $W, $H, 120, 63);
-        imagedestroy($small);
-        imagefilledrectangle($img, 0, 0, $W, $H, imagecolorallocatealpha($img, 8, 8, 10, 30));
-
-        // The phone: wallpaper in a rounded frame, tilted a little off the right edge.
-        $pw = 300; $ph = 640; $px = 820; $py = 60; $r = 44; $bezel = 10;
-        $frame = hex_color($img, '#050506');
-        imagefilledrectangle($img, $px + $r, $py, $px + $pw - $r, $py + $ph, $frame);
-        imagefilledrectangle($img, $px, $py + $r, $px + $pw, $py + $ph, $frame);
-        imagefilledellipse($img, $px + $r, $py + $r, $r * 2, $r * 2, $frame);
-        imagefilledellipse($img, $px + $pw - $r, $py + $r, $r * 2, $r * 2, $frame);
-        $iw = $pw - 2 * $bezel; $ih = $ph - 2 * $bezel; $ir = $r - $bezel;
-        $screen = imagecreatetruecolor($iw, $ih);
-        $scale = max($iw / $ww, $ih / $wh);
-        $sw = (int) ceil($iw / $scale); $sh = (int) ceil($ih / $scale);
-        imagecopyresampled($screen, $wall, 0, 0, (int) (($ww - $sw) / 2), (int) (($wh - $sh) / 2), $iw, $ih, $sw, $sh);
-        // Round the screen's top corners by painting the frame colour outside the arc.
-        for ($y = 0; $y < $ir; $y++) {
-            for ($x = 0; $x < $ir; $x++) {
-                $dx = $ir - $x - 0.5; $dy = $ir - $y - 0.5;
-                if ($dx * $dx + $dy * $dy > $ir * $ir) {
-                    imagesetpixel($screen, $x, $y, imagecolorallocate($screen, 5, 5, 6));
-                    imagesetpixel($screen, $iw - 1 - $x, $y, imagecolorallocate($screen, 5, 5, 6));
-                }
-            }
+    $bg = $wall ?: $front;
+    if ($bg) {
+        // Backdrop: cover-fit and blurred in steps (shrink, blur, grow, blur again) so it comes out
+        // smooth rather than blocky; then darkened, more on the left where the text sits.
+        $ww = imagesx($bg); $wh = imagesy($bg);
+        $small = imagecreatetruecolor(60, 32);
+        $scale = max(60 / $ww, 32 / $wh);
+        $sw = (int) ceil(60 / $scale); $sh = (int) ceil(32 / $scale);
+        imagecopyresampled($small, $bg, 0, 0, (int) (($ww - $sw) / 2), (int) (($wh - $sh) / 2), 60, 32, $sw, $sh);
+        for ($i = 0; $i < 4; $i++) imagefilter($small, IMG_FILTER_GAUSSIAN_BLUR);
+        foreach ([[150, 79], [300, 158], [600, 315]] as [$gw, $gh]) {
+            $grow = imagecreatetruecolor($gw, $gh);
+            imagecopyresampled($grow, $small, 0, 0, 0, 0, $gw, $gh, imagesx($small), imagesy($small));
+            imagedestroy($small);
+            for ($i = 0; $i < 3; $i++) imagefilter($grow, IMG_FILTER_GAUSSIAN_BLUR);
+            $small = $grow;
         }
-        imagecopy($img, $screen, $px + $bezel, $py + $bezel, 0, 0, $iw, $ih);
-        imagedestroy($screen);
-        imagedestroy($wall);
+        imagecopyresampled($img, $small, 0, 0, 0, 0, $W, $H, imagesx($small), imagesy($small));
+        imagedestroy($small);
+        imagefilledrectangle($img, 0, 0, $W, $H, imagecolorallocatealpha($img, 8, 8, 10, 40));
+        for ($x = 0; $x < 760; $x += 8) {
+            imagefilledrectangle($img, $x, 0, $x + 7, $H, imagecolorallocatealpha($img, 8, 8, 10, (int) (60 + 67 * $x / 760)));
+        }
     }
+
+    // The phones: drawer behind and to the right, home in front.
+    $pw = 250; $ph = (int) round($pw * 2.16); $py = (int) (($H - $ph) / 2); $px = 812;
+    if ($drawer) {
+        $dw = (int) round($pw * 0.9); $dh = (int) round($ph * 0.9);
+        poster_phone($img, $drawer, $px + 150, $py + (int) (($ph - $dh) / 2), $dw, $dh, 0.28);
+    }
+    if ($front) poster_phone($img, $front, $drawer ? $px : $px + 70, $py, $pw, $ph);
+    if ($wall) imagedestroy($wall);
+    if ($home) imagedestroy($home);
+    if ($drawer) imagedestroy($drawer);
 
     $display = __DIR__ . '/fonts/display.ttf';
     $text = __DIR__ . '/fonts/text.ttf';
@@ -561,27 +622,29 @@ function make_poster(string $dir, string $setupName): ?string
     $dim = hex_color($img, '#C9C6BE');
     $mute = hex_color($img, '#8E8B84');
     $accent = hex_color($img, $meta['accent'] ?? '#F56A36');
-    $L = 72; $maxW = 680;
+    $L = 72; $maxW = 640;
 
-    // GD sizes are points at 96 dpi: 1 pt = 1.33 px. Same layout as scripts/og-poster.mjs.
+    // GD sizes are points at 96 dpi: 1 pt = 1.33 px.
     $kicker = ($meta['kind'] ?? 'orion') === 'odock' ? 'ORION LOOK  ·  .ODOCK' : 'ORION SETUP  ·  .ORION';
-    imagefilledellipse($img, $L + 6, 92, 12, 12, $accent);
-    imagettftext($img, 12.5, 0, $L + 24, 99, $dim, $mono, $kicker);
+    imagefilledellipse($img, $L + 6, 86, 12, 12, $accent);
+    imagettftext($img, 12.5, 0, $L + 24, 93, $dim, $mono, $kicker);
 
     $title = $meta['title'] !== '' ? $meta['title'] : ucwords(str_replace('-', ' ', explode('--', $setupName)[0]));
-    $lines = wrap_text($display, 51, $title, $maxW, 2);
-    $y = 205;
-    foreach ($lines as $line) { imagettftext($img, 51, 0, $L - 2, $y, $white, $display, $line); $y += 80; }
+    $lines = wrap_text($display, 48, $title, $maxW, 2);
+    $y = 190;
+    foreach ($lines as $line) { imagettftext($img, 48, 0, $L - 2, $y, $white, $display, $line); $y += 74; }
 
-    if (($meta['author'] ?? '') !== '') imagettftext($img, 18, 0, $L, $y - 22, $accent, $mono, '@' . $meta['author']);
-    $y += 26;
+    if (($meta['author'] ?? '') !== '') { imagettftext($img, 17, 0, $L, $y - 18, $accent, $mono, '@' . $meta['author']); $y += 22; }
+    // A hairline, then what's in it, one per line.
+    imagefilledrectangle($img, $L, $y, $L + 56, $y + 2, $accent);
+    $y += 48;
     foreach (array_slice($meta['facts'] ?? [], 0, 4) as $i => $fact) {
-        imagefilledellipse($img, $L + 8, $y + $i * 40 - 7, 8, 8, $accent);
-        imagettftext($img, 17, 0, $L + 26, $y + $i * 40, $dim, $text, fit_text($text, 17, $fact, $maxW - 30));
+        imagefilledellipse($img, $L + 7, $y + $i * 42 - 8, 9, 9, $accent);
+        imagettftext($img, 18, 0, $L + 26, $y + $i * 42, $dim, $text, fit_text($text, 18, $fact, $maxW - 30));
     }
 
-    imagettftext($img, 12, 0, $L, 572, $mute, $mono, 'FREE  ·  OPENS STRAIGHT IN ORION LAUNCHER');
-    $ok = imagejpeg($img, $out, 86);
+    imagettftext($img, 12, 0, $L, 574, $mute, $mono, 'FREE  ·  OPENS STRAIGHT IN ORION LAUNCHER');
+    $ok = imagejpeg($img, $out, 88);
     imagedestroy($img);
     if ($ok) @chmod($out, 0644);
     return $ok ? basename($out) : null;

@@ -30,7 +30,7 @@ $title = ($meta['title'] !== '' ? $meta['title'] : ucwords(str_replace('-', ' ',
 $facts = implode(' · ', $meta['facts'] ?? []);
 $desc = trim(($meta['description'] !== '' ? rtrim($meta['description'], '.') . '. ' : '') . ($facts !== '' ? "$facts. " : '')
     . ($isLook ? 'Get the look for Orion Launcher on Android.' : 'Get the whole setup, or just its look, for Orion Launcher on Android.'));
-$target = $site . '#' . rawurlencode($name);
+$target = rtrim($site, '/') . '/view?s=' . rawurlencode($name);
 $self = 'https://' . ($_SERVER['HTTP_HOST'] ?? '') . '/s/' . rawurlencode($name);
 
 header('Content-Type: text/html; charset=utf-8');

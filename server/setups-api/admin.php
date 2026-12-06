@@ -230,6 +230,27 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         session_destroy();
         header('Location: admin.php');
         exit;
+    } elseif ($authed && $act === 'save_shots') {
+        // The home and drawer the panel drew from a setup's file, kept beside it for the share
+        // poster and the Telegram message when the upload came without them.
+        $name = (string) ($_POST['name'] ?? '');
+        $dir = !empty($_POST['pending']) ? dir_pending() : dir_files();
+        $saved = [];
+        if (preg_match(NAME_RE, $name) && is_file("$dir/$name")) {
+            $base = preg_replace('/\.(orion|odock)$/', '', $name);
+            foreach (SHOT_KINDS as $k) {
+                $data = (string) ($_POST[$k] ?? '');
+                if (strlen($data) > 4 * 1024 * 1024 || !preg_match('#^data:image/(webp|png|jpeg);base64,#', $data)) continue;
+                $tmp = tempnam(sys_get_temp_dir(), 'shot');
+                file_put_contents($tmp, (string) base64_decode(substr($data, strpos($data, ',') + 1), true));
+                if (save_shot($tmp, $dir, $base, $k)) $saved[] = $k;
+                @unlink($tmp);
+            }
+            if ($saved) @unlink("$dir/" . poster_name($name));
+        }
+        header('Content-Type: application/json');
+        echo json_encode(['saved' => $saved]);
+        exit;
     } elseif ($authed && in_array($act, ['approve', 'reject', 'remove'], true)) {
         $tab = 'setups';
         $msg = setup_decide($act, (string) ($_POST['name'] ?? ''));
@@ -653,7 +674,7 @@ if ($authed && isset($_GET['get'])) {
           $isLook = substr($name, -6) === '.odock';
         ?>
         <?php $did = 'sd-' . substr(sha1($name), 0, 10); ?>
-        <button type="button" class="sc" data-open="<?= $did ?>" data-render="<?= h($src($name)) ?>" data-item="<?= h(strtolower(($l['title'] ?? '') . ' ' . ($l['author'] ?? '') . ' ' . $name)) ?>">
+        <button type="button" class="sc" data-open="<?= $did ?>" data-render="<?= h($src($name)) ?>" data-name="<?= h($name) ?>" data-pending="<?= $pending ? '1' : '' ?>" data-shots="<?= count(shots_for($dir, $name)) >= 2 ? '1' : '' ?>" data-item="<?= h(strtolower(($l['title'] ?? '') . ' ' . ($l['author'] ?? '') . ' ' . $name)) ?>">
           <span class="sc-ph"><img data-r="home" alt=""><span class="noshot mono" data-r-wait>Drawing…</span><span class="cam"></span>
             <span class="sc-badge mono <?= $isLook ? 'sky' : 'hot' ?>"><?= $isLook ? '.odock' : '.orion' ?></span></span>
           <span class="sc-t"><?= h((string) ($l['title'] ?? $name)) ?></span>
@@ -900,6 +921,7 @@ if ($authed && isset($_GET['get'])) {
     dev.addEventListener('pointerdown', function (e) { y0 = e.clientY; });
     dev.addEventListener('pointerup', function (e) { var dy = e.clientY - y0; if (Math.abs(dy) > 30 && dev.classList.contains('has-drawer')) { var v = dy < 0 ? 'drawer' : 'home'; var b = m.querySelector('.sw [data-v=' + v + ']'); if (b) b.click(); } });
   });
+  var CSRF = <?= json_encode($csrf) ?>;
   // Each setup drawn from its own file (render/admin-render.js, the site's renderer): home and
   // drawer with sample apps, as the setups page shows them. Drawn when the card comes into view.
   var fill = function (card) {
@@ -908,6 +930,15 @@ if ($authed && isset($_GET['get'])) {
     var dlg = document.getElementById(card.dataset.open);
     var all = [card, dlg].filter(Boolean);
     window.OrionRender(card.dataset.render).then(function (s) {
+      if (!card.dataset.shots) {
+        // No drawn pictures kept for this one yet: keep these, for its share poster and the bot.
+        var fd = new FormData();
+        fd.append('csrf', CSRF); fd.append('act', 'save_shots'); fd.append('name', card.dataset.name);
+        if (card.dataset.pending) fd.append('pending', '1');
+        fd.append('home', s.home); fd.append('drawer', s.drawer);
+        fetch('admin.php', { method: 'POST', body: fd, credentials: 'same-origin' }).catch(function () {});
+        card.dataset.shots = '1';
+      }
       all.forEach(function (root) {
         root.querySelectorAll('[data-r]').forEach(function (img) { img.src = s[img.dataset.r]; });
         root.querySelectorAll('[data-r-wait]').forEach(function (w) { w.remove(); });
