@@ -529,6 +529,7 @@ if ($authed && isset($_GET['get'])) {
   .sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 22px 18px; }
   .sc { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
   .sc[hidden] { display: none; }
+  .sc:hover, .sc:focus, .sc:active { background: none; transform: none; }
   .sc-ph { position: relative; display: block; aspect-ratio: 9 / 19.5; border-radius: 30px; padding: 6px; background: linear-gradient(145deg, #4a4c52, #1d1e22 35%, #0c0c0e 60%, #3a3c42); box-shadow: 0 20px 40px -24px rgba(245,106,54,.6); transition: transform .25s ease, box-shadow .25s ease; }
   .sc-ph img { width: 100%; height: 100%; object-fit: cover; border-radius: 25px; display: block; background: #000; }
   .sc-ph .noshot { position: absolute; inset: 6px; border-radius: 25px; background: var(--panel2); display: grid; place-items: center; color: var(--mute); font-size: 10px; }

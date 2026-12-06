@@ -1196,6 +1196,8 @@ function tg_send_setup(int $chat, string $name, string $headline = ''): void
     tg_api('sendChatAction', ['chat_id' => $chat, 'action' => 'upload_photo']);
 
     $shots = shots_for($dir, $name);
+    // Home first, then the drawer.
+    usort($shots, fn($a, $b) => (strpos($a, '.home.') === false) <=> (strpos($b, '.home.') === false));
     if ($shots) {
         $media = []; $files = []; $paths = [];
         foreach ($shots as $i => $s) {
