@@ -1,5 +1,5 @@
 /**
- * The share panel: a preview of the card chat apps will show for a link, plus Share, Copy and
+ * The share panel: Share, Copy and
  * direct WhatsApp / Telegram / X buttons, and "Open in Orion" on Android.
  */
 import { openInAppUrl } from '../data/site';
@@ -16,17 +16,7 @@ export interface ShareData {
 const q = <T extends HTMLElement>(root: HTMLElement, s: string) => root.querySelector<T>(s);
 
 export function fillSharePanel(root: HTMLElement, d: ShareData) {
-  const host = (() => { try { return new URL(d.url).host; } catch { return ''; } })();
   const msg = `${d.text || d.title} ${d.url}`;
-  const img = q<HTMLImageElement>(root, '[data-sp-img]');
-  if (img) {
-    img.hidden = !d.image;
-    if (d.image) img.src = d.image;
-    img.onerror = () => { img.hidden = true; };
-  }
-  q(root, '[data-sp-host]')!.textContent = host.toUpperCase();
-  q(root, '[data-sp-title]')!.textContent = d.title;
-  q(root, '[data-sp-desc]')!.textContent = d.text || '';
   q<HTMLAnchorElement>(root, '[data-sp-wa]')!.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
   q<HTMLAnchorElement>(root, '[data-sp-tg]')!.href = `https://t.me/share/url?url=${encodeURIComponent(d.url)}&text=${encodeURIComponent(d.text || d.title)}`;
   q<HTMLAnchorElement>(root, '[data-sp-x]')!.href = `https://x.com/intent/post?url=${encodeURIComponent(d.url)}&text=${encodeURIComponent(d.text || d.title)}`;
