@@ -7,8 +7,8 @@
  *
  * "auto" follows the calendar, "off" shows no festive theme at all, anything else is that festival.
  * Visitors can still turn the festive look off (and back on) for themselves.
- * "app_season" is the Orion app's home-screen decoration (util/Seasonal.kt), for phones left on
- * "Orion's pick"; the app asks at most every 3 hours.
+ * "app_season" is the Orion app's seasonal effects in Settings (util/Seasonal.kt). admin.php also
+ * pushes it on save; the app asks here again whenever Settings opens.
  */
 declare(strict_types=1);
 require __DIR__ . '/lib.php';

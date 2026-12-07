@@ -858,12 +858,12 @@ const SITE_FESTIVALS = [
 ];
 
 /** Site-wide settings chosen in admin.php (data/site.json). */
-/** Seasonal decoration on Orion's home screen, for phones left on "Orion's pick" (read via site.php). */
+/** Seasonal effects in Orion Settings (read via site.php, and pushed on save in admin.php). */
 const APP_SEASONS = [
-    'off' => 'Off (no seasonal decoration)',
+    'off' => 'Off (no seasonal effects)',
     'auto' => 'By date (winter Dec–Feb, Christmas 20–26 Dec, New Year 30 Dec–2 Jan)',
     'winter' => 'Winter (falling snow)',
-    'christmas' => 'Christmas (lights and snow)',
+    'christmas' => 'Christmas (snow, Santa and a tree)',
     'newyear' => 'New Year (confetti and fireworks)',
 ];
 

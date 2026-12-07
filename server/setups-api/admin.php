@@ -112,7 +112,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $tab = 'site';
         $season = (string) ($_POST['app_season'] ?? 'off');
         if (!array_key_exists($season, APP_SEASONS)) { $msg = 'Unknown seasonal theme.'; }
-        elseif (save_site_settings(['app_season' => $season] + site_settings())) { $msg = 'Orion app seasonal theme: ' . APP_SEASONS[$season] . '. Phones pick it up the next time home opens (checked every 3 hours).'; }
+        elseif (save_site_settings(['app_season' => $season] + site_settings())) {
+            $msg = 'Orion app seasonal effects: ' . APP_SEASONS[$season] . '.';
+            // A silent data push so phones switch at once (versions without seasonal effects ignore it).
+            if (fcm_key()) {
+                try { fcm_send(['topic' => 'updates'], ['type' => 'season', 'app_season' => $season]); $msg .= ' Sent to phones now.'; }
+                catch (Throwable $e) { $msg .= ' The push failed (' . $e->getMessage() . '); phones still get it the next time Settings opens.'; }
+            } else { $msg .= ' No Firebase key, so phones get it the next time Settings opens.'; }
+        }
         else { $msg = 'Could not save data/site.json (is data/ writable?).'; }
     } elseif ($authed && $act === 'push_key') {
         $raw = is_uploaded_file($_FILES['key']['tmp_name'] ?? '') ? (string) file_get_contents($_FILES['key']['tmp_name']) : (string) ($_POST['key_text'] ?? '');
@@ -837,7 +844,7 @@ if ($authed && isset($_GET['get'])) {
       <form method="post" class="row" style="margin-top:10px"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="act" value="site_theme">
         <select name="festival" style="max-width:320px"><?php foreach (SITE_FESTIVALS as $id => $label): ?><option value="<?= h($id) ?>" <?= $site['festival'] === $id ? 'selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select>
         <button class="ok">Save</button></form></div>
-    <div class="card"><h2>Orion app seasonal theme</h2><p class="hint">Snow, Christmas lights or New Year confetti over the home screen, and a snow cap on the Settings icon in winter. Shown on phones whose Settings › Look &amp; Feel › Seasonal theme is left on <b>Orion’s pick</b> (the default); anyone can still choose their own there.</p>
+    <div class="card"><h2>Orion app seasonal effects</h2><p class="hint">Snowfall and snow on the cards and the Orion logo in Orion Settings (Christmas adds Santa and a tree, New Year confetti and fireworks), plus a snow cap on the Settings icon. Saving sends a silent push, so phones switch at once. People can turn the effects off with the switch next to the search button in Settings.</p>
       <form method="post" class="row" style="margin-top:10px"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="act" value="app_season">
         <select name="app_season" style="max-width:320px"><?php foreach (APP_SEASONS as $id => $label): ?><option value="<?= h($id) ?>" <?= $site['app_season'] === $id ? 'selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select>
         <button class="ok">Save</button></form></div>
