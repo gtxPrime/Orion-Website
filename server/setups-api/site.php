@@ -2,10 +2,13 @@
 /*
  * GET site.php → site-wide settings chosen in admin.php, read by orionlauncher.space on load.
  *
- *   { "festival": "auto" | "off" | "christmas" | "newyear" | … }
+ *   { "festival": "auto" | "off" | "christmas" | "newyear" | …,
+ *     "app_season": "off" | "auto" | "winter" | "christmas" | "newyear" }
  *
  * "auto" follows the calendar, "off" shows no festive theme at all, anything else is that festival.
  * Visitors can still turn the festive look off (and back on) for themselves.
+ * "app_season" is the Orion app's home-screen decoration (util/Seasonal.kt), for phones left on
+ * "Orion's pick"; the app asks at most every 3 hours.
  */
 declare(strict_types=1);
 require __DIR__ . '/lib.php';

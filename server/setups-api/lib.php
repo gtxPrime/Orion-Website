@@ -858,12 +858,23 @@ const SITE_FESTIVALS = [
 ];
 
 /** Site-wide settings chosen in admin.php (data/site.json). */
+/** Seasonal decoration on Orion's home screen, for phones left on "Orion's pick" (read via site.php). */
+const APP_SEASONS = [
+    'off' => 'Off (no seasonal decoration)',
+    'auto' => 'By date (winter Dec–Feb, Christmas 20–26 Dec, New Year 30 Dec–2 Jan)',
+    'winter' => 'Winter (falling snow)',
+    'christmas' => 'Christmas (lights and snow)',
+    'newyear' => 'New Year (confetti and fireworks)',
+];
+
 function site_settings(): array
 {
     $s = json_decode((string) @file_get_contents(dir_data() . '/site.json'), true);
     $fest = is_array($s) ? (string) ($s['festival'] ?? 'auto') : 'auto';
     if (!array_key_exists($fest, SITE_FESTIVALS)) $fest = 'auto';
-    return ['festival' => $fest];
+    $season = is_array($s) ? (string) ($s['app_season'] ?? 'off') : 'off';
+    if (!array_key_exists($season, APP_SEASONS)) $season = 'off';
+    return ['festival' => $fest, 'app_season' => $season];
 }
 
 function save_site_settings(array $s): bool

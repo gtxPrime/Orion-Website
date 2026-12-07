@@ -108,6 +108,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (!array_key_exists($fest, SITE_FESTIVALS)) { $msg = 'Unknown theme.'; }
         elseif (save_site_settings(['festival' => $fest] + site_settings())) { $msg = 'Site theme: ' . SITE_FESTIVALS[$fest] . '. Visitors see it within a few minutes.'; }
         else { $msg = 'Could not save data/site.json (is data/ writable?).'; }
+    } elseif ($authed && $act === 'app_season') {
+        $tab = 'site';
+        $season = (string) ($_POST['app_season'] ?? 'off');
+        if (!array_key_exists($season, APP_SEASONS)) { $msg = 'Unknown seasonal theme.'; }
+        elseif (save_site_settings(['app_season' => $season] + site_settings())) { $msg = 'Orion app seasonal theme: ' . APP_SEASONS[$season] . '. Phones pick it up the next time home opens (checked every 3 hours).'; }
+        else { $msg = 'Could not save data/site.json (is data/ writable?).'; }
     } elseif ($authed && $act === 'push_key') {
         $raw = is_uploaded_file($_FILES['key']['tmp_name'] ?? '') ? (string) file_get_contents($_FILES['key']['tmp_name']) : (string) ($_POST['key_text'] ?? '');
         $k = json_decode($raw, true);
@@ -649,7 +655,7 @@ if ($authed && isset($_GET['get'])) {
       </div>
       <div class="card">
         <h2>Site</h2>
-        <p class="hint">Theme: <b><?= h(SITE_FESTIVALS[$site['festival']]) ?></b><br>API: <?= $fmt($inst['api'] ?? null) ?><br>Site: <?= $fmt($inst['site'] ?? null) ?></p>
+        <p class="hint">Theme: <b><?= h(SITE_FESTIVALS[$site['festival']]) ?></b><br>App season: <b><?= h(APP_SEASONS[$site['app_season']]) ?></b><br>API: <?= $fmt($inst['api'] ?? null) ?><br>Site: <?= $fmt($inst['site'] ?? null) ?></p>
         <p><a class="btn" href="admin.php?tab=site">Theme & updates</a></p>
       </div>
     </div>
@@ -830,6 +836,10 @@ if ($authed && isset($_GET['get'])) {
     <div class="card"><h2>Festive theme</h2><p class="hint">Visitors only get an on/off button; the theme is chosen here.</p>
       <form method="post" class="row" style="margin-top:10px"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="act" value="site_theme">
         <select name="festival" style="max-width:320px"><?php foreach (SITE_FESTIVALS as $id => $label): ?><option value="<?= h($id) ?>" <?= $site['festival'] === $id ? 'selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select>
+        <button class="ok">Save</button></form></div>
+    <div class="card"><h2>Orion app seasonal theme</h2><p class="hint">Snow, Christmas lights or New Year confetti over the home screen, and a snow cap on the Settings icon in winter. Shown on phones whose Settings › Look &amp; Feel › Seasonal theme is left on <b>Orion’s pick</b> (the default); anyone can still choose their own there.</p>
+      <form method="post" class="row" style="margin-top:10px"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="act" value="app_season">
+        <select name="app_season" style="max-width:320px"><?php foreach (APP_SEASONS as $id => $label): ?><option value="<?= h($id) ?>" <?= $site['app_season'] === $id ? 'selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select>
         <button class="ok">Save</button></form></div>
     <div class="card"><h2>Update from GitHub</h2>
       <p class="hint">Every push to <code>main</code> builds the site and publishes the <code>hosting</code> branch; these pull it here. Settings, setups, uploads and the docs edits are never touched.</p>
