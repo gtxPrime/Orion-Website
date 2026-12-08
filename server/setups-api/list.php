@@ -21,9 +21,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 
 $dir = dir_files();
 $files = setup_files($dir);
+$slugs = setup_slugs();
 $out = [];
 foreach ($files as $name => [$size, $mtime]) {
-    $row = ['n' => $name, 's' => $size, 't' => $mtime];
+    $row = ['n' => $name, 's' => $size, 't' => $mtime, 'u' => $slugs[$name] ?? ''];
     $shots = shots_for($dir, $name);
     if ($shots) $row['shots'] = $shots;
     if (substr($name, -6) === '.orion' && is_file("$dir/" . look_name($name))) $row['look'] = look_name($name);

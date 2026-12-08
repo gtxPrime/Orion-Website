@@ -49,7 +49,7 @@ $facts = implode(' · ', $meta['facts'] ?? []);
 $desc = trim(($meta['description'] !== '' ? rtrim($meta['description'], '.') . '. ' : '') . ($facts !== '' ? "$facts. " : '')
     . ($isLook ? 'Get the look for Orion Launcher on Android.' : 'Get the whole setup, or just its look, for Orion Launcher on Android.'));
 // People go on to the setup's short address on the site; previews name that address too.
-$target = setup_link($name, (string) $meta['title']);
+$target = setup_link($name);
 $self = $target;
 
 header('Content-Type: text/html; charset=utf-8');

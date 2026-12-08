@@ -22,6 +22,8 @@ export interface ListedFile {
   shots?: string[];
   /** For a .orion: its look as a .odock, made by the server when it was approved. */
   look?: string;
+  /** Its name in its address, orionlauncher.space/setups/<u>. */
+  u?: string;
 }
 
 export interface Listing {
@@ -77,6 +79,7 @@ function cleanListing(raw: unknown): Listing | null {
       t: f.t,
       shots: Array.isArray(f.shots) ? f.shots.filter((x) => typeof x === 'string' && SHOT_RE.test(x)) : [],
       ...(typeof f.look === 'string' && NAME_RE.test(f.look) ? { look: f.look } : {}),
+      ...(typeof f.u === 'string' && /^[a-z0-9-]{1,80}$/.test(f.u) ? { u: f.u } : {}),
     }));
   return { base: base.toString().replace(/\/+$/, ''), files };
 }
@@ -90,41 +93,31 @@ export function cachedListing(): Listing | null {
   }
 }
 
-/** A title as it reads in an address: "Laughing Joker!" → "laughing-joker". */
-export function slugifyTitle(title: string): string {
-  return title
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 48)
-    .replace(/-+$/, '');
-}
+/** Paths under /setups/ that are pages of the site, not setups. */
+const SETUP_PAGES = new Set(['view', 'submit', 'community']);
 
 /**
- * The setup's own address on the site, "https://orionlauncher.space/setups/laughing-joker-53f6eb35",
- * shaped like a curated setup's: its title, then the first 8 characters of the file's hash, which is
- * all the site needs to find it. Bots get its preview card there, people the setup page, and the
- * Orion app (which opens every /setups/<slug>) downloads it as it does a curated one.
- * [title] defaults to the file's slug.
+ * A setup's address on the site, "https://orionlauncher.space/setups/laughing-joker": the name the
+ * server gives it ([ListedFile.u]). Bots get its preview card there, people the setup page, and the
+ * Orion app (which opens every /setups/<name>) downloads it.
  */
-export function setupLink(name: string, title?: string, absolute = true): string {
-  const { slug, hash } = parseFileName(name);
-  if (!hash) return `${absolute ? SITE_URL : ''}/setups/view?s=${encodeURIComponent(name)}`;
-  const words = (title && slugifyTitle(title)) || slug;
-  return `${absolute ? SITE_URL : ''}/setups/${words}-${hash.slice(0, 8)}`;
+export function setupLink(f: ListedFile, absolute = true): string {
+  const path = f.u ? `/setups/${f.u}` : `/setups/view?s=${encodeURIComponent(f.n)}`;
+  return absolute ? SITE_URL + path : path;
 }
 
-/** The hash part of a setup's address ("/setups/laughing-joker-53f6eb35" → "53f6eb35"), or ''. */
-export function shortRef(path: string): string {
-  const m = path.match(/^\/setups\/[a-z0-9-]*-([a-f0-9]{8})\/?$/i) || path.match(/^\/s\/(?:[a-z0-9-]*-)?([a-f0-9]{6,12})\/?$/i);
-  return m ? m[1].toLowerCase() : '';
+/** The setup name in an address ("/setups/laughing-joker" → "laughing-joker"), or ''. */
+export function setupRef(path: string): string {
+  const m = path.match(/^\/(?:setups|s)\/([a-z0-9-]{1,80})\/?$/i);
+  return m && !SETUP_PAGES.has(m[1].toLowerCase()) ? m[1].toLowerCase() : '';
 }
 
-/** Whether [name] is the setup a short address's hash points to. */
-export function matchesRef(name: string, ref: string): boolean {
-  return !!ref && parseFileName(name).hash.startsWith(ref);
+/** Whether [f] is the setup an address names: by name, or by the "<title>-<hash>" form used before. */
+export function matchesRef(f: ListedFile, ref: string): boolean {
+  if (!ref) return false;
+  if (f.u === ref) return true;
+  const m = ref.match(/(?:^|-)([a-f0-9]{6,12})$/);
+  return !!m && parseFileName(f.n).hash.startsWith(m[1]);
 }
 
 /** The server's /s/<file> page: what the app opens a setup from. */

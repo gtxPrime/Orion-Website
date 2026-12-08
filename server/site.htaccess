@@ -21,18 +21,17 @@ ErrorDocument 404 /404.html
   RewriteCond %{QUERY_STRING} (?:^|&)s=([a-z0-9_.-]+\.(?:orion|odock))(?:&|$) [NC]
   RewriteRule ^setups/view/?$ https://api.orionlauncher.space/s/%1 [R=302,L,QSD]
 
-  # A community setup's address, /setups/<title>-<hash8> (like a curated one's, /setups/<slug>):
-  # bots get its share card on the API, people get the setup page, whose script finds the setup
-  # from the hash. Real folders (curated setups, community, submit, view) are left alone.
+  # A setup's address, /setups/<name>: bots get its share card on the API, people get the setup
+  # page, whose script finds the setup by that name. Real folders (view, submit…) are left alone.
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
-  RewriteRule ^setups/([a-z0-9-]*-[a-f0-9]{8})/?$ https://api.orionlauncher.space/s/$1 [R=302,L,NC]
+  RewriteRule ^setups/([a-z0-9-]{1,80})/?$ https://api.orionlauncher.space/s/$1 [R=302,L,NC]
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^setups/([a-z0-9-]*-[a-f0-9]{8})/?$ /setups/view/index.html [L,NC]
-  # The Orion app downloads any /setups/<slug> from /downloads/setups/<slug>/<slug>.orion (.odock
-  # for ?look=1); for a community setup that's its file on the API.
+  RewriteRule ^setups/([a-z0-9-]{1,80})/?$ /setups/view/index.html [L,NC]
+  # The Orion app opens every /setups/<name> link and downloads /downloads/setups/<name>/<name>.orion
+  # (.odock for ?look=1): that's the setup's file on the API.
   RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteRule ^downloads/setups/([a-z0-9-]*-[a-f0-9]{8})/[a-z0-9-]+\.(orion|odock)$ https://api.orionlauncher.space/d/$1.$2 [R=302,L,NC]
+  RewriteRule ^downloads/setups/([a-z0-9-]{1,80})/[a-z0-9-]+\.(orion|odock)$ https://api.orionlauncher.space/d/$1.$2 [R=302,L,NC]
   # The same with /s/<title>-<hash>, the address these setups had first.
   RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
   RewriteRule ^s/([a-z0-9-]{6,80})/?$ https://api.orionlauncher.space/s/$1 [R=302,L,NC]

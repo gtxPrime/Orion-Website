@@ -708,6 +708,7 @@ if ($authed && isset($_GET['get'])) {
     <form method="post" class="row" style="justify-content:flex-end;margin-bottom:12px"><input type="hidden" name="csrf" value="<?= h($csrf) ?>">
       <button class="ghost" name="act" value="clear_shots" onclick="return confirm('Clear every cached home/drawer picture and share poster? They are drawn again from the files.')">Clear all setup cache</button>
     </form>
+    <?php $liveSlugs = setup_slugs(); ?>
     <?php foreach (['Waiting for review' => [dir_pending(), true, $pendingList, 'pending'], 'Live' => [dir_files(), false, $liveList, 'live']] as $label => [$dir, $pending, $files, $anchor]): ?>
       <div class="card <?= $pending && $files ? 'glow' : '' ?>" id="<?= $anchor ?>">
         <div class="row" style="justify-content:space-between"><h2><?= h($label) ?> <span class="mono"><?= count($files) ?></span></h2>
@@ -752,6 +753,7 @@ if ($authed && isset($_GET['get'])) {
               <?php else: ?><span class="chip hot">.orion · setup</span><?php if (!$pending && is_file("$dir/" . look_name($name))): ?><span class="chip sky">+ .odock made</span><?php elseif ($pending): ?><span class="chip">.odock made on approve</span><?php endif; ?><?php endif; ?>
               <?php foreach ((array) ($l['tags'] ?? []) as $tg): if (is_string($tg)): ?><span class="chip"><?= h($tg) ?></span><?php endif; endforeach; ?>
             </div>
+            <?php if (!$pending): ?><p class="by mono"><a href="<?= h(setup_link($name)) ?>" target="_blank" rel="noopener"><?= h(preg_replace('#^https?://#', '', setup_link($name))) ?> ↗</a></p><?php endif; ?>
             <form method="post" class="row acts"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="name" value="<?= h($name) ?>">
               <?php if ($pending): ?>
                 <button class="ok" name="act" value="approve">Approve &amp; publish</button>
@@ -766,6 +768,7 @@ if ($authed && isset($_GET['get'])) {
               <summary class="mono">EDIT INFO</summary>
               <form method="post" class="edit-f"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="name" value="<?= h($name) ?>"><?php if ($pending): ?><input type="hidden" name="pending" value="1"><?php endif; ?>
                 <label>Title<input type="text" name="title" maxlength="60" required value="<?= h((string) ($l['title'] ?? '')) ?>"></label>
+                <label>Address <span class="hint">orionlauncher.space/setups/…</span><input type="text" name="slug" maxlength="60" pattern="[a-z0-9-]+" placeholder="from the title" value="<?= h($pending ? (string) ($l['slug'] ?? '') : (string) ($liveSlugs[$name] ?? '')) ?>"></label>
                 <label>Author<input type="text" name="author" maxlength="40" required value="<?= h((string) ($l['author'] ?? '')) ?>"></label>
                 <label>Description<textarea name="description" maxlength="400" rows="3"><?= h((string) ($l['description'] ?? '')) ?></textarea></label>
                 <label>Tags <span class="hint">comma separated, up to 6</span><input type="text" name="tags" value="<?= h(implode(', ', array_filter((array) ($l['tags'] ?? []), 'is_string'))) ?>"></label>
