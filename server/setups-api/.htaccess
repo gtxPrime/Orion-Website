@@ -29,4 +29,5 @@ DirectoryIndex list.php
   RewriteRule ^s/([a-z0-9_.-]+\.(orion|odock))$ share.php?f=$1 [L,QSA]
   # The site's short addresses (/s/<title>-<hash>), for link-preview bots sent here by the site.
   RewriteRule ^s/([a-z0-9-]{6,80})/?$ share.php?f=$1 [L,QSA]
+  RewriteRule ^d/([a-z0-9-]{6,80})\.(orion|odock)$ share.php?f=$1&dl=$2 [L]
 </IfModule>

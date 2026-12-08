@@ -16,6 +16,22 @@ $name = (string) ($_GET['f'] ?? '');
 if (!preg_match(NAME_RE, $name)) $name = setup_by_ref($name) ?? '';
 $site = (string) cfg('site_url');
 $path = dir_files() . "/$name";
+
+// /d/<title>-<hash>.orion|.odock: the file behind a setup's site address, for the Orion app, which
+// downloads every orionlauncher.space/setups/<slug> from /downloads/setups/<slug>/<slug>.orion
+// (or .odock for ?look=1); the site sends those here. The app reads which kind it got from inside.
+$dl = (string) ($_GET['dl'] ?? '');
+if ($dl !== '') {
+    $file = null;
+    if (preg_match(NAME_RE, $name) && is_file($path)) {
+        $file = $name;
+        if ($dl === 'odock' && substr($name, -6) === '.orion') $file = is_file(dir_files() . '/' . look_name($name)) ? look_name($name) : null;
+    }
+    if ($file === null) { http_response_code(404); exit; }
+    header('Cache-Control: public, max-age=300');
+    header('Location: ' . rtrim((string) cfg('public_base'), '/') . '/' . rawurlencode($file), true, 302);
+    exit;
+}
 if (!preg_match(NAME_RE, $name) || !is_file($path)) {
     header('Location: ' . $site, true, 302);
     exit;

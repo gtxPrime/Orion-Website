@@ -103,20 +103,22 @@ export function slugifyTitle(title: string): string {
 }
 
 /**
- * The setup's own short address on the site, "https://orionlauncher.space/s/laughing-joker-53f6eb35":
- * its title, then the first 8 characters of the file's hash, which is all the site needs to find it.
- * Bots get its preview card there; people get the setup page. [title] defaults to the file's slug.
+ * The setup's own address on the site, "https://orionlauncher.space/setups/laughing-joker-53f6eb35",
+ * shaped like a curated setup's: its title, then the first 8 characters of the file's hash, which is
+ * all the site needs to find it. Bots get its preview card there, people the setup page, and the
+ * Orion app (which opens every /setups/<slug>) downloads it as it does a curated one.
+ * [title] defaults to the file's slug.
  */
 export function setupLink(name: string, title?: string, absolute = true): string {
   const { slug, hash } = parseFileName(name);
   if (!hash) return `${absolute ? SITE_URL : ''}/setups/view?s=${encodeURIComponent(name)}`;
   const words = (title && slugifyTitle(title)) || slug;
-  return `${absolute ? SITE_URL : ''}/s/${words}-${hash.slice(0, 8)}`;
+  return `${absolute ? SITE_URL : ''}/setups/${words}-${hash.slice(0, 8)}`;
 }
 
-/** The hash part of a short address ("laughing-joker-53f6eb35" → "53f6eb35"), or ''. */
+/** The hash part of a setup's address ("/setups/laughing-joker-53f6eb35" → "53f6eb35"), or ''. */
 export function shortRef(path: string): string {
-  const m = path.match(/^\/s\/(?:[a-z0-9-]*-)?([a-f0-9]{6,12})\/?$/i);
+  const m = path.match(/^\/setups\/[a-z0-9-]*-([a-f0-9]{8})\/?$/i) || path.match(/^\/s\/(?:[a-z0-9-]*-)?([a-f0-9]{6,12})\/?$/i);
   return m ? m[1].toLowerCase() : '';
 }
 

@@ -423,7 +423,7 @@ function setup_files(string $dir): array
 // ── Share posters ────────────────────────────────────────────────────────────
 
 /**
- * A setup's short address on the site, "https://orionlauncher.space/s/laughing-joker-53f6eb35":
+ * A setup's address on the site, "https://orionlauncher.space/setups/laughing-joker-53f6eb35":
  * its title, then the first 8 characters of the file's hash (all the site needs to find it).
  * Kept in step with setupLink() in src/scripts/communityCache.ts.
  */
@@ -434,7 +434,7 @@ function setup_link(string $name, string $title = ''): string
         return "$root/setups/view?s=" . rawurlencode($name);
     }
     $words = $title !== '' ? slugify($title, 48) : $m[1];
-    return "$root/s/$words-" . substr($m[2], 0, 8);
+    return "$root/setups/$words-" . substr($m[2], 0, 8);
 }
 
 /** The live setup a short address points to ("laughing-joker-53f6eb35" or just "53f6eb35"), or null. */
