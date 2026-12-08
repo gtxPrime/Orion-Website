@@ -66,6 +66,15 @@ function hero(string $kicker, string $line1, string $line2, string $sub): string
 
 if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
 $csrf = $_SESSION['csrf'];
+// The renderer's version: in its script address, so a browser never keeps an old one, and to
+// redraw kept home and drawer pictures made by an older renderer.
+$renderVer = (int) @filemtime(__DIR__ . '/render/admin-render.js');
+$shotsFresh = function (string $dir, string $name) use ($renderVer): bool {
+    $shots = shots_for($dir, $name);
+    if (count($shots) < 2) return false;
+    foreach ($shots as $f) if ((int) @filemtime("$dir/$f") < $renderVer) return false;
+    return true;
+};
 $authed = !empty($_SESSION['admin']);
 $msg = '';
 $dryRun = '';
@@ -687,7 +696,7 @@ if ($authed && isset($_GET['get'])) {
           $isLook = substr($name, -6) === '.odock';
         ?>
         <?php $did = 'sd-' . substr(sha1($name), 0, 10); ?>
-        <button type="button" class="sc" data-open="<?= $did ?>" data-render="<?= h($src($name)) ?>" data-name="<?= h($name) ?>" data-pending="<?= $pending ? '1' : '' ?>" data-shots="<?= count(shots_for($dir, $name)) >= 2 ? '1' : '' ?>" data-item="<?= h(strtolower(($l['title'] ?? '') . ' ' . ($l['author'] ?? '') . ' ' . $name)) ?>">
+        <button type="button" class="sc" data-open="<?= $did ?>" data-render="<?= h($src($name)) ?>" data-name="<?= h($name) ?>" data-pending="<?= $pending ? '1' : '' ?>" data-shots="<?= $shotsFresh($dir, $name) ? '1' : '' ?>" data-item="<?= h(strtolower(($l['title'] ?? '') . ' ' . ($l['author'] ?? '') . ' ' . $name)) ?>">
           <span class="sc-ph"><img data-r="home" alt=""><span class="noshot mono" data-r-wait>Drawing…</span><span class="cam"></span>
             <span class="sc-badge mono <?= $isLook ? 'sky' : 'hot' ?>"><?= $isLook ? '.odock' : '.orion' ?></span></span>
           <span class="sc-t"><?= h((string) ($l['title'] ?? $name)) ?></span>
@@ -886,7 +895,7 @@ if ($authed && isset($_GET['get'])) {
   <?php endif; ?>
   </main>
 </div>
-<script src="render/admin-render.js"></script>
+<script src="render/admin-render.js?v=<?= $renderVer ?>"></script>
 <script>
 (function () {
   // Live preview of the push
