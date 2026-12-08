@@ -42,12 +42,21 @@ $base = rtrim((string) cfg('public_base'), '/');
 $poster = make_poster(dir_files(), $name);
 $image = $poster ? "$base/" . rawurlencode($poster) : null;
 $isLook = ($meta['kind'] ?? 'orion') === 'odock';
-$title = ($meta['title'] !== '' ? $meta['title'] : ucwords(str_replace('-', ' ', explode('--', $name)[0])))
+$plain = $meta['title'] !== '' ? $meta['title'] : ucwords(str_replace('-', ' ', explode('--', $name)[0]));
+$title = $plain
     . ($meta['author'] !== '' ? ' by @' . $meta['author'] : '')
     . ($isLook ? ' · Orion look' : ' · Orion setup');
-$facts = implode(' · ', $meta['facts'] ?? []);
-$desc = trim(($meta['description'] !== '' ? rtrim($meta['description'], '.') . '. ' : '') . ($facts !== '' ? "$facts. " : '')
-    . ($isLook ? 'Get the look for Orion Launcher on Android.' : 'Get the whole setup, or just its look, for Orion Launcher on Android.'));
+// The preview's text sells Orion: one line, picked by the setup so each keeps its own.
+$pitches = $isLook ? [
+    'Give your phone the look of %s in one tap with Orion Launcher, made for beautiful Android home screens.',
+    'Like %s? Get this look on your phone in seconds with Orion Launcher for Android.',
+    'Make your home screen look like %s. One tap in Orion Launcher and it’s yours.',
+] : [
+    'Get %s on your phone in one tap with Orion Launcher, made for beautiful Android home screens.',
+    'Want your phone to look like this? Open %s in Orion Launcher and it’s yours in seconds, wallpaper, icons and all.',
+    'Love %s? Orion Launcher sets up this home screen on your Android phone in one tap.',
+];
+$desc = sprintf($pitches[crc32($name) % count($pitches)], $plain);
 // People go on to the setup's short address on the site; previews name that address too.
 $target = setup_link($name);
 $self = $target;
