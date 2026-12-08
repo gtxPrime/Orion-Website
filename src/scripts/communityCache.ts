@@ -22,7 +22,7 @@ export interface ListedFile {
   shots?: string[];
   /** For a .orion: its look as a .odock, made by the server when it was approved. */
   look?: string;
-  /** Its name in its address, orionlauncher.space/setups/<u>. */
+  /** Its address, orionlauncher.space/setups/<u>: "<id>-<name>". */
   u?: string;
 }
 
@@ -97,7 +97,7 @@ export function cachedListing(): Listing | null {
 const SETUP_PAGES = new Set(['view', 'submit', 'community']);
 
 /**
- * A setup's address on the site, "https://orionlauncher.space/setups/laughing-joker": the name the
+ * A setup's address on the site, "https://orionlauncher.space/setups/tpq351-laughing-joker", as the
  * server gives it ([ListedFile.u]). Bots get its preview card there, people the setup page, and the
  * Orion app (which opens every /setups/<name>) downloads it.
  */
@@ -112,10 +112,16 @@ export function setupRef(path: string): string {
   return m && !SETUP_PAGES.has(m[1].toLowerCase()) ? m[1].toLowerCase() : '';
 }
 
-/** Whether [f] is the setup an address names: by name, or by the "<title>-<hash>" form used before. */
+/**
+ * Whether [f] is the setup an address names. Its address is "<id>-<name>" ([ListedFile.u]): the
+ * six-character id (its upload time, base 36) finds it whatever name follows; plain "<name>" and
+ * "<title>-<hash>" links from before ids still work.
+ */
 export function matchesRef(f: ListedFile, ref: string): boolean {
   if (!ref) return false;
   if (f.u === ref) return true;
+  const id = f.u?.match(/^([a-z0-9]{6})-(.+)$/);
+  if (id && (ref.startsWith(`${id[1]}-`) || ref === id[2])) return true;
   const m = ref.match(/(?:^|-)([a-f0-9]{6,12})$/);
   return !!m && parseFileName(f.n).hash.startsWith(m[1]);
 }

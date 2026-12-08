@@ -708,7 +708,7 @@ if ($authed && isset($_GET['get'])) {
     <form method="post" class="row" style="justify-content:flex-end;margin-bottom:12px"><input type="hidden" name="csrf" value="<?= h($csrf) ?>">
       <button class="ghost" name="act" value="clear_shots" onclick="return confirm('Clear every cached home/drawer picture and share poster? They are drawn again from the files.')">Clear all setup cache</button>
     </form>
-    <?php $liveSlugs = setup_slugs(); ?>
+    <?php $liveIndex = setup_index(); ?>
     <?php foreach (['Waiting for review' => [dir_pending(), true, $pendingList, 'pending'], 'Live' => [dir_files(), false, $liveList, 'live']] as $label => [$dir, $pending, $files, $anchor]): ?>
       <div class="card <?= $pending && $files ? 'glow' : '' ?>" id="<?= $anchor ?>">
         <div class="row" style="justify-content:space-between"><h2><?= h($label) ?> <span class="mono"><?= count($files) ?></span></h2>
@@ -768,7 +768,7 @@ if ($authed && isset($_GET['get'])) {
               <summary class="mono">EDIT INFO</summary>
               <form method="post" class="edit-f"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="name" value="<?= h($name) ?>"><?php if ($pending): ?><input type="hidden" name="pending" value="1"><?php endif; ?>
                 <label>Title<input type="text" name="title" maxlength="60" required value="<?= h((string) ($l['title'] ?? '')) ?>"></label>
-                <label>Address <span class="hint">orionlauncher.space/setups/…</span><input type="text" name="slug" maxlength="60" pattern="[a-z0-9-]+" placeholder="from the title" value="<?= h($pending ? (string) ($l['slug'] ?? '') : (string) ($liveSlugs[$name] ?? '')) ?>"></label>
+                <label>Name in its address <span class="hint">orionlauncher.space/setups/<?= h($pending ? '…' : (string) ($liveIndex[$name]['id'] ?? '…')) ?>-…</span><input type="text" name="slug" maxlength="60" pattern="[a-z0-9-]+" placeholder="from the title" value="<?= h($pending ? (string) ($l['slug'] ?? '') : (string) ($liveIndex[$name]['name'] ?? '')) ?>"></label>
                 <label>Author<input type="text" name="author" maxlength="40" required value="<?= h((string) ($l['author'] ?? '')) ?>"></label>
                 <label>Description<textarea name="description" maxlength="400" rows="3"><?= h((string) ($l['description'] ?? '')) ?></textarea></label>
                 <label>Tags <span class="hint">comma separated, up to 6</span><input type="text" name="tags" value="<?= h(implode(', ', array_filter((array) ($l['tags'] ?? []), 'is_string'))) ?>"></label>

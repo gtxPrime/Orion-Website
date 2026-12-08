@@ -426,34 +426,45 @@ function setup_files(string $dir): array
 const RESERVED_SLUGS = ['view', 'submit', 'community', 'vice-city-depth', 'the-batman', 'joker-dark-knight', 'miles-morales-depth'];
 
 /**
- * Every live setup's name in its address, orionlauncher.space/setups/<name>: [file => name].
- * The name is the one set in the admin panel (listing.json "slug"), else the title's. Two alike:
- * the one approved first keeps it, the next gets "-2", and so on. Kept in data/slugs.json until
- * a setup is added, removed or edited.
+ * Every live setup's address on the site, orionlauncher.space/setups/<id>-<name>, as
+ * [file => ['id' => …, 'name' => …, 'link' => "<id>-<name>"]].
+ * id: when it was uploaded (listing.json "uploaded", else the file's date) in base 36, six
+ * characters, unique: it is what finds the setup, so a new title never breaks a shared link.
+ * name: the one set in the admin panel (listing.json "slug"), else the title's. Two setups may share
+ * it; a plain /setups/<name> link (given out before ids) finds the one approved first.
+ * Kept in data/slugs.json until a setup is added, removed or edited.
  */
-function setup_slugs(): array
+function setup_index(): array
 {
     $files = setup_files(dir_files());
     uasort($files, fn($a, $b) => $a[1] <=> $b[1]);
-    $sig = sha1(json_encode($files));
+    $sig = 'v2:' . sha1(json_encode($files));
     $cache = dir_data() . '/slugs.json';
     $c = json_decode((string) @file_get_contents($cache), true);
-    if (is_array($c) && ($c['sig'] ?? '') === $sig && is_array($c['slugs'] ?? null)) return $c['slugs'];
-    $out = []; $taken = array_flip(RESERVED_SLUGS);
-    foreach ($files as $n => $_) {
+    if (is_array($c) && ($c['sig'] ?? '') === $sig && is_array($c['index'] ?? null)) return $c['index'];
+    $out = []; $ids = [];
+    foreach ($files as $n => [, $mtime]) {
         $l = listing_of(dir_files() . "/$n");
         $want = is_string($l['slug'] ?? null) && $l['slug'] !== '' ? slugify($l['slug'], 60)
             : (($l['title'] ?? '') !== '' ? slugify((string) $l['title'], 60) : explode('--', $n)[0]);
-        $s = $want; $k = 2;
-        while (isset($taken[$s])) $s = $want . '-' . $k++;
-        $taken[$s] = true;
-        $out[$n] = $s;
+        $s = in_array($want, RESERVED_SLUGS, true) ? "$want-setup" : $want;
+        $t = (int) ($l['uploaded'] ?? 0) ?: (int) $mtime;
+        while (isset($ids[base_convert((string) $t, 10, 36)])) $t++;
+        $id = base_convert((string) $t, 10, 36);
+        $ids[$id] = true;
+        $out[$n] = ['id' => $id, 'name' => $s, 'link' => "$id-$s"];
     }
-    @file_put_contents($cache, json_encode(['sig' => $sig, 'slugs' => $out]), LOCK_EX);
+    @file_put_contents($cache, json_encode(['sig' => $sig, 'index' => $out]), LOCK_EX);
     return $out;
 }
 
-/** A setup's address on the site, "https://orionlauncher.space/setups/laughing-joker". */
+/** [file => "<id>-<name>"]: each live setup's address under /setups/. */
+function setup_slugs(): array
+{
+    return array_map(fn($e) => $e['link'], setup_index());
+}
+
+/** A setup's address on the site, "https://orionlauncher.space/setups/tpq351-laughing-joker". */
 function setup_link(string $name): string
 {
     $root = preg_replace('#/setups/?$#', '', rtrim((string) cfg('site_url'), '/'));
@@ -462,17 +473,21 @@ function setup_link(string $name): string
 }
 
 /**
- * The live setup an address names: "laughing-joker", or the older "<title>-<hash>" / "<hash>"
- * forms (the first 6–12 characters of the file's hash). Null if none.
+ * The live setup an address names: "tpq351-laughing-joker" (found by its id, whatever the name
+ * after it), the plain "laughing-joker", or the older "<title>-<hash>" / "<hash>" forms. Null if none.
  */
 function setup_by_ref(string $ref): ?string
 {
     $ref = strtolower($ref);
-    $hit = array_search($ref, setup_slugs(), true);
-    if ($hit !== false) return (string) $hit;
+    $index = setup_index();
+    foreach ($index as $n => $e) if ($e['link'] === $ref) return (string) $n;
+    if (preg_match('/^([a-z0-9]{6})-/', $ref, $m)) {
+        foreach ($index as $n => $e) if ($e['id'] === $m[1]) return (string) $n;
+    }
+    foreach ($index as $n => $e) if ($e['name'] === $ref) return (string) $n;
     if (!preg_match('/^(?:[a-z0-9-]*-)?([a-f0-9]{6,12})$/', $ref, $m)) return null;
-    foreach (setup_files(dir_files()) as $n => $_) {
-        if (preg_match('/--([a-f0-9]{12})\.(orion|odock)$/', $n, $h) && strpos($h[1], $m[1]) === 0) return $n;
+    foreach (array_keys($index) as $n) {
+        if (preg_match('/--([a-f0-9]{12})\.(orion|odock)$/', $n, $h) && strpos($h[1], $m[1]) === 0) return (string) $n;
     }
     return null;
 }
@@ -1233,13 +1248,9 @@ function setup_edit(string $name, bool $pending, array $in): string
     if ($title === '' || $author === '') return 'Title and author are needed.';
     $tags = array_values(array_unique(array_filter(array_map(fn($t) => clean_text($t, 24), explode(',', (string) ($in['tags'] ?? ''))))));
     // Its address: the one asked for, else the one it has now, so a new title doesn't break shared links.
-    $current = $pending ? '' : (string) (setup_slugs()[$name] ?? '');
+    $current = $pending ? '' : (string) (setup_index()[$name]['name'] ?? '');
     $slug = trim((string) ($in['slug'] ?? '')) !== '' ? slugify((string) $in['slug'], 60) : ($current !== '' ? $current : slugify($title, 60));
-    if (in_array($slug, RESERVED_SLUGS, true)) return "“{$slug}” is a page of the site; pick another address.";
-    if (!$pending) {
-        $other = array_search($slug, setup_slugs(), true);
-        if ($other !== false && $other !== $name) return "Another setup already has the address /setups/$slug.";
-    }
+    if (in_array($slug, RESERVED_SLUGS, true)) return "“{$slug}” is a page of the site; pick another name.";
     $files = [$name];
     if (is_file("$dir/" . look_name($name)) && look_name($name) !== $name) $files[] = look_name($name);
     foreach ($files as $f) {
