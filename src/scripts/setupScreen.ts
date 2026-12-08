@@ -827,8 +827,9 @@ export async function renderSetupScreens(
   }
 
   // Widgets in their saved cells (the grid fills the screen under the status bar).
-  const cols = clamp(Math.round(num(s.gridColumns, 5)), 2, 10);
-  const rows = clamp(Math.round(num(s.gridRows, 6)), 2, 16);
+  // HomePageGrid: 3–12 columns and rows.
+  const cols = clamp(Math.round(num(s.gridColumns, 5)), 3, 12);
+  const rows = clamp(Math.round(num(s.gridRows, 6)), 3, 12);
   const cellW = SCREEN_W / cols, cellH = (SCREEN_H - statusH) / rows;
   for (const wd of widgets.filter((x) => x.page === 0)) {
     const [sc, sr] = decodeCell(wd.cell, cols, rows);
