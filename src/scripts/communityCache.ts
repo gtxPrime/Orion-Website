@@ -1,4 +1,4 @@
-import { DEFAULT_SETUPS_API } from '../data/site';
+import { DEFAULT_SETUPS_API, SITE_URL } from '../data/site';
 /**
  * The community shelf's client side: the file list from the server and a cache of what was
  * read from each file.
@@ -90,7 +90,42 @@ export function cachedListing(): Listing | null {
   }
 }
 
-/** A share link with a preview card: the server's /s/<file> page. */
+/** A title as it reads in an address: "Laughing Joker!" → "laughing-joker". */
+export function slugifyTitle(title: string): string {
+  return title
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48)
+    .replace(/-+$/, '');
+}
+
+/**
+ * The setup's own short address on the site, "https://orionlauncher.space/s/laughing-joker-53f6eb35":
+ * its title, then the first 8 characters of the file's hash, which is all the site needs to find it.
+ * Bots get its preview card there; people get the setup page. [title] defaults to the file's slug.
+ */
+export function setupLink(name: string, title?: string, absolute = true): string {
+  const { slug, hash } = parseFileName(name);
+  if (!hash) return `${absolute ? SITE_URL : ''}/setups/view?s=${encodeURIComponent(name)}`;
+  const words = (title && slugifyTitle(title)) || slug;
+  return `${absolute ? SITE_URL : ''}/s/${words}-${hash.slice(0, 8)}`;
+}
+
+/** The hash part of a short address ("laughing-joker-53f6eb35" → "53f6eb35"), or ''. */
+export function shortRef(path: string): string {
+  const m = path.match(/^\/s\/(?:[a-z0-9-]*-)?([a-f0-9]{6,12})\/?$/i);
+  return m ? m[1].toLowerCase() : '';
+}
+
+/** Whether [name] is the setup a short address's hash points to. */
+export function matchesRef(name: string, ref: string): boolean {
+  return !!ref && parseFileName(name).hash.startsWith(ref);
+}
+
+/** The server's /s/<file> page: what the app opens a setup from. */
 export function shareUrl(name: string): string {
   return `${SETUPS_API}/s/${encodeURIComponent(name)}`;
 }

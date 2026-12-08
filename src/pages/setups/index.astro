@@ -154,6 +154,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
     fileUrl,
     loadSetup,
     parseFileName,
+    setupLink,
     pruneCache,
     safeHex,
     type CachedSetup,
@@ -460,7 +461,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
     card.dataset.time = String(f.t);
 
     const open = el('a', 'st-open');
-    open.href = `/setups/view?s=${encodeURIComponent(f.n)}`;
+    open.href = setupLink(f.n, undefined, false);
     open.setAttribute('aria-label', `Open ${titleOf(f)}`);
     const phone = el('div', 'st-phone');
     const screen = el('div', 'st-screen');

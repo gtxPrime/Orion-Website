@@ -20,6 +20,12 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
   RewriteCond %{QUERY_STRING} (?:^|&)s=([a-z0-9_.-]+\.(?:orion|odock))(?:&|$) [NC]
   RewriteRule ^setups/view/?$ https://api.orionlauncher.space/s/%1 [R=302,L,QSD]
+
+  # A setup's short address, /s/<title>-<hash>: bots get its share card on the API (as above),
+  # people get the setup page, whose script finds the setup from the hash.
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
+  RewriteRule ^s/([a-z0-9-]{6,80})/?$ https://api.orionlauncher.space/s/$1 [R=302,L,NC]
+  RewriteRule ^s/([a-z0-9-]{6,80})/?$ /setups/view/index.html [L,NC]
 </IfModule>
 
 AddType application/manifest+json .webmanifest

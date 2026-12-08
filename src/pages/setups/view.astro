@@ -223,8 +223,11 @@ import SharePanel from '../../components/SharePanel.astro';
     fileUrl,
     loadSetup,
     parseFileName,
+    matchesRef,
     safeHex,
+    setupLink,
     shareUrl,
+    shortRef,
     type ListedFile,
     type Listing,
   } from '../../scripts/communityCache';
@@ -253,6 +256,9 @@ import SharePanel from '../../components/SharePanel.astro';
 
   const params = new URLSearchParams(location.search);
   const targetName = (params.get('s') || params.get('f') || decodeURIComponent(location.hash.slice(1))).trim();
+  // A short address, /s/<title>-<hash>: the site serves this page there.
+  const targetRef = shortRef(location.pathname);
+  const isTarget = (x: ListedFile) => (targetName ? x.n === targetName : matchesRef(x.n, targetRef));
 
   const stateEl = q<HTMLElement>('[data-v-state]');
   const workbenchEl = q<HTMLElement>('[data-v-workbench]');
@@ -558,7 +564,7 @@ import SharePanel from '../../components/SharePanel.astro';
         ...items.map((item) => {
           const p = parseFileName(item.n);
           const a = el('a', 'sv-rel-card');
-          a.href = `/setups/view?s=${encodeURIComponent(item.n)}`;
+          a.href = setupLink(item.n, undefined, false);
           const img = el('img', 'sv-rel-img');
           const shot = item.shots?.find((x) => x.includes('.home.'));
           img.src = shot ? fileUrl(listing!, shot) : '';
@@ -596,11 +602,11 @@ import SharePanel from '../../components/SharePanel.astro';
     const nextBtn = q<HTMLAnchorElement>('[data-v-next]');
     if (idx > 0) {
       prevBtn.hidden = false;
-      prevBtn.href = `/setups/view?s=${encodeURIComponent(list.files[idx - 1].n)}`;
+      prevBtn.href = setupLink(list.files[idx - 1].n, undefined, false);
     }
     if (idx >= 0 && idx < list.files.length - 1) {
       nextBtn.hidden = false;
-      nextBtn.href = `/setups/view?s=${encodeURIComponent(list.files[idx + 1].n)}`;
+      nextBtn.href = setupLink(list.files[idx + 1].n, undefined, false);
     }
 
     const isLook = p.kind === 'odock';
@@ -648,6 +654,8 @@ import SharePanel from '../../components/SharePanel.astro';
 
       workbenchEl.style.setProperty('--card-accent', accent);
       document.title = `${title} by @${author} — Orion Setups`;
+      // The address bar shows the setup's short address, the one its share buttons give out.
+      try { history.replaceState(history.state, '', setupLink(f.n, title, false)); } catch { /* sandboxed */ }
       q('[data-v-title]').textContent = title;
       q('[data-v-crumb-title]').textContent = title;
       q('[data-v-author]').textContent = `@${author}`;
@@ -688,7 +696,7 @@ import SharePanel from '../../components/SharePanel.astro';
 
 
       fillSharePanel(q('[data-share-panel]'), {
-        url: shareUrl(f.n),
+        url: setupLink(f.n, title),
         title: `${title} by @${author} · Orion ${isLook ? 'look' : 'setup'}`,
         text: `${title} by @${author}: ${isLook ? 'an Orion look (wallpaper, clock, colours)' : 'an Orion Launcher setup. Whole setup or just the look'}.`,
         image: fileUrl(list, f.n.replace(/\.(orion|odock)$/, '.poster2.jpg')),
@@ -703,7 +711,7 @@ import SharePanel from '../../components/SharePanel.astro';
           `• Clock: ${[s.clock, s.clockFont].filter(Boolean).join(' · ')}`,
           s.iconPackPackage ? `• Icons: ${s.iconPack} — https://play.google.com/store/apps/details?id=${s.iconPackPackage}` : s.iconPack ? `• Icons: ${s.iconPack}` : null,
           s.primeFeatures.length ? `• Prime Features: ${s.primeFeatures.map((x) => x.label).join(', ')}` : '• 100% Free Orion features',
-          `• Get it: ${location.origin}/setups/view?s=${encodeURIComponent(f.n)}`,
+          `• Get it: ${setupLink(f.n, title)}`,
         ].filter(Boolean).join('\n');
         try {
           await navigator.clipboard.writeText(lines);
@@ -786,18 +794,18 @@ import SharePanel from '../../components/SharePanel.astro';
   });
 
   (async () => {
-    if (!targetName) {
+    if (!targetName && !targetRef) {
       stateEl.innerHTML = 'No setup specified. <a href="/setups" style="color:var(--accent)">Browse Orion Setups →</a>';
       return;
     }
     const cached = cachedListing();
-    const cachedHit = cached?.files.find((x) => x.n === targetName);
+    const cachedHit = cached?.files.find(isTarget);
     if (cached && cachedHit) {
       hydrateSetup(cached, cachedHit);
     }
     try {
       const fresh = await fetchListing();
-      const freshHit = fresh.files.find((x) => x.n === targetName);
+      const freshHit = fresh.files.find(isTarget);
       if (!freshHit) {
         if (!cachedHit) {
           stateEl.innerHTML = 'That setup could not be found on the shelf. <a href="/setups" style="color:var(--accent)">Back to Orion Setups →</a>';

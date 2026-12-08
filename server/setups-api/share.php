@@ -1,6 +1,7 @@
 <?php
 /*
- * GET /s/<file>  (share.php?f=<file>) → a share link for one setup.
+ * GET /s/<file> or /s/<title>-<hash>  (share.php?f=…) → a share link for one setup.
+ * The site's short address (orionlauncher.space/s/<title>-<hash>) sends link-preview bots here.
  *
  * Chat apps and social sites read this page's preview tags (title, description and a poster
  * made from the setup's wallpaper), so a shared link shows a proper card. People who open it
@@ -12,6 +13,7 @@ require __DIR__ . '/lib.php';
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 
 $name = (string) ($_GET['f'] ?? '');
+if (!preg_match(NAME_RE, $name)) $name = setup_by_ref($name) ?? '';
 $site = (string) cfg('site_url');
 $path = dir_files() . "/$name";
 if (!preg_match(NAME_RE, $name) || !is_file($path)) {
@@ -30,8 +32,9 @@ $title = ($meta['title'] !== '' ? $meta['title'] : ucwords(str_replace('-', ' ',
 $facts = implode(' · ', $meta['facts'] ?? []);
 $desc = trim(($meta['description'] !== '' ? rtrim($meta['description'], '.') . '. ' : '') . ($facts !== '' ? "$facts. " : '')
     . ($isLook ? 'Get the look for Orion Launcher on Android.' : 'Get the whole setup, or just its look, for Orion Launcher on Android.'));
-$target = rtrim($site, '/') . '/view?s=' . rawurlencode($name);
-$self = 'https://' . ($_SERVER['HTTP_HOST'] ?? '') . '/s/' . rawurlencode($name);
+// People go on to the setup's short address on the site; previews name that address too.
+$target = setup_link($name, (string) $meta['title']);
+$self = $target;
 
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: public, max-age=3600');

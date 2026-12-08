@@ -422,6 +422,31 @@ function setup_files(string $dir): array
 
 // ── Share posters ────────────────────────────────────────────────────────────
 
+/**
+ * A setup's short address on the site, "https://orionlauncher.space/s/laughing-joker-53f6eb35":
+ * its title, then the first 8 characters of the file's hash (all the site needs to find it).
+ * Kept in step with setupLink() in src/scripts/communityCache.ts.
+ */
+function setup_link(string $name, string $title = ''): string
+{
+    $root = preg_replace('#/setups/?$#', '', rtrim((string) cfg('site_url'), '/'));
+    if (!preg_match('/^([a-z0-9-]+)--[a-z0-9_.-]+--([a-f0-9]{12})\.(orion|odock)$/', $name, $m)) {
+        return "$root/setups/view?s=" . rawurlencode($name);
+    }
+    $words = $title !== '' ? slugify($title, 48) : $m[1];
+    return "$root/s/$words-" . substr($m[2], 0, 8);
+}
+
+/** The live setup a short address points to ("laughing-joker-53f6eb35" or just "53f6eb35"), or null. */
+function setup_by_ref(string $ref): ?string
+{
+    if (!preg_match('/^(?:[a-z0-9-]*-)?([a-f0-9]{6,12})$/', strtolower($ref), $m)) return null;
+    foreach (setup_files(dir_files()) as $n => $_) {
+        if (preg_match('/--([a-f0-9]{12})\.(orion|odock)$/', $n, $h) && strpos($h[1], $m[1]) === 0) return $n;
+    }
+    return null;
+}
+
 /** The poster file next to a setup: "<base>.poster2.jpg" (2: with the drawn home and drawer). */
 function poster_name(string $setupName): string
 {
