@@ -40,6 +40,14 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
   RewriteRule ^setups/([a-z0-9-]{1,80})/?$ https://api.orionlauncher.space/s/$1 [R=302,L,NC]
+  # On Android, a setup's address opens it in Orion, or Orion's Play Store page when it isn't
+  # installed (open-setup.php answers with an intent naming the app). Add ?web to see the page.
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/open-setup.php -f
+  RewriteCond %{HTTP_USER_AGENT} Android [NC]
+  RewriteCond %{HTTP_USER_AGENT} !(bot|crawler|spider|preview|Lighthouse) [NC]
+  RewriteCond %{QUERY_STRING} !(?:^|&)web(?:[=&]|$)
+  RewriteRule ^(setups|s)/([a-z0-9-]{1,80})/?$ /open-setup.php?p=$1/$2 [L,NC,QSA]
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^setups/([a-z0-9-]{1,80})/?$ /setups/view/index.html [L,NC]
   # The Orion app opens every /setups/<name> link and downloads /downloads/setups/<name>/<name>.orion
