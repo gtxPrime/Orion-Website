@@ -273,6 +273,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         header('Content-Type: application/json');
         echo json_encode(['saved' => $saved]);
         exit;
+    } elseif ($authed && $act === 'clear_shots') {
+        // Forget the drawn home/drawer pictures and share posters, for one setup or all of them:
+        // the panel draws them again from the files on the next visit.
+        $tab = 'setups';
+        $one = (string) ($_POST['name'] ?? '');
+        $gone = 0;
+        foreach ([dir_pending(), dir_files()] as $d) {
+            foreach (setup_files($d) as $n => $_) {
+                if ($one !== '' && $n !== $one) continue;
+                $base = preg_replace('/\.(orion|odock)$/', '', $n);
+                $kill = [poster_name($n)];
+                foreach (SHOT_KINDS as $k) foreach (['webp', 'jpg'] as $ext) $kill[] = "$base.$k.$ext";
+                foreach ($kill as $f) if (is_file("$d/$f") && @unlink("$d/$f")) $gone++;
+            }
+        }
+        $msg = $one !== '' ? "Cleared the pictures for $one. They are drawn again now." : "Cleared $gone cached pictures. Every setup is drawn again as it comes into view.";
     } elseif ($authed && in_array($act, ['approve', 'reject', 'remove'], true)) {
         $tab = 'setups';
         $msg = setup_decide($act, (string) ($_POST['name'] ?? ''));
@@ -681,6 +697,9 @@ if ($authed && isset($_GET['get'])) {
 
   <?php elseif ($tab === 'setups'): ?>
     <?= hero('COMMUNITY', 'Review what', 'people share.', 'Approve to publish on the gallery. Reject deletes the upload for good. Nothing with nudity, hate or someone else\'s private data.') ?>
+    <form method="post" class="row" style="justify-content:flex-end;margin-bottom:12px"><input type="hidden" name="csrf" value="<?= h($csrf) ?>">
+      <button class="ghost" name="act" value="clear_shots" onclick="return confirm('Clear every cached home/drawer picture and share poster? They are drawn again from the files.')">Clear all setup cache</button>
+    </form>
     <?php foreach (['Waiting for review' => [dir_pending(), true, $pendingList, 'pending'], 'Live' => [dir_files(), false, $liveList, 'live']] as $label => [$dir, $pending, $files, $anchor]): ?>
       <div class="card <?= $pending && $files ? 'glow' : '' ?>" id="<?= $anchor ?>">
         <div class="row" style="justify-content:space-between"><h2><?= h($label) ?> <span class="mono"><?= count($files) ?></span></h2>
@@ -732,6 +751,7 @@ if ($authed && isset($_GET['get'])) {
               <?php else: ?>
                 <button class="ghost danger" name="act" value="remove" onclick="return confirm('Take this setup down and delete it?')">Take down</button>
               <?php endif; ?>
+              <button class="ghost" name="act" value="clear_shots">Clear cache &amp; redraw</button>
               <a class="btn ghost" href="<?= h($url) ?>">Download file</a>
             </form>
           </div>
