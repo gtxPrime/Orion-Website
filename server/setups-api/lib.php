@@ -467,7 +467,7 @@ function setup_slugs(): array
 /** A setup's address on the site, "https://orionlauncher.space/setups/tpq351-laughing-joker". */
 function setup_link(string $name): string
 {
-    $root = preg_replace('#/setups/?$#', '', rtrim((string) cfg('site_url'), '/'));
+    $root = preg_replace('#/setups(/.*)?$#', '', rtrim((string) cfg('site_url'), '/'));
     $slug = setup_slugs()[$name] ?? null;
     return $slug !== null ? "$root/setups/$slug" : "$root/setups/view?s=" . rawurlencode($name);
 }
