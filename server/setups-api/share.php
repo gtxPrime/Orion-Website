@@ -51,6 +51,9 @@ $desc = trim(($meta['description'] !== '' ? rtrim($meta['description'], '.') . '
 // People go on to the setup's short address on the site; previews name that address too.
 $target = setup_link($name);
 $self = $target;
+// Served by the site's setup-card.php, this page is already at that address: sending the bot on
+// to it would loop (Telegram follows the refresh and then shows no preview at all).
+$atTarget = strcasecmp((string) ($_SERVER['HTTP_HOST'] ?? ''), (string) parse_url($target, PHP_URL_HOST)) === 0;
 
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: public, max-age=3600');
@@ -83,7 +86,9 @@ header('Referrer-Policy: no-referrer');
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= h($title) ?>">
 <meta name="twitter:description" content="<?= h($desc) ?>">
+<?php if (!$atTarget): ?>
 <meta http-equiv="refresh" content="0; url=<?= h($target) ?>">
+<?php endif; ?>
 <style>body{font:16px system-ui,sans-serif;background:#0b0b0c;color:#f2efe8;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#f56a36}</style>
 </head>
 <body>
