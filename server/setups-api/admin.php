@@ -273,6 +273,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         header('Content-Type: application/json');
         echo json_encode(['saved' => $saved]);
         exit;
+    } elseif ($authed && $act === 'edit_setup') {
+        $tab = 'setups';
+        $msg = setup_edit((string) ($_POST['name'] ?? ''), !empty($_POST['pending']), $_POST);
     } elseif ($authed && $act === 'clear_shots') {
         // Forget the drawn home/drawer pictures and share posters, for one setup or all of them:
         // the panel draws them again from the files on the next visit.
@@ -534,6 +537,11 @@ if ($authed && isset($_GET['get'])) {
   .chip { padding: 6px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); font: 500 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
   .chip.hot { background: var(--accent); border-color: var(--accent); color: #111; } .chip.sky { color: var(--sky); border-color: rgba(143,211,255,.4); }
   .feat .acts { flex-direction: row; min-width: 0; justify-content: flex-start; gap: 10px; }
+  .feat .edit { margin-top: 14px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 12px; }
+  .feat .edit summary { cursor: pointer; font-size: 11px; letter-spacing: .12em; opacity: .75; }
+  .feat .edit-f { display: grid; gap: 10px; margin-top: 12px; }
+  .feat .edit-f label { display: grid; gap: 6px; font-size: 12.5px; }
+  .feat .edit-f textarea { min-height: 72px; }
 
   /* Push preview phone matches */
   .phone { width: 320px; border-radius: 48px; }
@@ -754,6 +762,16 @@ if ($authed && isset($_GET['get'])) {
               <button class="ghost" name="act" value="clear_shots">Clear cache &amp; redraw</button>
               <a class="btn ghost" href="<?= h($url) ?>">Download file</a>
             </form>
+            <details class="edit">
+              <summary class="mono">EDIT INFO</summary>
+              <form method="post" class="edit-f"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="name" value="<?= h($name) ?>"><?php if ($pending): ?><input type="hidden" name="pending" value="1"><?php endif; ?>
+                <label>Title<input type="text" name="title" maxlength="60" required value="<?= h((string) ($l['title'] ?? '')) ?>"></label>
+                <label>Author<input type="text" name="author" maxlength="40" required value="<?= h((string) ($l['author'] ?? '')) ?>"></label>
+                <label>Description<textarea name="description" maxlength="400" rows="3"><?= h((string) ($l['description'] ?? '')) ?></textarea></label>
+                <label>Tags <span class="hint">comma separated, up to 6</span><input type="text" name="tags" value="<?= h(implode(', ', array_filter((array) ($l['tags'] ?? []), 'is_string'))) ?>"></label>
+                <div class="row"><button class="ok" name="act" value="edit_setup">Save info</button><span class="hint">The file keeps its address, so shared links still work.</span></div>
+              </form>
+            </details>
           </div>
         </article></dialog>
         <?php endforeach; ?>

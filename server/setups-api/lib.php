@@ -1165,6 +1165,38 @@ function listing_of(string $path): array
     return $l;
 }
 
+/**
+ * New title/author/description/tags for a setup, written into its listing.json (and into the
+ * .odock made from it, if any). The file keeps its name, so shared links still work.
+ */
+function setup_edit(string $name, bool $pending, array $in): string
+{
+    $dir = $pending ? dir_pending() : dir_files();
+    if (!preg_match(NAME_RE, $name) || !is_file("$dir/$name")) return 'That setup is gone.';
+    $title = clean_text($in['title'] ?? '', 60);
+    $author = slugify(ltrim(clean_text($in['author'] ?? '', 40), '@'), 30);
+    if ($title === '' || $author === '') return 'Title and author are needed.';
+    $tags = array_values(array_unique(array_filter(array_map(fn($t) => clean_text($t, 24), explode(',', (string) ($in['tags'] ?? ''))))));
+    $files = [$name];
+    if (is_file("$dir/" . look_name($name)) && look_name($name) !== $name) $files[] = look_name($name);
+    foreach ($files as $f) {
+        $l = listing_of("$dir/$f");
+        $l['title'] = $title;
+        $l['author'] = $author;
+        $l['description'] = clean_text($in['description'] ?? '', 400);
+        $l['tags'] = array_slice($tags, 0, 6);
+        // Edited on a copy and moved over, so a failed write never leaves a broken file.
+        $tmp = "$dir/.tmp-" . bin2hex(random_bytes(4)) . '.zip';
+        if (!@copy("$dir/$f", $tmp)) return "Couldn't copy $f.";
+        $z = new ZipArchive();
+        if ($z->open($tmp) !== true) { @unlink($tmp); return "Couldn't open $f."; }
+        $z->addFromString('listing.json', encode_json((object) $l));
+        if (!$z->close() || !@rename($tmp, "$dir/$f")) { @unlink($tmp); return "Couldn't save $f."; }
+    }
+    @unlink("$dir/" . poster_name($name));
+    return "Saved the info for “{$title}”.";
+}
+
 /* ---------- Telegram bot: alerts with Approve/Reject, and admin commands ---------- */
 
 /** {token, admins: [user ids], secret} from admin.php → Account → Telegram bot. */
