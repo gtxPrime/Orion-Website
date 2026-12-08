@@ -17,12 +17,23 @@ ErrorDocument 404 /404.html
   # A setup page's address pasted in a chat: link-preview bots don't run the page's script, so
   # they're sent to the setup's share card on the API (its poster, title and details). People
   # get the page as usual.
+  # The card is served right here by setup-card.php (written by the API's Update), so the address
+  # in the preview is the one that was shared: WhatsApp and X drop the picture when the card's
+  # address redirects to another host and back. Without that file, bots go to the API.
+  RewriteCond %{DOCUMENT_ROOT}/setup-card.php -f
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
+  RewriteCond %{QUERY_STRING} (?:^|&)s=([a-z0-9_.-]+\.(?:orion|odock))(?:&|$) [NC]
+  RewriteRule ^setups/view/?$ /setup-card.php?f=%1 [L]
   RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
   RewriteCond %{QUERY_STRING} (?:^|&)s=([a-z0-9_.-]+\.(?:orion|odock))(?:&|$) [NC]
   RewriteRule ^setups/view/?$ https://api.orionlauncher.space/s/%1 [R=302,L,QSD]
 
   # A setup's address, /setups/<name>: bots get its share card on the API, people get the setup
   # page, whose script finds the setup by that name. Real folders (view, submit…) are left alone.
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/setup-card.php -f
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
+  RewriteRule ^setups/([a-z0-9-]{1,80})/?$ /setup-card.php?f=$1 [L,NC,QSD]
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
   RewriteRule ^setups/([a-z0-9-]{1,80})/?$ https://api.orionlauncher.space/s/$1 [R=302,L,NC]
@@ -33,6 +44,9 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^downloads/setups/([a-z0-9-]{1,80})/[a-z0-9-]+\.(orion|odock)$ https://api.orionlauncher.space/d/$1.$2 [R=302,L,NC]
   # The same with /s/<title>-<hash>, the address these setups had first.
+  RewriteCond %{DOCUMENT_ROOT}/setup-card.php -f
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
+  RewriteRule ^s/([a-z0-9-]{6,80})/?$ /setup-card.php?f=$1 [L,NC,QSD]
   RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
   RewriteRule ^s/([a-z0-9-]{6,80})/?$ https://api.orionlauncher.space/s/$1 [R=302,L,NC]
   RewriteRule ^s/([a-z0-9-]{6,80})/?$ /setups/view/index.html [L,NC]

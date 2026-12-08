@@ -1452,6 +1452,33 @@ function notify_admins(string $name): void
     }
 }
 
+/**
+ * Write setup-card.php into the site's folder: it runs this API's share page, so a link-preview
+ * bot gets a setup's card at the setup's own address (orionlauncher.space/setups/<id>-<name>)
+ * with no redirect to the API. Chat apps (WhatsApp, X) drop the picture when the card's address
+ * redirects to another host and back. The site's .htaccess uses it only while it exists.
+ */
+function write_site_card(): void
+{
+    $root = (string) cfg('site_root');
+    if ($root === '' || !is_dir($root)) return;
+    $api = preg_replace('#/files/?$#', '', rtrim((string) cfg('public_base'), '/'));
+    $tpl = <<<'PHP'
+<?php
+// Written by the Orion API (write_site_card): a setup's preview card for link-preview bots.
+$api = __API_DIR__;
+if (!is_file("$api/share.php")) {
+    header('Location: ' . __API_URL__ . rawurlencode((string) ($_GET['f'] ?? '')), true, 302);
+    exit;
+}
+require "$api/share.php";
+
+PHP;
+    $php = strtr($tpl, ['__API_DIR__' => var_export(__DIR__, true), '__API_URL__' => var_export("$api/s/", true)]);
+    $dest = rtrim($root, '/') . '/setup-card.php';
+    if (@file_get_contents($dest) !== $php) @file_put_contents($dest, $php);
+}
+
 /** Pull the latest "hosting" build from GitHub into the API ('api') or the site folder ('site'). */
 function run_update(string $which): string
 {
@@ -1493,6 +1520,7 @@ function run_update(string $which): string
         }
         $inst[$which] = $version + ['at' => date('c')];
         @file_put_contents(dir_data() . '/installed.json', json_encode($inst));
+        write_site_card();
         return $msg;
     } catch (Throwable $e) {
         if ($zipPath !== '') @unlink($zipPath);
