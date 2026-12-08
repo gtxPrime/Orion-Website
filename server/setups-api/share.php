@@ -51,10 +51,22 @@ $pitches = $isLook ? [
     'Give your phone the look of %s in one tap with Orion Launcher, made for beautiful Android home screens.',
     'Like %s? Get this look on your phone in seconds with Orion Launcher for Android.',
     'Make your home screen look like %s. One tap in Orion Launcher and it’s yours.',
+    'The %s look, ready for your phone. Apply it in Orion Launcher and keep your own apps.',
+    'Your apps, the %s style. Orion Launcher puts this look on your Android phone in one tap.',
+    'Bored of your home screen? Try %s, one tap in Orion Launcher.',
+    'Wallpaper, icons, clock and colours of %s, on your phone in one tap with Orion Launcher.',
+    'Restyle your phone with %s. Orion Launcher applies the whole look in seconds.',
 ] : [
     'Get %s on your phone in one tap with Orion Launcher, made for beautiful Android home screens.',
     'Want your phone to look like this? Open %s in Orion Launcher and it’s yours in seconds, wallpaper, icons and all.',
     'Love %s? Orion Launcher sets up this home screen on your Android phone in one tap.',
+    'This is %s, a home screen made with Orion Launcher. Make it yours in one tap.',
+    'Your phone could look like %s by tonight. One tap in Orion Launcher sets it all up.',
+    'Skip hours of tweaking: Orion Launcher sets up %s on your phone in one tap.',
+    'Clock, icons, drawer and wallpaper of %s, on your Android phone in seconds with Orion Launcher.',
+    'Tired of the same old home screen? Get %s with Orion Launcher, the launcher for setups like this.',
+    'Built with Orion Launcher: %s. Tap to put this exact setup on your phone.',
+    'From this screenshot to your phone in one tap: get %s with Orion Launcher.',
 ];
 $desc = sprintf($pitches[crc32($name) % count($pitches)], $plain);
 // People go on to the setup's short address on the site; previews name that address too.
