@@ -492,10 +492,13 @@ function setup_by_ref(string $ref): ?string
     return null;
 }
 
-/** The poster file next to a setup: "<base>.poster2.jpg" (2: with the drawn home and drawer). */
+/**
+ * The poster file next to a setup: "<base>.poster3.jpg" (3: phones nearer the middle, lit
+ * screens). A new number makes every poster again and gives chat apps a new image to fetch.
+ */
 function poster_name(string $setupName): string
 {
-    return preg_replace('/\.(orion|odock)$/', '', $setupName) . '.poster2.jpg';
+    return preg_replace('/\.(orion|odock)$/', '', $setupName) . '.poster3.jpg';
 }
 
 /** title/author/description/tags from a setup's listing.json, plus the facts a card shows. */
@@ -587,7 +590,8 @@ function poster_phone($img, $screen, int $x, int $y, int $w, int $h, float $dim 
         poster_round_rect($img, $x - $i * 2 - 6, $y + $i * 2 + 4, $w + $i * 4, $h + $i * 2, $r + $i * 2, imagecolorallocatealpha($img, 0, 0, 0, 122));
     }
     poster_round_rect($img, $x, $y, $w, $h, $r, hex_color($img, '#050506'));
-    poster_round_rect($img, $x + 1, $y + 1, $w - 2, $h - 2, $r - 1, hex_color($img, '#2A2B30'));
+    // A light rim catches the eye on the dark backdrop.
+    poster_round_rect($img, $x + 1, $y + 1, $w - 2, $h - 2, $r - 1, hex_color($img, '#6A6C74'));
     poster_round_rect($img, $x + 3, $y + 3, $w - 6, $h - 6, $r - 3, hex_color($img, '#050506'));
     $b = max(6, (int) round($w * 0.032));
     $iw = $w - 2 * $b; $ih = $h - 2 * $b; $ir = $r - $b;
@@ -596,6 +600,9 @@ function poster_phone($img, $screen, int $x, int $y, int $w, int $h, float $dim 
     $k = max($iw / $sw0, $ih / $sh0);
     $cw = (int) ceil($iw / $k); $ch = (int) ceil($ih / $k);
     imagecopyresampled($sc, $screen, 0, 0, (int) (($sw0 - $cw) / 2), (int) (($sh0 - $ch) / 2), $iw, $ih, $cw, $ch);
+    // Lift the screen a little so it reads as lit against the darkened backdrop.
+    imagefilter($sc, IMG_FILTER_BRIGHTNESS, 10);
+    imagefilter($sc, IMG_FILTER_CONTRAST, -8);
     if ($dim > 0) imagefilledrectangle($sc, 0, 0, $iw, $ih, imagecolorallocatealpha($sc, 0, 0, 0, (int) round(127 * (1 - $dim))));
     // Round the four corners by painting the frame colour outside each arc.
     $frame = imagecolorallocate($sc, 5, 5, 6);
@@ -614,11 +621,21 @@ function poster_phone($img, $screen, int $x, int $y, int $w, int $h, float $dim 
     imagefilledellipse($img, $x + (int) ($w / 2), $y + $b + (int) round($w * 0.05), (int) round($w * 0.04), (int) round($w * 0.04), hex_color($img, '#050506'));
 }
 
+/** A soft glow of [hex] centred on (cx, cy): stacked faint ellipses, widest first. */
+function poster_glow($img, int $cx, int $cy, int $rw, int $rh, string $hex): void
+{
+    // Many very faint layers, so it fades out with no visible edge and is strongest at the centre.
+    for ($i = 48; $i >= 1; $i--) {
+        $k = sqrt($i / 48);
+        imagefilledellipse($img, $cx, $cy, (int) ($rw * $k), (int) ($rh * $k), hex_color($img, $hex, 125));
+    }
+}
+
 /**
  * A 1200×630 share poster for a setup: the setup's own home screen on a phone, its drawer on a
  * second phone tucked behind (both drawn from the file: see the admin panel and the submit page),
  * over the wallpaper blurred; title, author and what's in it on the left. Without drawn screens
- * the wallpaper stands in for home. Saved as "<base>.poster2.jpg" next to the setup.
+ * the wallpaper stands in for home. Saved as poster_name() next to the setup.
  * Returns the poster's file name, or null when GD can't (no FreeType support).
  */
 function make_poster(string $dir, string $setupName): ?string
@@ -626,6 +643,9 @@ function make_poster(string $dir, string $setupName): ?string
     if (!function_exists('imagecreatefromstring') || !function_exists('imagettftext')) return null;
     $out = "$dir/" . poster_name($setupName);
     if (is_file($out)) return basename($out);
+    // Posters from before (poster.jpg, poster2.jpg) aren't used any more.
+    $base = preg_replace('/\.(orion|odock)$/', '', $setupName);
+    foreach (['.poster.jpg', '.poster2.jpg'] as $old) @unlink("$dir/$base$old");
 
     $z = new ZipArchive();
     if ($z->open("$dir/$setupName") !== true) return null;
@@ -674,13 +694,16 @@ function make_poster(string $dir, string $setupName): ?string
         }
     }
 
-    // The phones: drawer behind and to the right, home in front.
-    $pw = 250; $ph = (int) round($pw * 2.16); $py = (int) (($H - $ph) / 2); $px = 812;
+    // The phones, nearer the middle of the right half: drawer behind and to the right, home in
+    // front, both on a glow of the setup's accent colour so the screens stand out.
+    $pw = 250; $ph = (int) round($pw * 2.16); $py = (int) (($H - $ph) / 2); $px = 752;
+    $fx = $drawer ? $px : $px + 70;
+    if ($front) poster_glow($img, $fx + ($drawer ? 185 : 125), (int) ($H / 2), $drawer ? 760 : 600, 760, $meta['accent'] ?? '#F56A36');
     if ($drawer) {
         $dw = (int) round($pw * 0.9); $dh = (int) round($ph * 0.9);
-        poster_phone($img, $drawer, $px + 150, $py + (int) (($ph - $dh) / 2), $dw, $dh, 0.28);
+        poster_phone($img, $drawer, $px + 150, $py + (int) (($ph - $dh) / 2), $dw, $dh, 0.08);
     }
-    if ($front) poster_phone($img, $front, $drawer ? $px : $px + 70, $py, $pw, $ph);
+    if ($front) poster_phone($img, $front, $fx, $py, $pw, $ph);
     if ($wall) imagedestroy($wall);
     if ($home) imagedestroy($home);
     if ($drawer) imagedestroy($drawer);
