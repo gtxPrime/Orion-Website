@@ -441,7 +441,64 @@ function digit(out: CanvasRenderingContext2D, ch: string, x: number, y: number, 
   else put(layer, 1, [w * 0.06, w * 0.015, shadowC]);
 }
 
+// clockFontScale() in ClockWidget.kt: how much bigger or smaller each clock font is set.
+const CLOCK_FONT_SCALE: Record<string, number> = {
+  WIDE_EXTENDED: 0.74, NEON_OUTLINE: 0.74, BLOCK_SIGNAGE: 0.8, FUTURISTIC: 0.8, GLITCH: 0.9, ROUNDED_GEOMETRIC: 0.9,
+  HEAVY_CONDENSED: 1.15, PIXEL_RETRO: 1.25, COMIC_BANG: 1.05, COMIC_LUCKY: 0.92, PUFFY: 0.92, POSTER: 1.1,
+  TALL_GOTHIC: 1.15, FAT_FACE: 0.95, INSTRUMENT: 1.1,
+};
+
+/**
+ * A depth clock set to one of the app's clock styles (depthClockStyle) rather than a Depth face:
+ * ImmersiveClockFace draws that style at its natural size and scales it to fit the box, kept in
+ * proportion (FitClockBox). Orbit Arcs is drawn as the app does; other styles show their time and
+ * weekday the same way, so the clock sits where and as large as on the phone.
+ */
+function styledDepthClock(g: CanvasRenderingContext2D, s: S, f: Face, style: string, bx: number, by: number, w: number, h: number) {
+  const now = new Date();
+  const hh = bool(s.clockIs24h, false) ? now.getHours() : now.getHours() % 12 || 12;
+  const mm = now.getMinutes(), ss = now.getSeconds();
+  const two = (n: number) => String(n).padStart(2, '0');
+  const time = `${two(hh)}:${two(mm)}`;
+  const day = now.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+  const fs = CLOCK_FONT_SCALE[str(s.clockFont, '')] ?? 1;
+  // The style's own size in dp (OrbitArcsClock: 170 × 170, 4 dp padding top and bottom).
+  const [nw, nh] = style === 'ORBIT_ARCS' ? [170, 170] : [Math.max(120, 30 * fs * 3.4), 62];
+  const k = clamp(Math.min(w / nw, h / nh), 0.1, 6);
+  g.save();
+  g.translate(bx + (w - nw * k) / 2, by + (h - nh * k) / 2);
+  g.scale(k, k);
+  g.shadowColor = 'rgba(0,0,0,0.3)'; g.shadowBlur = 6 * K * k;
+  const cx = nw / 2, cy = nh / 2;
+  if (style === 'ORBIT_ARCS') {
+    // Hour, minute and second rings, outside in: a faint full track, then the arc so far from 12.
+    const rings: [number, number][] = [[(now.getHours() % 12 + mm / 60) / 12, 10], [(mm + ss / 60) / 60, 7], [ss / 60, 4]];
+    let inset = 6;
+    const side = nh - 8;
+    rings.forEach(([frac, sw], i) => {
+      const r = (side - inset * 2) / 2;
+      g.lineWidth = sw;
+      g.strokeStyle = css(f.c1, 0.14); g.lineCap = 'butt';
+      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = css(f.c1, 1 - i * 0.25); g.lineCap = 'round';
+      g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(frac, 0.005)); g.stroke();
+      inset += sw + 6;
+    });
+  }
+  g.textAlign = 'center';
+  g.fillStyle = css(f.c1);
+  g.font = `${weightOf(f.font, 700)} ${30 * fs}px ${f.font.family}`;
+  g.fillText(time, cx, cy + 6);
+  g.font = `600 10px ${UI}`;
+  (g as Ctx).letterSpacing = '2px';
+  g.fillStyle = css(f.c1, 0.6);
+  g.fillText(day, cx, cy + 24);
+  g.restore();
+}
+
 function depthClock(g: CanvasRenderingContext2D, s: S, f: Face, bx: number, by: number, w: number, h: number, fit: number[] | null = null) {
+  const style = typeof s.depthClockStyle === 'string' ? s.depthClockStyle : '';
+  if (style) { styledDepthClock(g, s, f, style, bx, by, w, h); return; }
   const face = str(s.depthClockFace, 'TOWER');
   const now = new Date();
   let hh = now.getHours();
@@ -678,6 +735,43 @@ function glassPill(g: CanvasRenderingContext2D, wall: HTMLCanvasElement, x: numb
   return light;
 }
 
+/**
+ * The search bar's own look when the file says it's filled (SearchBarLook.kt): Default dark,
+ * a custom colour, or Material You. Every surface that matches the search bar wears it: the home
+ * bar, the drawer's bar and menu button, and the tab bar. Null for glass, and for files from
+ * before the setting, which keep the frosted look.
+ */
+interface BarLook { fill: string; border: string; ink: string; light: boolean }
+function barLook(s: S, accent: string): BarLook | null {
+  if (s.searchBarGlass !== false && !(bool(s.useDynamicColor, false))) return null;
+  const kind = bool(s.useDynamicColor, false) ? 'MATERIAL_YOU' : str(s.searchBarFill, 'DEFAULT');
+  let rgb: RGB = [28, 28, 36], a = 0.96;
+  if (kind === 'CUSTOM' && typeof s.searchBarFillColor === 'number') {
+    const v = s.searchBarFillColor >>> 0;
+    rgb = [(v >>> 16) & 255, (v >>> 8) & 255, v & 255]; a = ((v >>> 24) & 255) / 255;
+  } else if (kind === 'MATERIAL_YOU') {
+    // surfaceContainerHigh of a dark scheme: a deep neutral tinted with the wallpaper's colour.
+    rgb = mix(hexRgb(accent), [22, 22, 26], 0.8); a = 0.97;
+  }
+  // contentOn(): white or black, whichever reads on the fill (WCAG, opacity counted).
+  const lin = (c: number) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const L = (0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2])) * a + 0.04 * (1 - a);
+  const light = L > 0.18;
+  const ink = light ? 'rgb(0,0,0)' : 'rgb(255,255,255)';
+  return { fill: css(rgb, a), border: kind === 'CUSTOM' ? (light ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.12)') : 'rgba(255,255,255,0.16)', ink, light };
+}
+
+/** A bar in [look]: its fill and hairline. Returns whether its content is drawn dark. */
+function filledBar(g: CanvasRenderingContext2D, look: BarLook, x: number, y: number, w: number, h: number, r: number): boolean {
+  g.save();
+  g.fillStyle = look.fill;
+  g.beginPath(); g.roundRect(x, y, w, h, r); g.fill();
+  g.strokeStyle = look.border; g.lineWidth = 0.6;
+  g.beginPath(); g.roundRect(x + 0.3, y + 0.3, w - 0.6, h - 0.6, r); g.stroke();
+  g.restore();
+  return look.light;
+}
+
 function magnifier(g: CanvasRenderingContext2D, cx: number, cy: number, size: number, color: string) {
   g.save();
   g.strokeStyle = color; g.lineWidth = size * 0.11; g.lineCap = 'round';
@@ -826,6 +920,8 @@ export async function renderSetupScreens(
     hg.restore();
   }
 
+  const bar = barLook(s, accent);
+
   // Widgets in their saved cells (the grid fills the screen under the status bar).
   // HomePageGrid: 3–12 columns and rows.
   const cols = clamp(Math.round(num(s.gridColumns, 5)), 3, 12);
@@ -836,7 +932,7 @@ export async function renderSetupScreens(
     const x = (sc / 2) * cellW, y = statusH + (sr / 2) * cellH, w = wd.spanCols * cellW, h = wd.spanRows * cellH;
     if (/SearchBar/i.test(wd.provider)) {
       const ph = Math.min(h * 0.63, 56), px = x + 9, pw = w - 18, py = y + (h - ph) / 2;
-      const lightUnder = glassPill(hg, wallC, px, py, pw, ph, ph / 2);
+      const lightUnder = bar ? filledBar(hg, bar, px, py, pw, ph, ph / 2) : glassPill(hg, wallC, px, py, pw, ph, ph / 2);
       const inkC = lightUnder ? 'rgba(20,20,22,0.82)' : 'rgba(255,255,255,0.9)';
       magnifier(hg, px + 29, py + ph / 2, 19, inkC);
       hg.save();
@@ -879,6 +975,9 @@ export async function renderSetupScreens(
   const inkSoft = light ? 'rgba(26,26,29,0.5)' : 'rgba(255,255,255,0.45)';
   const veil = light ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.09)';
   const acc = hexRgb(accent);
+  // Tab bars wear the search bar's look; their content is drawn to read on it.
+  const tabLight = bar ? bar.light : light;
+  const tabInk = bar ? bar.ink : ink;
 
   // Tabs only as the file has them (a .odock carries none, so it shows no bar); the bar shows
   // with two or more, as in the app. Geometry from AppDrawerScreen (OrionTabBar / OrionVerticalTabBar).
@@ -900,7 +999,7 @@ export async function renderSetupScreens(
       // A band down the whole edge in the search bar's fill, its inner corners curved.
       const rx = onLeft ? 0 : SCREEN_W - 64;
       const curve = clamp(num(s.drawerTabCardCurve, 0.7), 0, 1) * 28;
-      dg.fillStyle = veil;
+      dg.fillStyle = bar ? bar.fill : veil;
       dg.beginPath();
       dg.roundRect(rx, 0, 64, SCREEN_H, onLeft ? [0, curve, curve, 0] : [curve, 0, 0, curve]);
       dg.fill();
@@ -921,7 +1020,7 @@ export async function renderSetupScreens(
     shownTabs.forEach((t, i) => {
       const cy = colTop + (i + 0.5) * slot;
       const on = i === 0;
-      const col = on ? (edge ? ink : css(acc)) : (light ? 'rgba(26,26,29,0.4)' : 'rgba(255,255,255,0.4)');
+      const col = on ? (edge ? tabInk : css(acc)) : (tabLight ? 'rgba(26,26,29,0.4)' : 'rgba(255,255,255,0.4)');
       drawTabIcon(dg, t.iconName || 'apps', colX + colW / 2, cy - 6, 22, col);
       dg.save();
       dg.font = `${on ? 700 : 500} 9px ${UI}`;
@@ -931,7 +1030,7 @@ export async function renderSetupScreens(
       dg.restore();
       if (on && edge) {
         // The selection bar on the cell's edge facing the apps.
-        dg.fillStyle = ink;
+        dg.fillStyle = tabInk;
         const bxp = onLeft ? colX + colW - 7 : colX + 4;
         dg.beginPath(); dg.roundRect(bxp, cy - 18, 3, 36, onLeft ? [1.5, 0, 0, 1.5] : [0, 1.5, 1.5, 0]); dg.fill();
       }
@@ -948,21 +1047,23 @@ export async function renderSetupScreens(
     const sx = left + 14.6, sw = right - 64.5 - sx;
     const pill = (x: number, w: number, h = sh) => {
       const y = sy + (sh - h) / 2;
+      if (bar) { filledBar(dg, bar, x, y, w, h, h / 2); return; }
       dg.fillStyle = light ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.06)';
       dg.beginPath(); dg.roundRect(x, y, w, h, h / 2); dg.fill();
       dg.strokeStyle = light ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.28)'; dg.lineWidth = 1.1;
       dg.beginPath(); dg.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, h / 2); dg.stroke();
     };
+    const pl = bar ? bar.light : light;
     pill(sx, sw);
-    magnifier(dg, sx + 26, sy + sh / 2, 18, light ? 'rgba(26,26,29,0.8)' : 'rgba(255,255,255,0.9)');
+    magnifier(dg, sx + 26, sy + sh / 2, 18, pl ? 'rgba(26,26,29,0.8)' : 'rgba(255,255,255,0.9)');
     dg.save();
     dg.font = `400 15px ${UI}`; dg.textBaseline = 'middle';
-    dg.fillStyle = light ? 'rgba(26,26,29,0.5)' : 'rgba(255,255,255,0.6)';
+    dg.fillStyle = pl ? 'rgba(26,26,29,0.5)' : 'rgba(255,255,255,0.6)';
     dg.fillText(ellipsize(dg, str(s.searchBarHintText, 'Search apps, contacts, calculate…'), sw - 60), sx + 46, sy + sh / 2 + 0.5);
     dg.restore();
     const mx = right - 12.3 - 43.7;
     pill(mx, 43.7, 43.7);
-    dg.fillStyle = light ? 'rgba(26,26,29,0.8)' : 'rgba(255,255,255,0.9)';
+    dg.fillStyle = pl ? 'rgba(26,26,29,0.8)' : 'rgba(255,255,255,0.9)';
     for (let k = -1; k <= 1; k++) { dg.beginPath(); dg.arc(mx + 21.85, sy + sh / 2 + k * 5.5, 1.7, 0, 7); dg.fill(); }
   }
 
@@ -979,15 +1080,18 @@ export async function renderSetupScreens(
     const bx = edge ? 0 : 14, bw = edge ? SCREEN_W : SCREEN_W - 28;
     const by = top ? (searchOn && !searchBottom ? sy + sh + 10 : statusH + 12) : SCREEN_H - 16 - barH - (searchOn && searchBottom ? sh + 12 : 0);
     if (edge) {
-      dg.fillStyle = veil;
+      dg.fillStyle = bar ? bar.fill : veil;
       if (top) dg.fillRect(0, 0, SCREEN_W, by + barH); else dg.fillRect(0, by, SCREEN_W, SCREEN_H - by);
       dg.fillStyle = light ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.22)';
       dg.fillRect(0, top ? by + barH - 0.75 : by, SCREEN_W, 0.75);
     } else {
+      if (bar) filledBar(dg, bar, bx, by, bw, barH, barH / 2);
+      else {
       dg.fillStyle = light ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.06)';
       dg.beginPath(); dg.roundRect(bx, by, bw, barH, barH / 2); dg.fill();
       dg.strokeStyle = light ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.28)'; dg.lineWidth = 1.1;
       dg.beginPath(); dg.roundRect(bx + 0.5, by + 0.5, bw - 1, barH - 1, barH / 2); dg.stroke();
+      }
     }
     // Tabs share the width evenly up to five; past that each is 76 dp and the row scrolls.
     const inner = edge ? 0 : 6;
@@ -997,14 +1101,14 @@ export async function renderSetupScreens(
     shownTabs.forEach((t, i) => {
       const cx = bx + inner + itemW * (i + 0.5);
       const on = i === 0;
-      const col = on ? (edge ? ink : css(acc)) : (light ? 'rgba(26,26,29,0.5)' : 'rgba(255,255,255,0.5)');
+      const col = on ? (edge ? tabInk : css(acc)) : (tabLight ? 'rgba(26,26,29,0.5)' : 'rgba(255,255,255,0.5)');
       dg.save();
       dg.textAlign = 'center'; dg.textBaseline = 'middle'; dg.fillStyle = col;
       if (edge) {
         drawTabIcon(dg, t.iconName || 'apps', cx, by + 11 + 10.5, 21, col);
         dg.font = `${on ? 700 : 500} 9.5px ${UI}`; (dg as Ctx).letterSpacing = '0.5px';
         dg.fillText(ellipsize(dg, tabLabel(t), itemW - 8), cx, by + 11 + 21 + 3 + 5.5);
-        if (on) { dg.fillStyle = ink; dg.beginPath(); dg.roundRect(cx - 14, top ? by + barH - 3 : by, 28, 3, 1.5); dg.fill(); }
+        if (on) { dg.fillStyle = tabInk; dg.beginPath(); dg.roundRect(cx - 14, top ? by + barH - 3 : by, 28, 3, 1.5); dg.fill(); }
       } else if (few) {
         dg.font = `${on ? 700 : 500} 11.5px ${UI}`; (dg as Ctx).letterSpacing = '0.8px';
         const label = ellipsize(dg, tabLabel(t), itemW - 34);
