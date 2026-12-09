@@ -623,14 +623,36 @@ function poster_phone($img, $screen, int $x, int $y, int $w, int $h, float $dim 
     imagefilledellipse($img, $x + (int) ($w / 2), $y + $b + (int) round($w * 0.05), (int) round($w * 0.04), (int) round($w * 0.04), hex_color($img, '#050506'));
 }
 
-/** A soft glow of [hex] centred on (cx, cy): stacked faint ellipses, widest first. */
-function poster_glow($img, int $cx, int $cy, int $rw, int $rh, string $hex): void
+/**
+ * A soft glow of [hex] centred on (cx, cy), [rw]×[rh] across: a gaussian falloff worked out on a
+ * small grid and scaled up smooth, so it melts into the backdrop with no rings or edge.
+ */
+function poster_glow($img, int $cx, int $cy, int $rw, int $rh, string $hex, float $strength = 0.55): void
 {
-    // Many very faint layers, so it fades out with no visible edge and is strongest at the centre.
-    for ($i = 48; $i >= 1; $i--) {
-        $k = sqrt($i / 48);
-        imagefilledellipse($img, $cx, $cy, (int) ($rw * $k), (int) ($rh * $k), hex_color($img, $hex, 125));
+    $W = imagesx($img); $H = imagesy($img);
+    $gw = 160; $gh = (int) max(1, round($gw * $H / $W));
+    $hex = ltrim($hex, '#');
+    [$r, $g, $b] = [hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2))];
+    $small = imagecreatetruecolor($gw, $gh);
+    imagealphablending($small, false);
+    imagesavealpha($small, true);
+    $sx = $gw / $W; $sy = $gh / $H;
+    for ($y = 0; $y < $gh; $y++) {
+        $dy = (($y + 0.5) / $sy - $cy) / ($rh / 2);
+        for ($x = 0; $x < $gw; $x++) {
+            $dx = (($x + 0.5) / $sx - $cx) / ($rw / 2);
+            $a = $strength * exp(-2.2 * ($dx * $dx + $dy * $dy));
+            imagesetpixel($small, $x, $y, imagecolorallocatealpha($small, $r, $g, $b, 127 - (int) round(127 * $a)));
+        }
     }
+    $big = imagecreatetruecolor($W, $H);
+    imagealphablending($big, false);
+    imagesavealpha($big, true);
+    imagecopyresampled($big, $small, 0, 0, 0, 0, $W, $H, $gw, $gh);
+    imagedestroy($small);
+    imagealphablending($img, true);
+    imagecopy($img, $big, 0, 0, 0, 0, $W, $H);
+    imagedestroy($big);
 }
 
 /**
@@ -702,7 +724,7 @@ function make_poster(string $dir, string $setupName): ?string
     // home in front, the drawer tucked behind to its right, both on a glow of the accent colour.
     $pw = 256; $ph = (int) round($pw * 2.16); $py = (int) (($H - $ph) / 2);
     $fx = $drawer ? 600 - 192 : 600 - (int) ($pw / 2);
-    if ($front) poster_glow($img, 600, (int) ($H / 2), 720, 760, $meta['accent'] ?? '#F56A36');
+    if ($front) poster_glow($img, 600, (int) ($H / 2), 900, 820, $meta['accent'] ?? '#F56A36');
     if ($drawer) {
         $dw = (int) round($pw * 0.9); $dh = (int) round($ph * 0.9);
         poster_phone($img, $drawer, $fx + 154, $py + (int) (($ph - $dh) / 2), $dw, $dh, 0.08);
