@@ -579,16 +579,14 @@ function poster_round_rect($img, int $x, int $y, int $w, int $h, int $r, $col): 
 }
 
 /**
- * A phone on the poster: a soft shadow, a dark frame and [screen] cover-fit inside it with all
+ * A phone on the poster: a dark frame with a light rim and [screen] cover-fit inside it with all
  * four corners rounded. [dim] (0–1) darkens the screen, for a phone laid behind another.
  */
 function poster_phone($img, $screen, int $x, int $y, int $w, int $h, float $dim = 0.0): void
 {
     $r = (int) round($w * 0.15);
-    // Shadow: wide, faint layers down and to the left, under the frame.
-    for ($i = 14; $i >= 1; $i--) {
-        poster_round_rect($img, $x - $i * 2 - 6, $y + $i * 2 + 4, $w + $i * 4, $h + $i * 2, $r + $i * 2, imagecolorallocatealpha($img, 0, 0, 0, 122));
-    }
+    // No drop shadow: the poster's glow sets the phones apart, and GD's stacked shadow layers
+    // showed as hard steps on it.
     poster_round_rect($img, $x, $y, $w, $h, $r, hex_color($img, '#050506'));
     // A light rim catches the eye on the dark backdrop.
     poster_round_rect($img, $x + 1, $y + 1, $w - 2, $h - 2, $r - 1, hex_color($img, '#6A6C74'));
@@ -604,8 +602,11 @@ function poster_phone($img, $screen, int $x, int $y, int $w, int $h, float $dim 
     imagefilter($sc, IMG_FILTER_BRIGHTNESS, 10);
     imagefilter($sc, IMG_FILTER_CONTRAST, -8);
     if ($dim > 0) imagefilledrectangle($sc, 0, 0, $iw, $ih, imagecolorallocatealpha($sc, 0, 0, 0, (int) round(127 * (1 - $dim))));
-    // Round the four corners by painting the frame colour outside each arc.
-    $frame = imagecolorallocate($sc, 5, 5, 6);
+    // Round the four corners: clear the pixels outside each arc, so whatever is behind (the
+    // frame, the glow) shows there rather than a square corner.
+    imagealphablending($sc, false);
+    imagesavealpha($sc, true);
+    $frame = imagecolorallocatealpha($sc, 0, 0, 0, 127);
     for ($yy = 0; $yy < $ir; $yy++) {
         for ($xx = 0; $xx < $ir; $xx++) {
             $dx = $ir - $xx - 0.5; $dy = $ir - $yy - 0.5;
@@ -615,6 +616,7 @@ function poster_phone($img, $screen, int $x, int $y, int $w, int $h, float $dim 
             }
         }
     }
+    imagealphablending($img, true);
     imagecopy($img, $sc, $x + $b, $y + $b, 0, 0, $iw, $ih);
     imagedestroy($sc);
     // The camera hole.
@@ -689,19 +691,21 @@ function make_poster(string $dir, string $setupName): ?string
         imagecopyresampled($img, $small, 0, 0, 0, 0, $W, $H, imagesx($small), imagesy($small));
         imagedestroy($small);
         imagefilledrectangle($img, 0, 0, $W, $H, imagecolorallocatealpha($img, 8, 8, 10, 40));
-        for ($x = 0; $x < 760; $x += 8) {
-            imagefilledrectangle($img, $x, 0, $x + 7, $H, imagecolorallocatealpha($img, 8, 8, 10, (int) (60 + 67 * $x / 760)));
+        // Darker towards both sides, where the text sits; the phones stay in the light.
+        for ($x = 0; $x < $W; $x += 8) {
+            $d = min(1, abs($x + 4 - $W / 2) / 330);
+            imagefilledrectangle($img, $x, 0, $x + 7, $H, imagecolorallocatealpha($img, 8, 8, 10, (int) (127 - 70 * $d)));
         }
     }
 
-    // The phones, nearer the middle of the right half: drawer behind and to the right, home in
-    // front, both on a glow of the setup's accent colour so the screens stand out.
-    $pw = 250; $ph = (int) round($pw * 2.16); $py = (int) (($H - $ph) / 2); $px = 752;
-    $fx = $drawer ? $px : $px + 70;
-    if ($front) poster_glow($img, $fx + ($drawer ? 185 : 125), (int) ($H / 2), $drawer ? 760 : 600, 760, $meta['accent'] ?? '#F56A36');
+    // The phones in the middle, where a glance lands and where chat apps crop small previews:
+    // home in front, the drawer tucked behind to its right, both on a glow of the accent colour.
+    $pw = 256; $ph = (int) round($pw * 2.16); $py = (int) (($H - $ph) / 2);
+    $fx = $drawer ? 600 - 192 : 600 - (int) ($pw / 2);
+    if ($front) poster_glow($img, 600, (int) ($H / 2), 720, 760, $meta['accent'] ?? '#F56A36');
     if ($drawer) {
         $dw = (int) round($pw * 0.9); $dh = (int) round($ph * 0.9);
-        poster_phone($img, $drawer, $px + 150, $py + (int) (($ph - $dh) / 2), $dw, $dh, 0.08);
+        poster_phone($img, $drawer, $fx + 154, $py + (int) (($ph - $dh) / 2), $dw, $dh, 0.08);
     }
     if ($front) poster_phone($img, $front, $fx, $py, $pw, $ph);
     if ($wall) imagedestroy($wall);
@@ -715,28 +719,42 @@ function make_poster(string $dir, string $setupName): ?string
     $dim = hex_color($img, '#C9C6BE');
     $mute = hex_color($img, '#8E8B84');
     $accent = hex_color($img, $meta['accent'] ?? '#F56A36');
-    $L = 72; $maxW = 640;
+    $L = 60; $leftW = 318;          // left column: what it is and who made it
+    $R = 836; $rightW = 310;        // right column: what's in it
 
     // GD sizes are points at 96 dpi: 1 pt = 1.33 px.
-    $kicker = ($meta['kind'] ?? 'orion') === 'odock' ? 'ORION LOOK  ·  .ODOCK' : 'ORION SETUP  ·  .ORION';
+    $kicker = ($meta['kind'] ?? 'orion') === 'odock' ? 'ORION LOOK' : 'ORION SETUP';
     imagefilledellipse($img, $L + 6, 86, 12, 12, $accent);
     imagettftext($img, 12.5, 0, $L + 24, 93, $dim, $mono, $kicker);
 
+    // The title, as large as fits in up to three lines.
     $title = $meta['title'] !== '' ? $meta['title'] : ucwords(str_replace('-', ' ', explode('--', $setupName)[0]));
-    $lines = wrap_text($display, 48, $title, $maxW, 2);
-    $y = 190;
-    foreach ($lines as $line) { imagettftext($img, 48, 0, $L - 2, $y, $white, $display, $line); $y += 74; }
-
-    if (($meta['author'] ?? '') !== '') { imagettftext($img, 17, 0, $L, $y - 18, $accent, $mono, '@' . $meta['author']); $y += 22; }
-    // A hairline, then what's in it, one per line.
-    imagefilledrectangle($img, $L, $y, $L + 56, $y + 2, $accent);
-    $y += 48;
-    foreach (array_slice($meta['facts'] ?? [], 0, 4) as $i => $fact) {
-        imagefilledellipse($img, $L + 7, $y + $i * 42 - 8, 9, 9, $accent);
-        imagettftext($img, 18, 0, $L + 26, $y + $i * 42, $dim, $text, fit_text($text, 18, $fact, $maxW - 30));
+    $size = 42;
+    while ($size > 26 && count(wrap_text($display, $size, $title, $leftW, 4)) > 3) $size -= 2;
+    $lines = wrap_text($display, $size, $title, $leftW, 3);
+    $lh = (int) round($size * 1.5);
+    $y = 150 + $lh - 10;
+    foreach ($lines as $line) { imagettftext($img, $size, 0, $L - 2, $y, $white, $display, $line); $y += $lh; }
+    if (($meta['author'] ?? '') !== '') {
+        imagettftext($img, 16, 0, $L, $y - 14, $accent, $mono, fit_text($mono, 16, '@' . $meta['author'], $leftW));
     }
 
-    imagettftext($img, 12, 0, $L, 574, $mute, $mono, 'FREE  ·  OPENS STRAIGHT IN ORION LAUNCHER');
+    imagettftext($img, 11.5, 0, $L, 560, $mute, $mono, 'FREE  ·  FOR ANDROID');
+    imagettftext($img, 11.5, 0, $L, 582, $mute, $mono, 'OPENS IN ORION LAUNCHER');
+
+    // What's in it, one per line, centred on the right.
+    $facts = array_slice($meta['facts'] ?? [], 0, 4);
+    if ($facts) {
+        $step = 46;
+        $y = (int) ($H / 2 - (count($facts) * $step) / 2) + 24;
+        imagettftext($img, 11.5, 0, $R, $y - 34, $mute, $mono, "WHAT'S IN IT");
+        imagefilledrectangle($img, $R, $y - 22, $R + 44, $y - 20, $accent);
+        foreach ($facts as $i => $fact) {
+            imagefilledellipse($img, $R + 6, $y + 12 + $i * $step - 8, 9, 9, $accent);
+            imagettftext($img, 17, 0, $R + 24, $y + 12 + $i * $step, $dim, $text, fit_text($text, 17, $fact, $rightW - 24));
+        }
+    }
+
     $ok = imagejpeg($img, $out, 88);
     imagedestroy($img);
     if ($ok) @chmod($out, 0644);
