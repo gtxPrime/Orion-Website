@@ -698,7 +698,7 @@ import SharePanel from '../../components/SharePanel.astro';
       fillSharePanel(q('[data-share-panel]'), {
         url: setupLink(f),
         title: `${title} by @${author} · Orion ${isLook ? 'look' : 'setup'}`,
-        text: `${title} by @${author}: ${isLook ? 'an Orion look (wallpaper, clock, colours)' : 'an Orion Launcher setup. Whole setup or just the look'}.`,
+        text: sharePitch(f.n, title, author, isLook),
         image: fileUrl(list, f.n.replace(/\.(orion|odock)$/, '.poster3.jpg')),
         appUrl: shareUrl(f.n),
       });
@@ -721,6 +721,31 @@ import SharePanel from '../../components/SharePanel.astro';
         } catch {}
       };
     };
+
+    // What a share to X (or the phone's share sheet) says: one line selling Orion, picked by the
+    // setup so each keeps its own, then who made it (no @: their handle here
+    // may be someone else's on X) and a few tags. The link is added after it.
+    function sharePitch(name: string, title: string, author: string, isLook: boolean): string {
+      const lines = isLook ? [
+        `Gave my phone the ${title} look in one tap with Orion Launcher 🎨`,
+        `${title}: a whole new look for your home screen, one tap in Orion Launcher.`,
+        `Wallpaper, clock and colours of ${title}, on your phone in seconds with Orion Launcher.`,
+        `Bored of your home screen? Try the ${title} look in Orion Launcher.`,
+      ] : [
+        `My phone, but make it ${title} ✨ One tap to get this setup in Orion Launcher.`,
+        `${title} for Android: wallpaper, clock, icons and drawer, set up in one tap with Orion Launcher.`,
+        `Skip hours of tweaking. Orion Launcher sets up ${title} on your phone in one tap.`,
+        `This home screen is ${title}, made with Orion Launcher. Make it yours in one tap.`,
+        `From screenshot to your phone in one tap: ${title} for Orion Launcher.`,
+        `Turned my phone into ${title}. Get the exact setup in Orion Launcher.`,
+      ];
+      let h = 0;
+      for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+      return `${lines[h % lines.length]}
+Setup by ${author}
+
+#Orion #AndroidCustomization #homescreen`;
+    }
 
     // Instant cached pass
     try {
