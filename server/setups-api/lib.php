@@ -1339,6 +1339,48 @@ function setup_edit(string $name, bool $pending, array $in): string
     return "Saved the info for “{$title}”.";
 }
 
+/**
+ * A new .orion / .odock in place of a setup's file: checked and cleaned like an upload, with the
+ * setup's own listing.json (title, info, address name, upload time) put back in. The file keeps
+ * its name and date, so its link, ID and place in the list stay; the drawn pictures, the poster
+ * and the .odock made from it are made again.
+ */
+function setup_replace(string $name, bool $pending, ?array $f): string
+{
+    $dir = $pending ? dir_pending() : dir_files();
+    if (!preg_match(NAME_RE, $name) || !is_file("$dir/$name")) return 'That setup is gone.';
+    if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file((string) $f['tmp_name'])) {
+        return in_array($f['error'] ?? 0, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 'That file is too large.' : 'No file received.';
+    }
+    if ((int) $f['size'] > (int) (cfg('max_setup_bytes') ?: 10 * 1024 * 1024)) return 'That file is too large (10 MB at most).';
+    $want = substr($name, -6) === '.odock' ? 'odock' : 'orion';
+    $tmp = "$dir/.tmp-" . bin2hex(random_bytes(4)) . ".$want";
+    try {
+        $kind = rebuild_setup((string) $f['tmp_name'], $tmp, listing_of("$dir/$name"));
+    } catch (RuntimeException $e) {
+        @unlink($tmp);
+        return 'Not replaced: ' . $e->getMessage();
+    }
+    if ($kind !== $want) { @unlink($tmp); return "Not replaced: that is a .$kind; this setup is a .$want."; }
+    $kept = (int) @filemtime("$dir/$name");
+    if (!@rename($tmp, "$dir/$name")) { @unlink($tmp); return "Couldn't save the new file."; }
+    @chmod("$dir/$name", 0644);
+    if ($kept) @touch("$dir/$name", $kept);
+    // What was drawn from the old file goes; it's drawn again from the new one.
+    $base = preg_replace('/\.(orion|odock)$/', '', $name);
+    foreach (glob("$dir/" . glob_escape($base) . '.poster*.jpg') ?: [] as $old) @unlink($old);
+    foreach (SHOT_KINDS as $k) foreach (['webp', 'jpg'] as $e) @unlink("$dir/$base.$k.$e");
+    // Telegram remembers files by name and date: forget this one so the new file is sent.
+    $ids = data_read('tg-files.json');
+    foreach (array_keys($ids) as $k) if (strpos($k, "$name@") === 0 || strpos($k, look_name($name) . '@') === 0) unset($ids[$k]);
+    data_write('tg-files.json', $ids);
+    if (!$pending && $want === 'orion' && is_file("$dir/" . look_name($name))) make_look_odock($dir, $name);
+    return 'Replaced the file. Its link and info are the same; the pictures are drawn again now.';
+}
+
+/** [s] with glob()'s special characters escaped. */
+function glob_escape(string $s): string { return preg_replace('/[*?\[\]]/', '[$0]', $s); }
+
 /* ---------- Telegram bot: alerts with Approve/Reject, and admin commands ---------- */
 
 /** {token, admins: [user ids], secret} from admin.php → Account → Telegram bot. */

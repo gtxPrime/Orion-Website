@@ -273,6 +273,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         header('Content-Type: application/json');
         echo json_encode(['saved' => $saved]);
         exit;
+    } elseif ($authed && $act === 'replace_file') {
+        $tab = 'setups';
+        $msg = setup_replace((string) ($_POST['name'] ?? ''), !empty($_POST['pending']), $_FILES['setup'] ?? null);
     } elseif ($authed && $act === 'edit_setup') {
         $tab = 'setups';
         $msg = setup_edit((string) ($_POST['name'] ?? ''), !empty($_POST['pending']), $_POST);
@@ -303,6 +306,20 @@ if ($authed && isset($_GET['poll'])) {
     header('Content-Type: application/json');
     $p = setup_files(dir_pending());
     echo json_encode(['pending' => count($p), 'newest' => $p ? max(array_column($p, 1)) : 0]);
+    exit;
+}
+
+// A setup's share poster (the picture chat apps show for its link), made if it isn't yet:
+// shown in its window, copied from there, or downloaded with &dl=1.
+if ($authed && isset($_GET['poster'])) {
+    $name = (string) $_GET['poster'];
+    $dir = !empty($_GET['pending']) ? dir_pending() : dir_files();
+    $poster = preg_match(NAME_RE, $name) && is_file("$dir/$name") ? make_poster($dir, $name) : null;
+    if (!$poster || !is_file("$dir/$poster")) { http_response_code(404); exit; }
+    header('Content-Type: image/jpeg');
+    header('Cache-Control: private, no-cache');
+    if (!empty($_GET['dl'])) header('Content-Disposition: attachment; filename="' . preg_replace('/\.poster\d*\.jpg$/', '', $poster) . '-preview.jpg"');
+    readfile("$dir/$poster");
     exit;
 }
 
@@ -537,6 +554,7 @@ if ($authed && isset($_GET['get'])) {
   .chip { padding: 6px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); font: 500 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
   .chip.hot { background: var(--accent); border-color: var(--accent); color: #111; } .chip.sky { color: var(--sky); border-color: rgba(143,211,255,.4); }
   .feat .acts { flex-direction: row; min-width: 0; justify-content: flex-start; gap: 10px; }
+  .feat .edit .poster { width: 100%; height: auto; border-radius: 10px; display: block; background: #111; aspect-ratio: 1200 / 630; }
   .feat .edit { margin-top: 14px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 12px; }
   .feat .edit summary { cursor: pointer; font-size: 11px; letter-spacing: .12em; opacity: .75; }
   .feat .edit-f { display: grid; gap: 10px; margin-top: 12px; }
@@ -764,6 +782,21 @@ if ($authed && isset($_GET['get'])) {
               <button class="ghost" name="act" value="clear_shots">Clear cache &amp; redraw</button>
               <a class="btn ghost" href="<?= h($url) ?>">Download file</a>
             </form>
+            <?php $posterUrl = 'admin.php?poster=' . rawurlencode($name) . ($pending ? '&pending=1' : ''); ?>
+            <details class="edit" data-poster>
+              <summary class="mono">SHARE PREVIEW</summary>
+              <div class="edit-f">
+                <img class="poster" data-src="<?= h($posterUrl) ?>" alt="Share preview of <?= h((string) ($l['title'] ?? $name)) ?>" width="1200" height="630">
+                <div class="row"><button type="button" class="ok" data-copy-poster>Copy image</button><a class="btn ghost" href="<?= h($posterUrl) ?>&amp;dl=1">Download</a><span class="hint" data-poster-note>The picture chat apps show for its link.</span></div>
+              </div>
+            </details>
+            <details class="edit">
+              <summary class="mono">REPLACE FILE</summary>
+              <form method="post" enctype="multipart/form-data" class="edit-f"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="name" value="<?= h($name) ?>"><?php if ($pending): ?><input type="hidden" name="pending" value="1"><?php endif; ?>
+                <label>New <?= $isLook ? '.odock' : '.orion' ?> file<input type="file" name="setup" accept="<?= $isLook ? '.odock' : '.orion' ?>" required></label>
+                <div class="row"><button class="ok" name="act" value="replace_file" onclick="return confirm('Replace this setup\'s file? Its title, info and link stay the same.')">Replace file</button><span class="hint">Same link, ID and info; the pictures and poster are drawn again.</span></div>
+              </form>
+            </details>
             <details class="edit">
               <summary class="mono">EDIT INFO</summary>
               <form method="post" class="edit-f"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="name" value="<?= h($name) ?>"><?php if ($pending): ?><input type="hidden" name="pending" value="1"><?php endif; ?>
@@ -972,6 +1005,27 @@ if ($authed && isset($_GET['get'])) {
     tok.addEventListener('change', function () { localStorage.setItem('orion-admin-token', tok.value.trim()); });
   }
   // Setup cards open their detail
+  // Share preview: the poster loads when its section is opened; Copy puts it on the clipboard as a
+  // PNG (the only picture type browsers copy).
+  document.querySelectorAll('[data-poster]').forEach(function (d) {
+    var img = d.querySelector('img.poster'), note = d.querySelector('[data-poster-note]');
+    d.addEventListener('toggle', function () { if (d.open && !img.getAttribute('src')) img.src = img.dataset.src; });
+    d.querySelector('[data-copy-poster]').addEventListener('click', function () {
+      if (!img.getAttribute('src')) img.src = img.dataset.src;
+      // The write starts right in the click, with the picture still to come: browsers only let a
+      // click copy, and not once it has waited for something.
+      var fail = function () { note.textContent = 'Couldn\'t copy here: use Download.'; };
+      var png = img.decode().then(function () {
+        var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0);
+        return new Promise(function (r) { c.toBlob(r, 'image/png'); });
+      });
+      try {
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': png })])
+          .then(function () { note.textContent = 'Copied. Paste it into a post or chat.'; }, fail);
+      } catch (e) { fail(); }
+    });
+  });
   document.querySelectorAll('[data-open]').forEach(function (c) { c.addEventListener('click', function () { var d = document.getElementById(c.dataset.open); if (d) d.showModal(); }); });
   document.querySelectorAll('dialog.sd').forEach(function (d) {
     d.querySelector('[data-close]').addEventListener('click', function () { d.close(); });
