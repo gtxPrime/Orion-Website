@@ -10,6 +10,8 @@
  */
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
+// Site visits also send scheduled notifications that are due (after this reply has gone).
+push_run_due_later();
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Expose-Headers: ETag');

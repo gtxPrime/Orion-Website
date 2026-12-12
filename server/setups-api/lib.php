@@ -1687,6 +1687,153 @@ function api_base(): string
     return rtrim(preg_replace('#/files/?$#', '', (string) cfg('public_base')), '/') . '/';
 }
 
+/* ---------- Notification media library and scheduled sends ---------- */
+
+/** media/: pictures and videos for notifications, public at api_base()/media/. */
+function dir_media(): string { return __DIR__ . '/media'; }
+
+const MEDIA_EXTS = ['jpg', 'png', 'webp', 'mp4'];
+
+/** The kind of a media file from its first bytes (never its name), or null. */
+function sniff_media(string $head): ?string
+{
+    // MP4 and its kin share 'ftyp'; HEIC / AVIF pictures do too, and phones can't play those.
+    if (strlen($head) >= 12 && substr($head, 4, 4) === 'ftyp') return preg_match('/^(hei|hev|mif|msf|avi)/', substr($head, 8, 4)) ? null : 'mp4';
+    return sniff_image($head);
+}
+
+/** Every file in media/, newest first: [name => [bytes, mtime, label, kind]] (kind: image | video). */
+function media_list(): array
+{
+    $labels = data_read('media.json');
+    $out = [];
+    foreach (glob(dir_media() . '/*') ?: [] as $f) {
+        $n = basename($f);
+        if (!is_file($f) || !preg_match('/^[a-z0-9_-]+\.(' . implode('|', MEDIA_EXTS) . ')$/', $n)) continue;
+        $out[$n] = [(int) filesize($f), (int) filemtime($f), (string) ($labels[$n] ?? $n), substr($n, -4) === '.mp4' ? 'video' : 'image'];
+    }
+    uasort($out, fn($a, $b) => $b[1] <=> $a[1]);
+    return $out;
+}
+
+/**
+ * Keeps an uploaded picture (JPEG, PNG, WebP up to 8 MB) or video (MP4 up to 40 MB) in
+ * media/, named by its contents so the same file twice is kept once. Returns [name, error].
+ */
+function media_save(string $tmp, string $origName): array
+{
+    $head = (string) @file_get_contents($tmp, false, null, 0, 16);
+    $kind = sniff_media($head);
+    if ($kind === null) return [null, "$origName: only JPEG, PNG, WebP pictures and MP4 videos"];
+    $size = (int) @filesize($tmp);
+    if ($size > ($kind === 'mp4' ? 40 : 8) * 1024 * 1024) return [null, "$origName is too large (" . ($kind === 'mp4' ? '40' : '8') . ' MB at most)'];
+    if ($kind !== 'mp4') {
+        $dims = @getimagesize($tmp);
+        if (!$dims || $dims[0] > 8000 || $dims[1] > 8000) return [null, "$origName isn't a readable picture"];
+    }
+    if (!is_dir(dir_media())) @mkdir(dir_media(), 0755, true);
+    $name = substr((string) sha1_file($tmp), 0, 16) . ".$kind";
+    if (!is_file(dir_media() . "/$name") && !@move_uploaded_file($tmp, dir_media() . "/$name") && !@copy($tmp, dir_media() . "/$name")) {
+        return [null, "Couldn't save $origName"];
+    }
+    @chmod(dir_media() . "/$name", 0644);
+    $labels = data_read('media.json');
+    $labels[$name] = mb_substr(clean_text($origName, 80), 0, 80) ?: $name;
+    data_write('media.json', $labels);
+    return [$name, null];
+}
+
+function media_delete(string $name): bool
+{
+    if (!preg_match('/^[a-z0-9_-]+\.(' . implode('|', MEDIA_EXTS) . ')$/', $name) || !is_file(dir_media() . "/$name")) return false;
+    $labels = data_read('media.json');
+    unset($labels[$name]);
+    data_write('media.json', $labels);
+    return @unlink(dir_media() . "/$name");
+}
+
+/** Sends one notification and adds it to the history. Returns Firebase's message name. */
+function push_deliver(array $target, array $data, string $versions): string
+{
+    $name = fcm_send($target, $data);
+    $log = data_read('push-log.json');
+    array_unshift($log, ['at' => date('c'), 'to' => isset($target['token']) ? 'test device' : 'topic ' . $target['topic'],
+        'title' => $data['title'] ?: ($data['notification_title'] ?? ''), 'body' => $data['body'] ?: ($data['notification_body'] ?? ''),
+        'display' => $data['display'], 'versions' => $versions, 'id' => $name]);
+    data_write('push-log.json', array_slice($log, 0, 60));
+    return $name;
+}
+
+/** Notifications waiting for their time: [{id, at (unix), target, data, versions, made}], soonest first. */
+function push_scheduled(): array
+{
+    $q = data_read('push-scheduled.json');
+    usort($q, fn($a, $b) => (int) $a['at'] <=> (int) $b['at']);
+    return $q;
+}
+
+function push_schedule_add(array $target, array $data, string $versions, int $at): void
+{
+    $q = data_read('push-scheduled.json');
+    $q[] = ['id' => bin2hex(random_bytes(6)), 'at' => $at, 'target' => $target, 'data' => $data, 'versions' => $versions, 'made' => time()];
+    data_write('push-scheduled.json', array_values($q));
+}
+
+/** Takes one scheduled notification off the list (to cancel it, or to send it now). Returns it or null. */
+function push_schedule_take(string $id): ?array
+{
+    $fh = @fopen(dir_data() . '/push-scheduled.lock', 'c');
+    if ($fh) flock($fh, LOCK_EX);
+    $q = data_read('push-scheduled.json');
+    $hit = null;
+    foreach ($q as $i => $it) if (($it['id'] ?? '') === $id) { $hit = $it; unset($q[$i]); }
+    if ($hit) data_write('push-scheduled.json', array_values($q));
+    if ($fh) { flock($fh, LOCK_UN); fclose($fh); }
+    return $hit;
+}
+
+/**
+ * Sends every scheduled notification whose time has come. Run by cron.php (a cPanel cron job),
+ * and on the way out of list.php and admin.php so they still go out without one. A lock keeps
+ * two runs from sending the same one twice; a failed send is logged and dropped.
+ */
+function push_run_due(): int
+{
+    $q = data_read('push-scheduled.json');
+    if (!$q || min(array_map(fn($it) => (int) $it['at'], $q)) > time()) return 0;
+    $fh = @fopen(dir_data() . '/push-scheduled.lock', 'c');
+    if (!$fh || !flock($fh, LOCK_EX | LOCK_NB)) { if ($fh) fclose($fh); return 0; }
+    $q = data_read('push-scheduled.json');
+    $due = array_values(array_filter($q, fn($it) => (int) $it['at'] <= time()));
+    data_write('push-scheduled.json', array_values(array_filter($q, fn($it) => (int) $it['at'] > time())));
+    flock($fh, LOCK_UN);
+    fclose($fh);
+    $sent = 0;
+    foreach ($due as $it) {
+        try { push_deliver((array) $it['target'], (array) $it['data'], (string) ($it['versions'] ?? 'all')); $sent++; }
+        catch (Throwable $e) {
+            $log = data_read('push-log.json');
+            array_unshift($log, ['at' => date('c'), 'to' => 'scheduled · not sent: ' . mb_substr($e->getMessage(), 0, 120), 'title' => (string) ($it['data']['title'] ?? ''),
+                'body' => (string) ($it['data']['body'] ?? ''), 'display' => (string) ($it['data']['display'] ?? ''), 'versions' => (string) ($it['versions'] ?? ''), 'id' => '']);
+            data_write('push-log.json', array_slice($log, 0, 60));
+        }
+    }
+    return $sent;
+}
+
+/** push_run_due() after the reply has gone, so nobody waits for Firebase. */
+function push_run_due_later(): void
+{
+    register_shutdown_function(function () {
+        $q = data_read('push-scheduled.json');
+        if (!$q || min(array_map(fn($it) => (int) $it['at'], $q)) > time()) return;
+        if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+        elseif (function_exists('litespeed_finish_request')) litespeed_finish_request();
+        @set_time_limit(120);
+        push_run_due();
+    });
+}
+
 /** Save a photo / video an admin sent the bot into media/, so phones can load it. Returns its public URL or ''. */
 function tg_download_media(string $fileId, string $ext): string
 {
