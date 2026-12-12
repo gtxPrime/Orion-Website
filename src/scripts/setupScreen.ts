@@ -18,6 +18,7 @@ import { getBrandTileCanvas, glyphPath } from './brandTilesCanvas';
 import { faApp, faFit, faGlyph } from '../data/faApps';
 import { Hct, Score, SchemeTonalSpot } from '@material/material-color-utilities';
 import { quantizeCelebi } from './quantize';
+import { face as clockFace, dateRow, inked, hasFace, type FaceOpts } from './clockStyles';
 
 type S = Record<string, unknown>;
 export interface SetupTab { label: string; iconName: string }
@@ -441,59 +442,29 @@ function digit(out: CanvasRenderingContext2D, ch: string, x: number, y: number, 
   else put(layer, 1, [w * 0.06, w * 0.015, shadowC]);
 }
 
-// clockFontScale() in ClockWidget.kt: how much bigger or smaller each clock font is set.
-const CLOCK_FONT_SCALE: Record<string, number> = {
-  WIDE_EXTENDED: 0.74, NEON_OUTLINE: 0.74, BLOCK_SIGNAGE: 0.8, FUTURISTIC: 0.8, GLITCH: 0.9, ROUNDED_GEOMETRIC: 0.9,
-  HEAVY_CONDENSED: 1.15, PIXEL_RETRO: 1.25, COMIC_BANG: 1.05, COMIC_LUCKY: 0.92, PUFFY: 0.92, POSTER: 1.1,
-  TALL_GOTHIC: 1.15, FAT_FACE: 0.95, INSTRUMENT: 1.1,
-};
+/** The extra families some faces use (Cursive, Caveat, Bebas), loaded once. */
+async function faceFams(): Promise<FaceOpts['fams']> {
+  const fam = async (file: string, fallback: string) => ((await loadFont(file)) ? `"OrionClock-${file}", ${fallback}` : fallback);
+  return { cursive: await fam('dancing_script', 'cursive'), caveat: await fam('caveat', 'cursive'), bebas: await fam('bebas_neue', UI) };
+}
+let FAMS: FaceOpts['fams'] = { cursive: 'cursive', caveat: 'cursive', bebas: UI };
+
+function faceOpts(s: S, font: ClockFont, color: RGB): FaceOpts {
+  return {
+    color: [color[0], color[1], color[2], 1], font, clockFont: str(s.clockFont, 'SYSTEM_SANS'),
+    is24h: bool(s.clockIs24h, false), seconds: bool(s.clockShowSeconds, false), now: new Date(), fams: FAMS,
+  };
+}
 
 /**
  * A depth clock set to one of the app's clock styles (depthClockStyle) rather than a Depth face:
- * ImmersiveClockFace draws that style at its natural size and scales it to fit the box, kept in
- * proportion (FitClockBox). Orbit Arcs is drawn as the app does; other styles show their time and
- * weekday the same way, so the clock sits where and as large as on the phone.
+ * ImmersiveClockFace draws that style at its natural size, trimmed to its ink, and scales it to
+ * fit the box in proportion (FitClockBox, up to 6x), centred.
  */
 function styledDepthClock(g: CanvasRenderingContext2D, s: S, f: Face, style: string, bx: number, by: number, w: number, h: number) {
-  const now = new Date();
-  const hh = bool(s.clockIs24h, false) ? now.getHours() : now.getHours() % 12 || 12;
-  const mm = now.getMinutes(), ss = now.getSeconds();
-  const two = (n: number) => String(n).padStart(2, '0');
-  const time = `${two(hh)}:${two(mm)}`;
-  const day = now.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
-  const fs = CLOCK_FONT_SCALE[str(s.clockFont, '')] ?? 1;
-  // The style's own size in dp (OrbitArcsClock: 170 × 170, 4 dp padding top and bottom).
-  const [nw, nh] = style === 'ORBIT_ARCS' ? [170, 170] : [Math.max(120, 30 * fs * 3.4), 62];
-  const k = clamp(Math.min(w / nw, h / nh), 0.1, 6);
-  g.save();
-  g.translate(bx + (w - nw * k) / 2, by + (h - nh * k) / 2);
-  g.scale(k, k);
-  g.shadowColor = 'rgba(0,0,0,0.3)'; g.shadowBlur = 6 * K * k;
-  const cx = nw / 2, cy = nh / 2;
-  if (style === 'ORBIT_ARCS') {
-    // Hour, minute and second rings, outside in: a faint full track, then the arc so far from 12.
-    const rings: [number, number][] = [[(now.getHours() % 12 + mm / 60) / 12, 10], [(mm + ss / 60) / 60, 7], [ss / 60, 4]];
-    let inset = 6;
-    const side = nh - 8;
-    rings.forEach(([frac, sw], i) => {
-      const r = (side - inset * 2) / 2;
-      g.lineWidth = sw;
-      g.strokeStyle = css(f.c1, 0.14); g.lineCap = 'butt';
-      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = css(f.c1, 1 - i * 0.25); g.lineCap = 'round';
-      g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(frac, 0.005)); g.stroke();
-      inset += sw + 6;
-    });
-  }
-  g.textAlign = 'center';
-  g.fillStyle = css(f.c1);
-  g.font = `${weightOf(f.font, 700)} ${30 * fs}px ${f.font.family}`;
-  g.fillText(time, cx, cy + 6);
-  g.font = `600 10px ${UI}`;
-  (g as Ctx).letterSpacing = '2px';
-  g.fillStyle = css(f.c1, 0.6);
-  g.fillText(day, cx, cy + 24);
-  g.restore();
+  const ink = inked(clockFace(style, faceOpts(s, f.font, f.c1)), K * 2);
+  const z = clamp(Math.min(w / ink.w, h / ink.h), 0.1, 6);
+  ink.draw(g, bx + (w - ink.w * z) / 2, by + (h - ink.h * z) / 2, z);
 }
 
 function depthClock(g: CanvasRenderingContext2D, s: S, f: Face, bx: number, by: number, w: number, h: number, fit: number[] | null = null) {
@@ -742,7 +713,7 @@ function glassPill(g: CanvasRenderingContext2D, wall: HTMLCanvasElement, x: numb
  * before the setting, which keep the frosted look.
  */
 interface BarLook { fill: string; border: string; ink: string; light: boolean }
-function barLook(s: S, accent: string): BarLook | null {
+function barLook(s: S, accent: string, tones: RGB[] = []): BarLook | null {
   if (s.searchBarGlass !== false && !(bool(s.useDynamicColor, false))) return null;
   const kind = bool(s.useDynamicColor, false) ? 'MATERIAL_YOU' : str(s.searchBarFill, 'DEFAULT');
   let rgb: RGB = [28, 28, 36], a = 0.96;
@@ -750,8 +721,14 @@ function barLook(s: S, accent: string): BarLook | null {
     const v = s.searchBarFillColor >>> 0;
     rgb = [(v >>> 16) & 255, (v >>> 8) & 255, v & 255]; a = ((v >>> 24) & 255) / 255;
   } else if (kind === 'MATERIAL_YOU') {
-    // surfaceContainerHigh of a dark scheme: a deep neutral tinted with the wallpaper's colour.
-    rgb = mix(hexRgb(accent), [22, 22, 26], 0.8); a = 0.97;
+    // orionTonalScheme(dark): the system palette from the wallpaper (tonal spot; system shade
+    // 700 = tone 30, 800 = tone 20). surfaceContainerHigh = lerp(n2 800, a2 700, .55) at .97,
+    // outlineVariant = lerp(n2 700, a2 700, .6) at .55, content onSurface = n1 100.
+    const sc = new SchemeTonalSpot(Hct.fromInt(argbOf(tones.length ? tones[0] : hexRgb(accent))), true, 0);
+    const t = (p: { tone: (n: number) => number }, n: number) => rgbOf(p.tone(n));
+    rgb = mix(t(sc.neutralVariantPalette, 20), t(sc.secondaryPalette, 30), 0.55); a = 0.97;
+    const edge = mix(t(sc.neutralVariantPalette, 30), t(sc.secondaryPalette, 30), 0.6);
+    return { fill: css(rgb, a), border: css(edge, 0.55), ink: css(t(sc.neutralPalette, 90)), light: false };
   }
   // contentOn(): white or black, whichever reads on the fill (WCAG, opacity counted).
   const lin = (c: number) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
@@ -807,6 +784,7 @@ export async function renderSetupScreens(
   s: S, wallpaperUrl: string | null, accent: string, tabs: SetupTab[] = [], widgets: SetupWidget[] = [], extra: SetupExtras = {},
 ): Promise<SetupScreens> {
   const wall = await loadImage(wallpaperUrl);
+  FAMS = await faceFams();
   const pv = extra.preview ?? null;
   const scr = pv?.screen;
   const sizeOk = !!scr && scr.widthDp >= 280 && scr.widthDp <= 600 && scr.heightDp >= 500 && scr.heightDp <= 1400;
@@ -898,29 +876,32 @@ export async function renderSetupScreens(
       hg.restore();
     }
   } else if (bool(s.showClock, true)) {
+    // ClockWidget: the chosen style trimmed to its ink, the date line under it, lined up on the
+    // clock's side (top left / centre / right, or the hero spot).
     const font = await clockFont(s);
-    const now = new Date();
-    let hh = now.getHours();
-    if (!bool(s.clockIs24h, false)) hh = hh % 12 || 12;
     const pos = str(s.clockPosition, 'TOP_CENTER');
     const sc = clamp(num(s.clockScale, 1), 0.5, 2);
-    const align: CanvasTextAlign = pos === 'TOP_LEFT' ? 'left' : pos === 'TOP_RIGHT' ? 'right' : 'center';
-    const ax = align === 'left' ? 24 : align === 'right' ? SCREEN_W - 24 : SCREEN_W / 2;
-    const ay = pos === 'CENTER_HERO' ? SCREEN_H * 0.38 : statusH + 96;
-    hg.save();
-    hg.textAlign = align;
     const pc = hexArgb(pv?.clock?.classic);
-    hg.fillStyle = css(pc ? pc[0] : themed(s, accent), clamp(num(s.clockColorAlpha, 1), 0.05, 1));
-    hg.shadowColor = 'rgba(0,0,0,0.35)'; hg.shadowBlur = 8 * K;
-    hg.font = `${weightOf(font, 300)} ${Math.round(72 * sc)}px ${font.family}`;
-    hg.fillText(`${hh}:${String(now.getMinutes()).padStart(2, '0')}`, ax, ay);
-    hg.font = `500 15px ${UI}`;
-    hg.fillStyle = 'rgba(255,255,255,0.9)';
-    hg.fillText(now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), ax, ay + 28);
+    const color = pc ? pc[0] : themed(s, accent);
+    const fo = faceOpts(s, font, color);
+    const type = str(s.clockType, 'DIGITAL');
+    const ink = inked(clockFace(hasFace(type) ? type : 'DIGITAL', fo), K * sc);
+    const date = bool(s.showDate, true) ? inked(dateRow(fo, str(s.dateFormat, 'EEE, MMM d')), K * sc) : null;
+    const maxW = SCREEN_W - 32;
+    const z = Math.min(sc, maxW / ink.w);
+    const totalW = Math.max(ink.w * z, date ? date.w * z : 0);
+    const side = pos === 'TOP_LEFT' ? 'l' : pos === 'TOP_RIGHT' ? 'r' : 'c';
+    const left = side === 'l' ? 24 : side === 'r' ? SCREEN_W - 24 - totalW : (SCREEN_W - totalW) / 2;
+    const at = (w: number) => (side === 'l' ? left : side === 'r' ? left + totalW - w : left + (totalW - w) / 2);
+    const top = pos === 'CENTER_HERO' ? SCREEN_H * 0.38 - (ink.h * z) / 2 : statusH + 40;
+    hg.save();
+    hg.globalAlpha = clamp(num(s.clockColorAlpha, 1), 0.05, 1);
+    ink.draw(hg, at(ink.w * z), top, z);
+    if (date) date.draw(hg, at(date.w * z), top + ink.h * z + 6 * z, z);
     hg.restore();
   }
 
-  const bar = barLook(s, accent);
+  const bar = barLook(s, accent, tones);
 
   // Widgets in their saved cells (the grid fills the screen under the status bar).
   // HomePageGrid: 3–12 columns and rows.
