@@ -1,0 +1,15 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.gxdevs.orion",
+      "sha256_cert_fingerprints": [
+        "05:B4:26:77:B8:28:FE:94:ED:EE:07:BF:A0:A9:B2:31:7D:4D:33:73:5E:AA:48:A5:E3:AB:62:CC:80:96:5A:67",
+        "55:DC:DF:96:F2:1F:3C:6C:63:0C:21:1A:B0:00:8E:33:FE:07:7A:0C:8E:15:61:E2:96:7C:8A:4A:C7:35:0D:52",
+        "0A:E7:3C:C0:EC:54:92:26:24:AC:93:33:0F:B4:6F:B2:A9:E6:AB:1D:59:DA:17:4D:F9:5C:06:6D:3D:6B:C8:7D",
+        "D6:16:46:C5:27:E8:38:E1:12:E0:91:C1:EB:50:6C:B5:0C:5B:32:FB:A7:BC:11:7E:2B:C7:52:69:77:15:60:50"
+      ]
+    }
+  }
+]

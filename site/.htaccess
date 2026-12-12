@@ -1,0 +1,107 @@
+# orionlauncher.space on shared hosting (Apache / LiteSpeed): the built Astro site.
+# Copied to site/.htaccess in the "hosting" branch. Tuned for phones: small, cached, fast.
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # One address: https, no www.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://orionlauncher.space%{REQUEST_URI} [R=301,L]
+  # www goes to the main address, except for Android's app-link check: it reads /.well-known/assetlinks.json on every host the app
+  # lists (www too) and fails on a redirect, and then setup links open in the browser, not Orion.
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://orionlauncher.space%{REQUEST_URI} [R=301,L]
+
+  # A setup page's address pasted in a chat: link-preview bots don't run the page's script, so
+  # they're sent to the setup's share card on the API (its poster, title and details). People
+  # get the page as usual.
+  # The card is served right here by setup-card.php (written by the API's Update), so the address
+  # in the preview is the one that was shared: WhatsApp and X drop the picture when the card's
+  # address redirects to another host and back. Without that file, bots go to the API.
+  RewriteCond %{DOCUMENT_ROOT}/setup-card.php -f
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
+  RewriteCond %{QUERY_STRING} (?:^|&)s=([a-z0-9_.-]+\.(?:orion|odock))(?:&|$) [NC]
+  RewriteRule ^setups/view/?$ /setup-card.php?f=%1 [L]
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
+  RewriteCond %{QUERY_STRING} (?:^|&)s=([a-z0-9_.-]+\.(?:orion|odock))(?:&|$) [NC]
+  RewriteRule ^setups/view/?$ https://api.orionlauncher.space/s/%1 [R=302,L,QSD]
+
+  # A setup's address, /setups/<name>: bots get its share card on the API, people get the setup
+  # page, whose script finds the setup by that name. Real folders (view, submit…) are left alone.
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/setup-card.php -f
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
+  RewriteRule ^setups/([a-z0-9-]{1,80})/?$ /setup-card.php?f=$1 [L,NC,QSD]
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
+  RewriteRule ^setups/([a-z0-9-]{1,80})/?$ https://api.orionlauncher.space/s/$1 [R=302,L,NC]
+  # On Android, a setup's address opens it in Orion, or Orion's Play Store page when it isn't
+  # installed (open-setup.php answers with an intent naming the app). Add ?web to see the page.
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/open-setup.php -f
+  RewriteCond %{HTTP_USER_AGENT} Android [NC]
+  RewriteCond %{HTTP_USER_AGENT} !(bot|crawler|spider|preview|Lighthouse) [NC]
+  RewriteCond %{QUERY_STRING} !(?:^|&)web(?:[=&]|$)
+  RewriteRule ^(setups|s)/([a-z0-9-]{1,80})/?$ /open-setup.php?p=$1/$2 [L,NC,QSA]
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^setups/([a-z0-9-]{1,80})/?$ /setups/view/index.html [L,NC]
+  # The Orion app opens every /setups/<name> link and downloads /downloads/setups/<name>/<name>.orion
+  # (.odock for ?look=1): that's the setup's file on the API.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^downloads/setups/([a-z0-9-]{1,80})/[a-z0-9-]+\.(orion|odock)$ https://api.orionlauncher.space/d/$1.$2 [R=302,L,NC]
+  # The same with /s/<title>-<hash>, the address these setups had first.
+  RewriteCond %{DOCUMENT_ROOT}/setup-card.php -f
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
+  RewriteRule ^s/([a-z0-9-]{6,80})/?$ /setup-card.php?f=$1 [L,NC,QSD]
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookcatalog|Facebot|Twitterbot|WhatsApp|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Applebot|Embedly|vkShare|Iframely|Snapchat|Google-PageRenderer|bingbot.*preview|ia_archiver|Mastodon|Bluesky|Threads|Signal|Viber|Line/|KakaoTalk) [NC]
+  RewriteRule ^s/([a-z0-9-]{6,80})/?$ https://api.orionlauncher.space/s/$1 [R=302,L,NC]
+  RewriteRule ^s/([a-z0-9-]{6,80})/?$ /setups/view/index.html [L,NC]
+</IfModule>
+
+AddType application/manifest+json .webmanifest
+AddType application/json .json
+AddType image/webp .webp
+AddType image/avif .avif
+AddType font/woff2 .woff2
+AddType application/octet-stream .orion .odock
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json application/xml image/svg+xml
+</IfModule>
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain text/xml application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+
+  # Pages: always checked, so a new deploy shows at once.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+  # Built assets carry a hash in their name: keep them a year.
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  # Fonts, images, video, setup files: a week, then revalidate.
+  <FilesMatch "\.(woff2|webp|avif|png|jpe?g|svg|mp4|webm|orion|odock)$">
+    Header set Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+  </FilesMatch>
+  <FilesMatch "\.(orion|odock)$">
+    Header set Content-Disposition "attachment"
+  </FilesMatch>
+  # App Links verification file must be served as-is.
+  <If "%{REQUEST_URI} == '/.well-known/assetlinks.json'">
+    Header set Content-Type "application/json"
+    Header set Cache-Control "public, max-age=3600"
+  </If>
+</IfModule>

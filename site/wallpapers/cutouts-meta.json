@@ -1,0 +1,20 @@
+{
+  "batman": {
+    "file": "batman-subject.webp",
+    "width": 720,
+    "height": 1600,
+    "markTopRatio": 0.216
+  },
+  "miles": {
+    "file": "miles-subject.webp",
+    "width": 720,
+    "height": 1600,
+    "markTopRatio": 0.191
+  },
+  "vice": {
+    "file": "vice-subject.webp",
+    "width": 720,
+    "height": 1560,
+    "markTopRatio": 0.335
+  }
+}

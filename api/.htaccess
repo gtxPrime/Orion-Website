@@ -1,0 +1,33 @@
+# Orion Setups API (GoViral / cPanel, Apache or LiteSpeed)
+Options -Indexes
+DirectoryIndex list.php
+
+# Never serve settings, helpers or notes.
+<FilesMatch "^(config\.php|config\.sample\.php|lib\.php|README\.md|\.user\.ini|.*\.ttf|FONTS\.txt)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "no-referrer"
+</IfModule>
+
+# HTTPS only.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # Share links: /s/<file> → share.php (preview card, then on to the site).
+  RewriteRule ^s/([a-z0-9_.-]+\.(orion|odock))$ share.php?f=$1 [L,QSA]
+  # The site's short addresses (/s/<title>-<hash>), for link-preview bots sent here by the site.
+  RewriteRule ^s/([a-z0-9-]{1,80})/?$ share.php?f=$1 [L,QSA]
+  RewriteRule ^d/([a-z0-9-]{1,80})\.(orion|odock)$ share.php?f=$1&dl=$2 [L]
+</IfModule>

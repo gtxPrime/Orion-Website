@@ -1,0 +1,215 @@
+# Orion Launcher — Complete Technical Manual & Reference (v2.5.1)
+
+> Machine-readable full documentation for AI assistants, search agents, and Orion Launcher troubleshooting.
+> Summary index: https://orionlauncher.space/llms.txt | Interactive Web Docs: https://orionlauncher.space/docs
+
+## 1. Product Identity & Capabilities
+- **App Name:** Orion Launcher
+- **Author:** GxDevs
+- **OS:** Android
+- **Play Store:** https://play.google.com/store/apps/details?id=com.gxdevs.orion
+- **Privacy Guarantee:** Offline-first architecture; no cloud account required; zero ads; zero tracking telemetry. App Lock Accessibility Service only detects locked package launches locally and never reads screen text or keystrokes.
+
+## 2. Home Screen Gestures Navigation Map
+- **Swipe up** -> *App drawer*: Opens your drawer and follows your finger; quick flick down at top closes it.
+- **Swipe down** -> *Notification shade*: Configurable in Gestures & Motion to shade, Quick Settings, search, or Edge Deck.
+- **Long-press empty space** -> *Home menu*: Wallpaper studio, Add Widget, Add Page, Lock layout, Flex Share, Settings.
+- **Long-press an app** -> *App menu*: Latest notifications, Open, Move, Rename, App Info, Swipe-up action, Remove.
+- **Tap search bar** -> *Universal search*: Finds apps, contacts, files, settings plus instant maths, units & currency answers.
+- **Draw a gesture** -> *Scribe engine*: Recognises single or multi-stroke custom symbols on active home pages.
+- **Double tap** -> *Lock screen*: Locks the phone immediately; Double Tap Wallpaper supports custom Prime actions.
+
+## 3. Chapters Index
+- **01 Getting started** (https://orionlauncher.space/docs#getting-started) — DEFAULT LAUNCHER & ONBOARDING
+- **02 Where everything is** (https://orionlauncher.space/docs#where-everything-is) — GESTURE & SURFACE CONSTELLATION
+- **03 Home screen** (https://orionlauncher.space/docs#home-screen) — WORKSPACE · FOCUS FLOW · MINIMALIST
+- **04 Clock, wallpaper & studio** (https://orionlauncher.space/docs#clock-studio) — FIT AROUND · 60+ STYLES · SMART LINE
+- **05 App drawer** (https://orionlauncher.space/docs#app-drawer) — 5 LAYOUTS · EDGE TABS · DROP ZONE
+- **06 Universal search** (https://orionlauncher.space/docs#universal-search) — MATHS · UNITS · CURRENCY · CONTACTS
+- **07 Scribe: draw to launch** (https://orionlauncher.space/docs#scribe) — UNISTROKE ENGINE & ACTIONS
+- **08 Gestures and motion** (https://orionlauncher.space/docs#gestures-motion) — 14 TRANSITIONS · 7 APP LAUNCHES
+- **09 Look and feel** (https://orionlauncher.space/docs#look-and-feel) — 12 SHAPES · MATERIAL YOU · GLASS
+- **10 Apps and privacy** (https://orionlauncher.space/docs#apps-privacy) — APP LOCK · PRIVATE SPACE · TASKER
+- **11 Focus limits & bedtime** (https://orionlauncher.space/docs#focus-bedtime) — DAILY BUDGETS · BEDTIME HOME
+- **12 Backup, restore & moving in** (https://orionlauncher.space/docs#backup-restore) — .ORION · NOVA · SMART · LAWNCHAIR
+- **13 Share your setup (Flex)** (https://orionlauncher.space/docs#flex-share) — SHARE CARDS + ATTACHED .ORION
+- **14 Edge Deck** (https://orionlauncher.space/docs#edge-deck) — SIDE PANEL · INK OCR · SCRIBE PAD
+- **15 Orion Prime** (https://orionlauncher.space/docs#orion-prime) — FREE CORE VS PRIME MATRIX
+- **16 About, permissions & updates** (https://orionlauncher.space/docs#about-permissions) — 16 LANGUAGES · ZERO TELEMETRY
+- **17 Settings reference** (https://orionlauncher.space/docs#settings-reference) — EVERY CONTROL PAGE BY PAGE
+- **18 Troubleshooting** (https://orionlauncher.space/docs#troubleshooting) — CUT-OUT · CACHE · RESTORE FIXES
+
+## 4. Complete Settings Reference (Free vs Prime)
+
+### Home Screen (https://orionlauncher.space/docs#home-screen)
+- **Wallpaper & clock studio** [Free] (`#setting-home-studio`): Opens the full interactive studio
+- **Desktop Layout Mode** [Free] (`#setting-home-layout-mode`): Workspace, Focus Flow or Minimalist Text
+- **Clock Header · Date Display · Weather Information** [Free] (`#setting-home-focus-toggles`): Header controls visible inside Focus Flow
+- **Minimal Clock · Search Bar** [Free] (`#setting-home-minimal-toggles`): Controls visible inside Minimalist Text mode
+- **Wallpaper Effect** [Free] (`#setting-home-wp-effect`): None, dim or blur behind home
+- **Blur Intensity · Darkness Level** [Free] (`#setting-home-wp-intensity`): Strength of home wallpaper dim or blur
+- **Apply to App Drawer** [Free] (`#setting-home-apply-drawer`): Uses the same backdrop inside the drawer
+- **Apply to Lock Screen** [Free] (`#setting-home-apply-lock`): Applies your Orion wallpaper on lock screen too
+- **Grid Columns · Grid Rows** [Free] (`#setting-home-grid`): Size of the Workspace desktop grid
+- **Lock Layout** [Free] (`#setting-home-lock-layout`): Nothing on home can be moved, removed or added accidentally
+- **Smart Widget Stacks** [Free] (`#setting-home-widget-stacks`): Stacks rotate to show the widget you use most at the current time of day
+- **Allow Rotation** [Free] (`#setting-home-rotation`): Home screen turns automatically with your phone
+- **Landscape layout · Set up landscape** [Free] (`#setting-home-landscape`): Dedicated landscape home grid, icons, widgets & wallpaper
+- **Show Icon Labels** [Free] (`#setting-home-labels`): Show app names under desktop icons
+- **Two-Line Labels** [Free] (`#setting-home-twoline`): Wrap long app titles cleanly onto two lines
+- **Hide status bar** [Free] (`#setting-home-statusbar`): Clean edge-to-edge home screen; swipe down to reveal status bar
+- **Round widget corners** [Free] (`#setting-home-kwgt-corners`): Turn off for edge-to-edge custom KWGT designs
+- **Dock Bar · Dock App Slots · Dock Placement** [Free] (`#setting-home-dock`): Favourites tray: on/off, 1–7 slots, top/bottom/left/right edge
+- **Pages · Page Indicator Position** [Free] (`#setting-home-pages`): Page count and indicator alignment
+- **Infinite Desktop Scroll** [Free] (`#setting-home-infinite`): Swiping past the last page wraps cleanly back to the first
+- **Folder Columns** [Free] (`#setting-home-folder-cols`): Grid columns shown inside opened folders
+
+### App Drawer (https://orionlauncher.space/docs#app-drawer)
+- **Drawer Layout Mode** [Prime] (`#setting-drawer-layout`): Paged Grid, Vertical List, Continuous Grid (Prime), Text Only (Prime), App Library (Prime)
+- **Show suggested apps** [Free] (`#setting-drawer-suggested`): Most-used and recent apps pinned at top of drawer
+- **Background Effect · Blur Intensity · Dim Darkness** [Free] (`#setting-drawer-bg`): Backdrop blur & dim darkness strength for app drawer
+- **Re-sync System Wallpaper** [Free] (`#setting-drawer-resync`): Reloads backdrop immediately if wallpaper looks stale
+- **Custom Drawer Wallpaper** [Free] (`#setting-drawer-custom-wp`): Separate picture exclusively for app drawer
+- **Grid Columns · Grid Rows** [Free] (`#setting-drawer-grid`): Size of drawer grid
+- **Continuous Scroll** [Free] (`#setting-drawer-scroll`): One continuous vertical list instead of horizontal pages
+- **App Labels · Two-Line Labels** [Free] (`#setting-drawer-labels`): Show and wrap names under drawer icons
+- **Arc Fast Scroller · Letter bubble · Haptic ticks** [Free] (`#setting-drawer-scroller`): Curved A–Z rail with floating letter indicator and tactile tick feedback
+- **Tab Bar Position · Tab bar style · Card curve** [Free] (`#setting-drawer-tabs`): Top/bottom/left/right placement, Floating Pill or Card Stack style & corner radius
+- **Long-Press App Actions** [Free] (`#setting-drawer-actions`): Toggle which of 9 quick actions appear on icon long-press (Edit, Hide, Lock, Save APK...)
+
+### Look & Feel (https://orionlauncher.space/docs#look-and-feel)
+- **Material You surfaces** [Free] (`#setting-look-m3`): Search bar, menus, folders & tabs follow your wallpaper palette
+- **Surface style · Fill colour** [Prime] (`#setting-look-surface`): Glass (Prime) or Filled surfaces with custom fill colour
+- **Icon Pack** [Free] (`#setting-look-icon-pack`): Apply any installed icon pack or System Icons
+- **Icon Shape Mask** [Prime] (`#setting-look-shape`): 14 geometric masks (Circle, Squircle, Square, Rounded Square, None free; 9 more Prime)
+- **Icon Plate Treatment** [Free] (`#setting-look-plate`): Tile plate treatment behind Focus Flow icons
+- **Monochrome Themed Icons** [Free] (`#setting-look-mono`): Tints icons automatically from Material You wallpaper colours
+- **Normalize Legacy Icons** [Free] (`#setting-look-normalize`): Standardises oversized or inconsistent old icon assets
+- **Clear Drawer & Icon Cache** [Free] (`#setting-look-clear-cache`): Rebuilds cached bitmaps if icons glitch after an app update
+- **Icon Scale · Label Font Size** [Free] (`#setting-look-scale`): Fine control over icon & label sizing
+- **Theme & Accent Color** [Free] (`#setting-look-theme`): Dark, Light, System or Material You theme for Orion Settings
+- **Page Indicator Style** [Free] (`#setting-look-indicator`): Dots, dashes, numbers, pill, progress bar or none
+- **Notification Badges · Badge Style** [Prime] (`#setting-look-badges`): Dot indicator (free) or unread number count badge (Prime)
+
+### Clock & Weather (https://orionlauncher.space/docs#clock-studio)
+- **Live Clock Preview** [Free] (`#setting-clock-preview`): Real clock on live wallpaper; tap to open studio or Re-cut subject
+- **Depth effect (Immersive clock)** [Prime] (`#setting-clock-depth`): Renders tall digits behind or fitted around wallpaper subject (Prime)
+- **Digit animation** [Prime] (`#setting-clock-anim`): Fade & Slide free; Roll, Flip, Melt & Bounce (Prime)
+- **Clock Style** [Prime] (`#setting-clock-styles`): 60+ styles (5 free: Digital, Analog, Duo Weight, Capsule, Outline; 55+ Prime)
+- **Typography Font · 24-Hour · Show Seconds · Alignment** [Free] (`#setting-clock-font`): 35+ clock fonts (or custom font file), time formatting & left/center/right alignment
+- **Smart line** [Free] (`#setting-clock-smartline`): Dynamic status line under clock showing media playing, alarms, events & charging
+- **Live Weather Header · Weather Pill Style · Unit** [Free] (`#setting-clock-weather`): Glass, Translucent Dark, Solid Accent, Neon Border or Minimal weather pill (°C / °F)
+- **Daily wallpaper · Photo folder · Next photo now** [Free] (`#setting-clock-daily`): Rotates morning photo with automatic subject depth cut-out
+
+### Wallpaper & Clock Studio (https://orionlauncher.space/docs#clock-studio)
+- **Choose photo · Use current wallpaper · Reset** [Free] (`#setting-studio-choose`): Pick & pinch-frame wallpaper (double-tap resets)
+- **Background only blur & Soft edges** [Prime] (`#setting-studio-blur`): Portrait-style bokeh keeping foreground subject crisp (Prime)
+- **Clock face: Tower · Slim · Stack (Prime) · Duo (Prime)** [Prime] (`#setting-studio-faces`): Immersive depth clock typography geometry
+- **Colour · Gradient Fill · Font effects (Glass/Glow/3D)** [Prime] (`#setting-studio-fill`): Auto wallpaper swatches & multi-stop gradients + 7 digit treatments
+- **With the subject: Behind · Fit around (Prime) · Gap to subject** [Prime] (`#setting-studio-fit-around`): Digits dynamically shrink/grow to fit cleanly around peaks & subjects (v2.5.1)
+- **Fine-tune cut-out: Edge · Softness · Subject opacity** [Free] (`#setting-studio-cutout`): Precision foreground mask feathering & opacity slider
+- **Long-press the wallpaper** [Free] (`#setting-studio-preview`): Hides every control & system bar for zero-distraction clean preview
+
+### Gestures & Motion (https://orionlauncher.space/docs#gestures-motion)
+- **Swipe Down · Swipe Up · Double Tap Home · Double Tap Wallpaper (Prime)** [Prime] (`#setting-motion-swipes`): Assign shade, drawer, lock, torch, Edge Deck or specific apps
+- **Page Flip Transitions** [Prime] (`#setting-motion-transitions`): 14 transitions (Slide, Zoom Fade, None free; Cube, Revolver, Carousel, Fold, Fan... Prime)
+- **App Launch Animation** [Prime] (`#setting-motion-launch`): Zoom & Fade free; Slide Up, Ripple, Shrink, Split, Circular Reveal (Prime)
+- **Animation Speed Multiplier · Haptic Feedback** [Free] (`#setting-motion-speed`): Tune speed between 0.5× and 2× with tactile haptic clicks
+
+### Universal Search (https://orionlauncher.space/docs#universal-search)
+- **Show Search Bar · Search Placement · Style · Surface** [Prime] (`#setting-search-placement`): Top Workspace, Bottom Dock or Hidden; Filled or Glass (Prime)
+- **Inline Calculator & Instant Answers** [Free] (`#setting-search-calc`): Maths, typos-tolerant unit & currency conversion, world time, tips & timers
+- **Apps · Settings · Contacts & T9 Quick Dial · History** [Free] (`#setting-search-sources`): One box queries apps, quick dial actions & local recent searches
+- **Files & Documents · Photos & Videos · Music & Audio (Prime)** [Prime] (`#setting-search-files`): Search local media and documents right from home
+- **Search Shortcuts (12 apps & sites)** [Prime] (`#setting-search-shortcuts`): Direct search inside Google, YouTube, Maps, Spotify, Play Store, WhatsApp... (3 free / 12 Prime)
+
+### Apps & Privacy (https://orionlauncher.space/docs#apps-privacy)
+- **App Lock Gate · Authentication · Timeout · Remove Recents** [Prime] (`#setting-priv-applock`): Biometric / screen-lock gate hiding previews from Android recents (Prime)
+- **Deep Protection** [Prime] (`#setting-priv-deep`): Uses accessibility service to guard locked apps even from notifications or recents (Prime)
+- **Private space & Hidden Apps** [Free] (`#setting-priv-space`): Keep sensitive apps hidden from drawer; access via drawer ⋮ + fingerprint
+- **Automation apps (Tasker / MacroDroid)** [Free] (`#setting-priv-automation`): Accept external broadcasts via com.gxdevs.orion.action.SET
+
+### Focus Limits (https://orionlauncher.space/docs#focus-bedtime)
+- **Daily limits · Pause apps opened anywhere** [Prime] (`#setting-focus-daily`): Time budget bars under icons + calm Time’s up screen (1 app free; unlimited Prime)
+- **Focus hours · From · To · Apps to pause** [Prime] (`#setting-focus-hours`): Scheduled distraction blocks on chosen weekdays & hours (Prime)
+- **Bedtime home · From · To · Apps at bedtime** [Free] (`#setting-focus-bedtime`): Calming dim workspace after bedtime showing only selected essentials
+
+### Backup & Restore (https://orionlauncher.space/docs#backup-restore)
+- **Export .orion Backup · Import .orion Backup** [Free] (`#setting-backup-export`): Single portable archive holding layout, widgets, depth clock & wallpapers
+- **Coming from another launcher?** [Free] (`#setting-backup-migrate`): Import Nova, Smart Launcher, Lawnchair, Pixel-style, or generic backups
+- **Reset to Factory Defaults** [Free] (`#setting-backup-reset`): Confirmed full reset back to clean starter configuration
+
+### Scribe (https://orionlauncher.space/docs#scribe)
+- **Enable Scribe · Gestures Library** [Prime] (`#setting-scribe-enable`): Draw gestures anywhere on home (3 free; unlimited Prime)
+- **Drawing Zone · Active Home Pages · Show Zone Border** [Free] (`#setting-scribe-zone`): Configure active bounding box and page triggers
+- **Stroke Style · Color · Thickness · Confidence · Multi-Stroke Delay** [Free] (`#setting-scribe-stroke`): Tune visual trail look, glow, multi-stroke wait window & accuracy
+
+### About & Permissions (https://orionlauncher.space/docs#about-permissions)
+- **Default Home App · App language (16 languages)** [Free] (`#setting-about-default`): Set Orion default launcher and independent UI language
+- **Permissions & System · Welcome tour** [Free] (`#setting-about-perms`): Interactive permission checklist (Contacts, Notification, Usage, Accessibility...)
+- **Check for Updates · What's new · Privacy & Zero Telemetry** [Free] (`#setting-about-updates`): Google Play in-app update checker and local-first privacy manifesto
+
+## 5. Free Core vs Orion Prime Matrix
+- **Clock styles**: Free = 5 (Digital, Analog, Duo Weight, Capsule, Outline) | Prime = 60+ styles (Sun & Moon, Kitty, Layer Cake, Station, Bauhaus, Note, Dot Matrix...)
+- **Clock fonts**: Free = Starter set | Prime = 35+ fonts and import your own font file
+- **Immersive (3D depth) clock**: Free = Try in Studio draft | Prime = Apply with Fit around, Stack & Duo faces, Glass, Glow, Gradient, Duotone & 3D effects + Weight
+- **Clock colours**: Free = Main wallpaper tone, custom Hue/Sat/Bright | Prime = Full wallpaper palette & multi-stop Gradient fill
+- **Digit animation**: Free = Fade, Slide | Prime = + Roll, Flip, Melt, Bounce
+- **Background-only blur**: Free = Whole wallpaper blur | Prime = Subject stays crisp like portrait mode + Soft edges
+- **Drawer layouts**: Free = Paged Grid, Vertical List | Prime = + Continuous Grid, Text Only, App Library
+- **Drawer tabs (besides All)**: Free = 4 custom tabs | Prime = Unlimited tabs
+- **Icon shapes**: Free = 5 (Circle, Squircle, Square, Rounded Square, None) | Prime = 14 (+ Teardrop, Hexagon, Octagon, Pebble, Flower, Diamond, Shield, Heart, Stamp)
+- **Page transitions**: Free = 3 (Slide, Zoom Fade, None) | Prime = 14 (+ Cube, Revolver, Carousel, Flip, Fold, Accordion, Card Stack, Fan, Throw, Roll, Blur Dissolve)
+- **App launch animations**: Free = 2 (Zoom, Fade) | Prime = 7 (+ Slide Up, Ripple, Shrink, Split, Circular Reveal)
+- **Badge styles**: Free = Dot | Prime = + Unread number counts
+- **Glass surfaces**: Free = Filled | Prime = Frosted Glass search bar, tab bars, folders & menus
+- **Search shortcuts**: Free = 3 active engines | Prime = All 12 apps & sites
+- **Local media search**: Free = Apps, Contacts, Settings | Prime = + Files & Documents, Photos & Videos, Music & Audio
+- **App lock**: Free = – | Prime = Fingerprint / face / screen lock + Deep Protection & Recent hide
+- **Scribe gestures**: Free = 3 gestures | Prime = Unlimited gestures
+- **Focus limits**: Free = 1 app daily limit | Prime = Unlimited limits + scheduled Focus hours
+- **Extra gestures & Edge Deck Pro**: Free = Swipe Up/Down, Double Tap Home | Prime = Double Tap Wallpaper, Open Specific App + Edge Deck Pro (Yearly & Lifetime)
+
+## 6. Migrating from Other Launchers (.novabackup, .slbk, .lawnchairbackup)
+- **From Nova Launcher** (`.novabackup file`): Nova Settings › Backup & restore -> import inside Orion
+- **From Smart Launcher** (`.slbk backup`): Brings icons, categories & grid or generates a Smart-style home
+- **From Lawnchair** (`.lawnchairbackup file`): Imports workspace pages, dock and icons
+- **From Pixel Launcher** (`No file needed`): Pixel keeps layouts private; Orion builds a Pixel-style home from your most-used apps
+- **From Another launcher** (`Any supported backup`): Orion scans the backup and maps installed apps cleanly
+
+## 7. Tasker & MacroDroid Automation API (`com.gxdevs.orion.action.SET`)
+- `home_mode` = `workspace | focus_flow | text_list` — Switch desktop layout mode cleanly via Tasker or MacroDroid
+- `clock_style` = `sun_moon | analog | flip | bauhaus` — Set classic clock style ID dynamically
+- `smart_line` = `true | false | toggle` — Show/hide contextual playback & next event line
+- `bedtime` = `true | false | toggle` — Enter or leave calm Bedtime home on demand
+- `dock` = `true | false | toggle` — Toggle Workspace favorites dock bar
+- `date` = `true | false | toggle` — Toggle date display above clock
+- `theme` = `dark | light | system` — Switch Orion Settings theme programmatically
+
+## 8. Troubleshooting Guide
+- **Symptom:** "Set your wallpaper through Orion"
+  - *Cause:* Wallpaper was set externally; Android blocks third-party launchers from reading pixels.
+  - *Fix:* Tap Choose wallpaper or re-set the picture from Orion Studio so glass, blur & 3D depth unlock.
+- **Symptom:** Getting the cut-out model (one time)… / Cutting out subject…
+  - *Cause:* First-run on-device ML segmentation download or active foreground cut-out pass.
+  - *Fix:* Wait a few seconds; model caches locally with zero repeat download.
+- **Symptom:** No clear subject / Live wallpapers can’t be cut out
+  - *Cause:* Picture lacks a separable subject or uses a live wallpaper.
+  - *Fix:* Pick a still photo containing a clear person, pet, car, or landmark.
+- **Symptom:** Off while the home wallpaper is blurred
+  - *Cause:* Whole-wallpaper blur covers subject edges.
+  - *Fix:* Switch Wallpaper Effect to Background only blur (Prime) or turn blur off.
+- **Symptom:** Needs Google Play services
+  - *Cause:* On-device subject cut-out model depends on Play Services ML runtime.
+  - *Fix:* Immersive clock isn’t available on stripped non-GMS ROMs; classic clock styles still work.
+- **Symptom:** Icons look wrong / Drawer backdrop out of date
+  - *Cause:* Updated app icon bitmap or changed wallpaper externally.
+  - *Fix:* Run Clear Drawer & Icon Cache (Look & Feel) or Re-sync System Wallpaper (App Drawer).
+- **Symptom:** Older backup restored without its wallpaper
+  - *Cause:* Legacy archive exported before wallpaper embedding.
+  - *Fix:* Long-press home › Wallpaper once inside Orion to restore glass and depth cut-outs.
+
+## 9. Unified Orion Setups Archive & Creator System
+- **Unified Setups Storefront:** https://orionlauncher.space/setups — Live gallery read directly from community `.orion` (whole workspace) and `.odock` (style only) archives, displaying automatic **Orion Prime feature badges** when a setup uses Prime capabilities.
+- **Creator Profiles:** Every `@username` on https://orionlauncher.space/setups opens `https://orionlauncher.space/setups?creator=<handle>` displaying all setups uploaded by that creator.
+- **Share a Setup:** https://orionlauncher.space/setups/submit — Strips hidden apps, app-lock settings, name, and city automatically before uploading.
