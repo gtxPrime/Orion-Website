@@ -816,7 +816,11 @@ export async function renderSetupScreens(
   const [home, hg] = makeCanvas();
   hg.drawImage(wallC, 0, 0, SCREEN_W, SCREEN_H);
 
-  if (bool(s.wallpaperDepthClockEnabled, false)) {
+  // DepthClockLayer: the clock is on the home whenever depthClockOnHome is; the depth effect
+  // (wallpaperDepthClockEnabled) only decides whether the subject is laid back over it.
+  // Older backups have no depthClockOnHome and used the effect switch for both.
+  const depthFx = bool(s.wallpaperDepthClockEnabled, false);
+  if (bool(s.depthClockOnHome, depthFx)) {
     const bw = clamp(num(s.depthClockW, 0.84), 0.15, 1) * SCREEN_W;
     const bh = clamp(num(s.depthClockH, 0.3), 0.05, 0.9) * SCREEN_H;
     const bx = clamp(num(s.depthClockX, 0.5), 0, 1) * SCREEN_W - bw / 2;
@@ -833,9 +837,9 @@ export async function renderSetupScreens(
     // The subject, laid over the screen like the wallpaper: the phone's own cut-out when the
     // file has it, else one cut in the browser.
     const sj = extra.subject;
-    const mask = subjectImg || !wall || !wallpaperUrl || !liveMask ? null : await subjectMask(wallpaperUrl, wallRaw);
+    const mask = !depthFx || subjectImg || !wall || !wallpaperUrl || !liveMask ? null : await subjectMask(wallpaperUrl, wallRaw);
     let sub: HTMLCanvasElement | null = null;
-    if (subjectImg && sj && wall) {
+    if (depthFx && subjectImg && sj && wall) {
       const k = Math.max(SCREEN_W / wall.width, SCREEN_H / wall.height);
       const dw = wall.width * k, dh = wall.height * k, dx = (SCREEN_W - dw) / 2, dy = (SCREEN_H - dh) / 2;
       const [c, sg] = makeCanvas();

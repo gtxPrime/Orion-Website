@@ -318,8 +318,10 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
 
   .submit-done {
     display: flex;
-    gap: 16px;
+    gap: 18px;
     align-items: flex-start;
+    padding: 24px 26px;
+    border-radius: var(--r-l);
     border: 1px solid rgba(63, 182, 139, 0.45);
     background: linear-gradient(135deg, rgba(63, 182, 139, 0.16), rgba(63, 182, 139, 0.04));
     animation: sd-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -328,15 +330,21 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
   .submit-done:focus { outline: none; }
   .sd-check {
     flex: none;
-    width: 46px; height: 46px; border-radius: 50%;
+    width: 44px; height: 44px; border-radius: 50%;
     display: grid; place-items: center;
+    margin-top: 2px;
     background: #3fb68b; color: #08140f;
-    box-shadow: 0 0 0 6px rgba(63, 182, 139, 0.18);
+    box-shadow: 0 0 0 5px rgba(63, 182, 139, 0.16);
   }
+  .sd-body { flex: 1; min-width: 0; }
   .sd-kicker { font-size: 11px; letter-spacing: 0.14em; color: #6fd9b0; }
-  .sd-title { margin: 6px 0 6px; font-size: 22px; line-height: 1.2; }
-  .sd-text { margin: 0; color: var(--text-dim, rgba(255, 255, 255, 0.72)); line-height: 1.55; }
-  .sd-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+  .sd-title { margin: 8px 0 8px; font-size: 21px; line-height: 1.25; overflow-wrap: anywhere; }
+  .sd-text { margin: 0; max-width: 52ch; font-size: 15px; color: var(--text-dim, rgba(255, 255, 255, 0.72)); line-height: 1.55; }
+  .sd-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
+  @media (max-width: 600px) {
+    .submit-done { flex-direction: column; gap: 14px; padding: 20px; }
+    .sd-title { font-size: 19px; }
+  }
   .sd-btn { text-decoration: none; }
   .sd-again {
     background: none; border: 1px solid currentColor; border-radius: 999px; padding: 8px 14px;

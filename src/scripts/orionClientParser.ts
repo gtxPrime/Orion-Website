@@ -247,7 +247,7 @@ export async function parseOrionFile(file: File): Promise<ClientParsedOrion> {
     iconPackPlayUrl: iconPackPkg
       ? `https://play.google.com/store/apps/details?id=${encodeURIComponent(iconPackPkg)}`
       : null,
-    depthClockEnabled: Boolean(s.wallpaperDepthClockEnabled),
+    depthClockEnabled: Boolean(s.depthClockOnHome ?? s.wallpaperDepthClockEnabled),
     depthClockFace: s.depthClockFace || null,
     clockFont: s.clockFont || null,
     drawerTabBar: s.drawerTabBarPosition
@@ -285,7 +285,7 @@ export async function parseOrionFile(file: File): Promise<ClientParsedOrion> {
   const sanitizedPreviewJson = {
     schema: `ORION-BACKUP-V${specs.backupVersion}`,
     grid: { columns: s.gridColumns, rows: s.gridRows, shape: s.iconShape, iconScale: specs.iconScale, showLabels: s.showLabels },
-    clock: { depthEnabled: s.wallpaperDepthClockEnabled, face: s.depthClockFace, font: s.clockFont, fx: s.depthClockFx },
+    clock: { depthEnabled: Boolean(s.depthClockOnHome ?? s.wallpaperDepthClockEnabled), face: s.depthClockFace, font: s.clockFont, fx: s.depthClockFx },
     drawer: {
       columns: s.drawerGridColumns,
       rows: s.drawerGridRows,

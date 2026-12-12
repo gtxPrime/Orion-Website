@@ -211,7 +211,7 @@ export async function readSetup(source: ZipSource): Promise<ReadSetup> {
 
   const s: Record<string, any> = root.settings || {};
   const wallName = [...e.keys()].find((n) => WALL_RE.test(n));
-  const depth = Boolean(s.wallpaperDepthClockEnabled);
+  const depth = Boolean(s.depthClockOnHome ?? s.wallpaperDepthClockEnabled);
   const drawerTabs = Array.isArray(root.drawerTabs) ? root.drawerTabs.map((t: any) => t?.label).filter(Boolean) : [];
   const scribeCount = Array.isArray(root.scribeGestures) ? root.scribeGestures.length : 0;
   const summary: SetupSummary = {
