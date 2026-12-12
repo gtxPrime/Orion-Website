@@ -136,7 +136,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
                   <li><strong>Checked first.</strong> Only real Orion exports (.orion or .odock, up to 10 MB) are taken; anything else is refused on upload.</li>
                   <li><strong>Reviewed by a person.</strong> Every setup waits until an admin approves it. Rejected setups are deleted from the server.</li>
                   <li><strong>Rejected if it has:</strong> nudity or sexual content, gore or hateful images, someone else's private details, or a wallpaper you have no right to share.</li>
-                  <li><strong>Limits.</strong> A few uploads an hour per person; the same file can only be sent once.</li>
+                  <li><strong>No upload limit.</strong> Share as many setups as you like; the same file can only be sent once, and bots sending junk are blocked.</li>
                 </ul>
                 <label class="sr-only" aria-hidden="true">Website <input type="text" tabindex="-1" autocomplete="off" data-cloud-trap /></label>
                 <div class="pub-actions">
@@ -1175,7 +1175,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
           413: 'That file is over the 10 MB limit.',
           422: `That is not an Orion setup: ${body.error || 'the file could not be read'}.`,
           409: 'This exact setup was already sent. It is waiting for review or already live.',
-          429: 'Too many uploads from your connection. Try again in an hour.',
+          429: body.error || 'Too many uploads at once. Wait a minute and try again.',
           503: 'The review queue is full right now. Try again tomorrow.',
         };
         throw new Error(why[res.status] || body.error || `Upload failed (${res.status})`);

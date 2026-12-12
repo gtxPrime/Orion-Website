@@ -33,14 +33,21 @@ if (!cfg('auto_approve') && count(setup_files(dir_pending())) >= (int) (cfg('max
     json_out(503, ['error' => 'Lots of setups are waiting for review. Try again tomorrow.'], ['Retry-After: 86400']);
 }
 
-// Every attempt counts here, so nobody can keep sending junk or huge files to tie up the server.
-if (!rate_ok('up-try', (int) (cfg('upload_attempts_per_hour') ?: 20), 3600)) {
-    json_out(429, ['error' => 'Too many tries from here. Try again in an hour.'], ['Retry-After: 3600']);
+// No cap on how many setups a person shares. Only bots are stopped:
+// - junk: a connection whose uploads keep getting refused (not a setup, too big, sent twice)
+//   is shut out for an hour; good uploads never count towards this;
+// - floods: more uploads in two minutes than anyone could pick and send by hand.
+$junkMax = (int) (cfg('upload_rejects_per_hour') ?: 15);
+if (!rate_ok('up-bad', $junkMax, 3600, false)) {
+    json_out(429, ['error' => 'Too many refused uploads from here. Try again in an hour.'], ['Retry-After: 3600']);
 }
-
-if (!rate_ok('up-h', (int) cfg('uploads_per_hour'), 3600, false) || !rate_ok('up-d', (int) cfg('uploads_per_day'), 86400, false)) {
-    json_out(429, ['error' => 'Too many uploads from here. Try again in an hour.'], ['Retry-After: 3600']);
+if (!rate_ok('up-burst', (int) (cfg('upload_burst') ?: 10), 120, false)) {
+    json_out(429, ['error' => 'That was a lot of uploads at once. Wait a minute and try again.'], ['Retry-After: 120']);
 }
+register_shutdown_function(function () use ($junkMax) {
+    $code = (int) http_response_code();
+    if ($code >= 400 && $code !== 429 && $code !== 503 && $code < 500) rate_ok('up-bad', $junkMax, 3600);
+});
 
 $f = $_FILES['setup'] ?? null;
 if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
@@ -99,8 +106,7 @@ foreach (SHOT_KINDS as $k) {
     }
 }
 
-rate_ok('up-h', (int) cfg('uploads_per_hour'), 3600);
-rate_ok('up-d', (int) cfg('uploads_per_day'), 86400);
+rate_ok('up-burst', (int) (cfg('upload_burst') ?: 10), 120);
 
 if (cfg('auto_approve')) make_poster(dir_files(), $name);
 else register_shutdown_function(function () use ($name) {

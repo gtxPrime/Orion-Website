@@ -35,9 +35,9 @@ return [
     'max_setup_bytes' => 10 * 1024 * 1024,  // a whole .orion with a WebP wallpaper is ~1-3 MB
     'max_unzipped_bytes' => 60 * 1024 * 1024,
     'max_shot_bytes' => 3 * 1024 * 1024,
-    'uploads_per_hour' => 4,
-    'uploads_per_day' => 10,
-    'upload_attempts_per_hour' => 20,  // every try counts, failed ones too (stops hammering with junk)
+    // No cap on honest uploads; these only stop bots.
+    'upload_rejects_per_hour' => 15,  // refused uploads (junk, too big, duplicates) before a connection is shut out for an hour
+    'upload_burst' => 10,             // uploads allowed from one connection within two minutes
     'max_pending' => 200,   // the review queue stops taking uploads when this full
 
     // Update from GitHub (admin.php). The "hosting" branch is built on every push to main.
