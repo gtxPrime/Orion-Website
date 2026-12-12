@@ -37,6 +37,22 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
         <div class="studio-grid" data-studio-grid>
           <!-- Left Form Steps -->
           <div class="studio-form-col">
+            <!-- Shown once a setup is sent: the form is cleared for the next one. -->
+            <div class="submit-done frosted-panel" data-submit-done role="status" aria-live="polite" tabindex="-1" hidden>
+              <div class="sd-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="sd-body">
+                <span class="sd-kicker t-mono" data-sd-kicker>SUBMITTED · UNDER REVIEW</span>
+                <h2 class="sd-title" data-sd-title>Your setup was sent.</h2>
+                <p class="sd-text" data-sd-text>It is under review now. Once an admin approves it, it shows up on <a href="/setups" class="mono-inline">Orion Setups</a>, usually within a day.</p>
+                <div class="sd-actions">
+                  <a href="/setups" class="btn-primary sd-btn">Browse setups →</a>
+                  <button type="button" class="sd-again t-mono" data-sd-again>SHARE ANOTHER</button>
+                </div>
+              </div>
+            </div>
+
             <!-- Step 1: Drop .orion -->
             <div class="studio-panel frosted-panel" data-archive-panel>
               <div class="step-head">
@@ -299,6 +315,36 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
     font-size: 11px;
     color: var(--accent);
   }
+
+  .submit-done {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    border: 1px solid rgba(63, 182, 139, 0.45);
+    background: linear-gradient(135deg, rgba(63, 182, 139, 0.16), rgba(63, 182, 139, 0.04));
+    animation: sd-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .submit-done[hidden] { display: none; }
+  .submit-done:focus { outline: none; }
+  .sd-check {
+    flex: none;
+    width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: #3fb68b; color: #08140f;
+    box-shadow: 0 0 0 6px rgba(63, 182, 139, 0.18);
+  }
+  .sd-kicker { font-size: 11px; letter-spacing: 0.14em; color: #6fd9b0; }
+  .sd-title { margin: 6px 0 6px; font-size: 22px; line-height: 1.2; }
+  .sd-text { margin: 0; color: var(--text-dim, rgba(255, 255, 255, 0.72)); line-height: 1.55; }
+  .sd-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+  .sd-btn { text-decoration: none; }
+  .sd-again {
+    background: none; border: 1px solid currentColor; border-radius: 999px; padding: 8px 14px;
+    color: inherit; opacity: 0.8; cursor: pointer; font-size: 11px; letter-spacing: 0.12em;
+  }
+  .sd-again:hover { opacity: 1; }
+  @keyframes sd-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .submit-done { animation: none; } }
 
   .step-status {
     font-size: 10px;
@@ -813,6 +859,65 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
   const prevPrime = document.querySelector<HTMLElement>('[data-prev-prime]');
   const prevPrimeChips = document.querySelector<HTMLElement>('[data-prev-prime-chips]');
 
+  const doneCard = document.querySelector<HTMLElement>('[data-submit-done]');
+  const doneKicker = document.querySelector<HTMLElement>('[data-sd-kicker]');
+  const doneTitle = document.querySelector<HTMLElement>('[data-sd-title]');
+  const doneText = document.querySelector<HTMLElement>('[data-sd-text]');
+  const initial = {
+    status: orionStatus?.textContent ?? '',
+    drop: dropTitle?.innerHTML ?? '',
+    img: prevImg?.getAttribute('src') ?? '',
+    specs: ['[data-prev-grid]', '[data-prev-clock]', '[data-prev-drawer]', '[data-prev-icons]']
+      .map((q) => [q, document.querySelector<HTMLElement>(q)?.textContent ?? '—'] as const),
+  };
+
+  /** After a successful upload: the file, its fields and the preview go back to the start (the handle stays). */
+  function resetForm() {
+    parsed = null;
+    sourceFile = null;
+    screens = null;
+    renderSeq++;
+    if (orionInput) orionInput.value = '';
+    [titleEl, descEl, iconPackEl, tagsEl].forEach((el) => { if (el) el.value = ''; });
+    if (orionStatus) orionStatus.textContent = initial.status;
+    if (dropTitle) dropTitle.innerHTML = initial.drop;
+    dropzone?.classList.remove('is-loaded');
+    dropzone?.querySelector('.drop-change')?.remove();
+    studioGrid?.classList.remove('has-file');
+    if (privacyReceipt) privacyReceipt.hidden = true;
+    if (prevImg) prevImg.src = initial.img;
+    if (prevScreen && prevImg) prevScreen.replaceChildren(prevImg);
+    const bezel = prevScreen?.closest<HTMLElement>('.prev-bezel');
+    if (bezel) bezel.style.aspectRatio = '';
+    if (prevCard) prevCard.style.setProperty('--card-accent', '#F56A36');
+    if (prevDot) prevDot.style.background = '#F56A36';
+    if (prevSize) prevSize.textContent = '0 KB';
+    for (const [q, t] of initial.specs) { const el = document.querySelector<HTMLElement>(q); if (el) el.textContent = t; }
+    activePrevShot = 'home';
+    prevShotBtns.forEach((x) => x.classList.toggle('is-active', x.dataset.prevShot === 'home'));
+    syncPreview();
+    if (cloudLog) cloudLog.textContent = 'Drop a .orion or .odock file above to share it.';
+  }
+
+  function showDone(title: string, live: boolean) {
+    if (!doneCard) return;
+    if (doneKicker) doneKicker.textContent = live ? 'SUBMITTED · LIVE NOW' : 'SUBMITTED · UNDER REVIEW';
+    if (doneTitle) doneTitle.textContent = `“${title}” was sent successfully.`;
+    if (doneText) {
+      doneText.innerHTML = live
+        ? 'It is live on <a href="/setups" class="mono-inline">Orion Setups</a> now.'
+        : 'It is under review now. Once an admin approves it, it shows up on <a href="/setups" class="mono-inline">Orion Setups</a>, usually within a day.';
+    }
+    doneCard.hidden = false;
+    doneCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    doneCard.focus({ preventScroll: true });
+  }
+
+  document.querySelector('[data-sd-again]')?.addEventListener('click', () => {
+    if (doneCard) doneCard.hidden = true;
+    orionInput?.click();
+  });
+
   const LAST_AUTHOR_KEY = 'orion-last-author';
   try {
     const savedHandle = localStorage.getItem(LAST_AUTHOR_KEY);
@@ -954,6 +1059,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
   const MAX_SETUP_BYTES = 10 * 1024 * 1024;
 
   async function handleOrionFile(file: File) {
+    if (doneCard) doneCard.hidden = true;
     // Anything but a backup is turned away here, before it is read or sent.
     if (!/\.(orion|odock|zip)$/i.test(file.name)) {
       if (orionInput) orionInput.value = '';
@@ -1067,11 +1173,8 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
         throw new Error(why[res.status] || body.error || `Upload failed (${res.status})`);
       }
       try { localStorage.setItem(LAST_AUTHOR_KEY, `@${author}`); } catch {}
-      if (cloudLog) {
-        cloudLog.textContent = body.status === 'live'
-          ? 'Shared! It is live on Orion Setups now.'
-          : 'Sent for review. Once approved it appears on Orion Setups (/setups).';
-      }
+      resetForm();
+      showDone(title, body.status === 'live');
     } catch (err) {
       if (cloudLog) cloudLog.textContent = (err as Error).message;
       cloudBtn.disabled = false;
