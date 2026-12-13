@@ -40,7 +40,9 @@ if (!preg_match(NAME_RE, $name) || !is_file($path)) {
 $meta = setup_meta($path) + ['title' => '', 'author' => '', 'description' => '', 'facts' => [], 'kind' => 'orion'];
 $base = rtrim((string) cfg('public_base'), '/');
 $poster = make_poster(dir_files(), $name);
-$image = $poster ? "$base/" . rawurlencode($poster) : null;
+// The poster's time in its address: a redrawn poster is a new picture to chat apps, which keep
+// the one they fetched for an address for good.
+$image = $poster ? "$base/" . rawurlencode($poster) . '?v=' . (int) @filemtime(dir_files() . "/$poster") : null;
 $isLook = ($meta['kind'] ?? 'orion') === 'odock';
 $plain = $meta['title'] !== '' ? $meta['title'] : ucwords(str_replace('-', ' ', explode('--', $name)[0]));
 $title = $plain
