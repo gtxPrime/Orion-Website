@@ -236,7 +236,8 @@ export async function parseOrionFile(file: File): Promise<ClientParsedOrion> {
   const iconPackPkg: string | null = s.selectedIconPackPackage || null;
   const iconPackName = labelFromPackage(iconPackPkg);
   const specs: ClientParsedSpecs = {
-    accentHex: s.accentColorHex || '#F56A36',
+    // Material You: the wallpaper's main tone, as the app uses it.
+    accentHex: (s.useDynamicColor && preview?.tones?.[0] ? `#${preview.tones[0].slice(3)}` : null) || s.accentColorHex || '#F56A36',
     darkMode: s.darkMode || 'DARK',
     grid: `${s.gridColumns || 4} × ${s.gridRows || 8}`,
     drawerGrid: `${s.drawerGridColumns || 4} × ${s.drawerGridRows || 8}`,
@@ -248,7 +249,7 @@ export async function parseOrionFile(file: File): Promise<ClientParsedOrion> {
       ? `https://play.google.com/store/apps/details?id=${encodeURIComponent(iconPackPkg)}`
       : null,
     depthClockEnabled: Boolean(s.depthClockOnHome ?? s.wallpaperDepthClockEnabled),
-    depthClockFace: s.depthClockFace || null,
+    depthClockFace: s.depthClockStyle || s.depthClockFace || null,
     clockFont: s.clockFont || null,
     drawerTabBar: s.drawerTabBarPosition
       ? `${humanizeToken(String(s.drawerTabBarPosition))} · ${humanizeToken(String(s.drawerTabBarStyle || 'DEFAULT'))}`
@@ -276,11 +277,11 @@ export async function parseOrionFile(file: File): Promise<ClientParsedOrion> {
   if (specs.scribeEnabled) tags.push('Scribe');
 
   const clockPhrase = specs.depthClockEnabled
-    ? `a ${humanizeToken(specs.depthClockFace || 'Depth')} ${humanizeToken(specs.clockFont || '').trim()} depth clock`.replace(/\s+/g, ' ')
+    ? `a ${humanizeToken(s.depthClockStyle || specs.depthClockFace || 'Depth')} ${humanizeToken(specs.clockFont || '').trim()} depth clock`.replace(/\s+/g, ' ')
     : 'a minimal workspace';
   const tabSummary = tabs.length > 1 ? ` across ${tabs.length} tabs (${tabs.slice(0, 4).join(', ')})` : '';
   const iconPhrase = iconPackPkg ? ` paired with ${iconPackName}` : '';
-  const description = `${specs.grid} ${specs.iconShape.toLowerCase()} layout with ${clockPhrase} in ${specs.accentHex}, ${(specs.drawerBlur || 'clean').toLowerCase()} drawer${tabSummary}${iconPhrase}.`;
+  const description = `${specs.grid} ${specs.iconShape.toLowerCase()} layout with ${clockPhrase} in ${s.useDynamicColor ? 'Material You colours' : specs.accentHex}, ${(specs.drawerBlur || 'clean').toLowerCase()} drawer${tabSummary}${iconPhrase}.`;
 
   const sanitizedPreviewJson = {
     schema: `ORION-BACKUP-V${specs.backupVersion}`,

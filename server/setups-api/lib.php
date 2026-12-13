@@ -509,16 +509,21 @@ function setup_meta(string $path): array
     $l = json_decode((string) $z->getFromName('listing.json', 64 * 1024), true) ?: [];
     $main = $z->locateName('backup.json') !== false ? 'backup.json' : 'odock.json';
     $root = json_decode((string) $z->getFromName($main, 4 * 1024 * 1024), true) ?: [];
+    $pv = json_decode((string) $z->getFromName('preview.json', 256 * 1024), true) ?: [];
     $z->close();
     $s = is_array($root['settings'] ?? null) ? $root['settings'] : [];
     $words = fn($v) => ucwords(strtolower(str_replace('_', ' ', (string) $v)));
     $facts = [];
     if ($main === 'backup.json') $facts[] = ($s['gridColumns'] ?? 4) . ' × ' . ($s['gridRows'] ?? 6) . ' grid';
     if (!empty($s['iconShape'])) $facts[] = $words($s['iconShape']) . ' icons';
-    if (!empty($s['wallpaperDepthClockEnabled'])) $facts[] = $words($s['depthClockFace'] ?? 'Depth') . ' depth clock';
+    if (!empty($s['depthClockOnHome'] ?? $s['wallpaperDepthClockEnabled'] ?? false)) $facts[] = $words($s['depthClockStyle'] ?? $s['depthClockFace'] ?? 'Depth') . ' depth clock';
     if (!empty($s['drawerBackgroundEffect'])) $facts[] = $words($s['drawerBackgroundEffect']) . ' drawer';
     $accent = (string) ($s['accentColorHex'] ?? '#F56A36');
     if (!preg_match('/^#[0-9a-fA-F]{6}$/', $accent)) $accent = '#F56A36';
+    // Material You: the app takes its colours from the wallpaper, so the setup's colour is the
+    // wallpaper's main tone (preview.json), not the accent picked before it was turned on.
+    $tone = (string) (($pv['tones'] ?? [])[0] ?? '');
+    if (!empty($s['useDynamicColor']) && preg_match('/^#(?:[0-9a-fA-F]{2})?([0-9a-fA-F]{6})$/', $tone, $m)) $accent = '#' . strtoupper($m[1]);
     return [
         'title' => (string) ($l['title'] ?? ''),
         'author' => (string) ($l['author'] ?? ''),

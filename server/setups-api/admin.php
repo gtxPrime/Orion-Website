@@ -567,7 +567,7 @@ if ($authed && isset($_GET['get'])) {
   .card .feat:first-of-type { border-top: 0; padding-top: 10px; }
   .feat-media { display: flex; flex-direction: column; align-items: center; gap: 16px; }
   .dev { position: relative; width: 300px; aspect-ratio: 9 / 19.5; border-radius: 46px; padding: 9px; touch-action: pan-x; user-select: none;
-    background: linear-gradient(145deg, #4a4c52, #1d1e22 35%, #0c0c0e 60%, #3a3c42); box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 40px 90px -40px rgba(245,106,54,.55), 0 14px 40px rgba(0,0,0,.6); }
+    background: linear-gradient(145deg, #4a4c52, #1d1e22 35%, #0c0c0e 60%, #3a3c42); box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 40px 90px -40px color-mix(in srgb, var(--glow, #F56A36) 55%, transparent), 0 14px 40px rgba(0,0,0,.6); }
   .dev .scr { position: relative; width: 100%; height: 100%; border-radius: 38px; overflow: hidden; background: #000; box-shadow: 0 0 0 3px #050506; }
   .dev .scr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .dev .home { transition: transform .55s cubic-bezier(.2,.8,.2,1), filter .55s ease; transform-origin: 50% 40%; }
@@ -780,7 +780,7 @@ if ($authed && isset($_GET['get'])) {
           $src = fn($f) => $pending ? 'admin.php?get=' . rawurlencode($f) : 'files/' . rawurlencode($f);
           $isLook = substr($name, -6) === '.odock';
         ?>
-        <?php $did = 'sd-' . substr(sha1($name), 0, 10); ?>
+        <?php $did = 'sd-' . substr(sha1($name), 0, 10); $sm = setup_meta("$dir/$name"); ?>
         <button type="button" class="sc" data-open="<?= $did ?>" data-render="<?= h($src($name)) ?>" data-name="<?= h($name) ?>" data-pending="<?= $pending ? '1' : '' ?>" data-shots="<?= $shotsFresh($dir, $name) ? '1' : '' ?>" data-item="<?= h(strtolower(($l['title'] ?? '') . ' ' . ($l['author'] ?? '') . ' ' . $name)) ?>">
           <span class="sc-ph"><img data-r="home" alt=""><span class="noshot mono" data-r-wait>Drawing…</span><span class="cam"></span>
             <span class="sc-badge mono <?= $isLook ? 'sky' : 'hot' ?>"><?= $isLook ? '.odock' : '.orion' ?></span></span>
@@ -790,7 +790,7 @@ if ($authed && isset($_GET['get'])) {
         <dialog class="sd" id="<?= $did ?>"><button type="button" class="ghost sd-x" data-close aria-label="Close">✕</button>
         <article class="feat">
           <div class="feat-media">
-            <div class="dev has-drawer" data-dev>
+            <div class="dev has-drawer" data-dev style="--glow: <?= h((string) ($sm['accent'] ?? '#F56A36')) ?>">
               <span class="key k1"></span><span class="key k2"></span>
               <div class="scr">
                 <img class="home" data-r="home" alt="Home screen"><img class="drawer" data-r="drawer" alt="App drawer">
@@ -827,6 +827,14 @@ if ($authed && isset($_GET['get'])) {
               <div class="edit-f">
                 <img class="poster" data-src="<?= h($posterUrl) ?>" alt="Share preview of <?= h((string) ($l['title'] ?? $name)) ?>" width="1200" height="630">
                 <div class="row"><button type="button" class="ok" data-copy-poster>Copy image</button><a class="btn ghost" href="<?= h($posterUrl) ?>&amp;dl=1">Download</a><span class="hint" data-poster-note>The picture chat apps show for its link.</span></div>
+              </div>
+            </details>
+            <details class="edit" data-xpost="<?= h(json_encode(['title' => (string) ($l['title'] ?? ''), 'author' => (string) ($l['author'] ?? ''), 'facts' => $sm['facts'] ?? [], 'tags' => array_values(array_filter((array) ($l['tags'] ?? []), 'is_string')), 'look' => $isLook, 'link' => $pending ? '' : setup_link($name)], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>">
+              <summary class="mono">POST ON X</summary>
+              <div class="edit-f">
+                <textarea rows="6" data-x-text style="width:100%"></textarea>
+                <div class="row"><button type="button" class="ok" data-x-post>Post on X ↗</button><button type="button" class="ghost" data-x-copy>Copy text</button><button type="button" class="ghost" data-x-shuffle>Shuffle</button><span class="hint" data-x-note></span></div>
+                <p class="hint"><?= $pending ? 'The link is added once the setup is live.' : 'X shows the share picture from the link. Post on X opens X with this text; you press Post there.' ?></p>
               </div>
             </details>
             <details class="edit">
@@ -1124,6 +1132,52 @@ if ($authed && isset($_GET['get'])) {
         navigator.clipboard.write([new ClipboardItem({ 'image/png': png })])
           .then(function () { note.textContent = 'Copied. Paste it into a post or chat.'; }, fail);
       } catch (e) { fail(); }
+    });
+  });
+  // Post on X: a fresh wording each time, the setup's features and hashtags, and its link (X
+  // counts any link as 23 characters).
+  document.querySelectorAll('[data-xpost]').forEach(function (d) {
+    var m = JSON.parse(d.dataset.xpost), ta = d.querySelector('[data-x-text]'), note = d.querySelector('[data-x-note]');
+    var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+    var shuffled = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+    var tagOf = function (t) { return '#' + String(t).replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(''); };
+    function make() {
+      var t = m.title || 'a new setup', by = m.author ? ' by ' + m.author : '';
+      var facts = shuffled(m.facts || []).slice(0, 3).map(function (f) { return f.toLowerCase(); });
+      var bullet = pick(['→ ', '• ', '✦ ', '▸ ']);
+      var list = facts.map(function (f) { return bullet + f; }).join('\n');
+      var what = m.look ? 'look' : 'setup';
+      var lines = pick([
+        ['New in Orion Setups: “' + t + '”' + by + ' ✨', list, 'One tap and your phone looks like this.'],
+        ['Your home screen, but better. “' + t + '”' + by + '.', list, 'Free to apply in Orion Launcher.'],
+        ['Fresh ' + what + ' just dropped: ' + t + by + ' 📱', list],
+        ['Steal this ' + what + ' 👀 “' + t + '”' + by, list, 'Opens straight in Orion Launcher.'],
+        ['Home screen inspo of the day: ' + t + by, list],
+        ['Bored of your home screen? Try “' + t + '”' + by + '.', list, 'Whole ' + what + ' in one file, free on Orion Launcher.'],
+        ['“' + t + '”' + by + ' is live on Orion Setups 🚀', list],
+        ['This one is clean. ' + t + by + ' ✨', list, 'Grab it free and make it yours.'],
+      ]).filter(Boolean);
+      var base = ['#OrionLauncher'];
+      var own = (m.tags || []).slice(0, 2).map(tagOf).filter(function (h) { return h.length > 2; });
+      var pool = shuffled(['#AndroidSetup', '#HomeScreen', '#AndroidCustomization', '#Android', '#HomescreenSetup', '#AndroidTheme', '#Minimalist', '#Homescreen']);
+      var tags = base.concat(own, pool).filter(function (h, i, a) { return a.indexOf(h) === i; }).slice(0, 5);
+      var text = lines.join('\n\n');
+      var tail = '\n\n' + (m.link ? m.link + '\n\n' : '') + tags.join(' ');
+      // Keep it inside 280 (a link counts as 23): drop hashtags, then features, if it runs over.
+      var count = function (s) { return [...s.replace(m.link || '\u0000', 'x'.repeat(23))].length; };
+      while (count(text + tail) > 280 && tags.length > 2) { tags.pop(); tail = '\n\n' + (m.link ? m.link + '\n\n' : '') + tags.join(' '); }
+      if (count(text + tail) > 280) text = lines[0];
+      ta.value = text + tail;
+      note.textContent = count(ta.value) + ' / 280';
+    }
+    d.addEventListener('toggle', function () { if (d.open && !ta.value) make(); });
+    ta.addEventListener('input', function () { note.textContent = [...ta.value.replace(m.link || '\u0000', 'x'.repeat(23))].length + ' / 280'; });
+    d.querySelector('[data-x-shuffle]').addEventListener('click', make);
+    d.querySelector('[data-x-copy]').addEventListener('click', function () {
+      navigator.clipboard.writeText(ta.value).then(function () { note.textContent = 'Copied.'; }, function () { ta.select(); note.textContent = 'Press Ctrl+C to copy.'; });
+    });
+    d.querySelector('[data-x-post]').addEventListener('click', function () {
+      window.open('https://x.com/intent/post?text=' + encodeURIComponent(ta.value), '_blank', 'noopener');
     });
   });
   document.querySelectorAll('[data-open]').forEach(function (c) { c.addEventListener('click', function () { var d = document.getElementById(c.dataset.open); if (d) d.showModal(); }); });

@@ -219,7 +219,8 @@ export async function readSetup(source: ZipSource): Promise<ReadSetup> {
     version: Number(root.version ?? 1),
     timestamp: Number(root.timestamp) || null,
     listing,
-    accentHex: typeof s.accentColorHex === 'string' ? s.accentColorHex : '#F56A36',
+    // Material You: the wallpaper's main tone, as the app uses it.
+    accentHex: s.useDynamicColor && previewTones[0] ? previewTones[0] : typeof s.accentColorHex === 'string' ? s.accentColorHex : '#F56A36',
     darkMode: s.darkMode ?? null,
     grid: kind === 'orion' ? `${s.gridColumns ?? 4} × ${s.gridRows ?? 6}` : null,
     drawerGrid: `${s.drawerGridColumns ?? 4} × ${s.drawerGridRows ?? 6}`,
@@ -228,7 +229,7 @@ export async function readSetup(source: ZipSource): Promise<ReadSetup> {
     iconPack: kind === 'orion' ? iconPackLabel(s.selectedIconPackPackage) : null,
     iconPackPackage: kind === 'orion' && typeof s.selectedIconPackPackage === 'string' ? s.selectedIconPackPackage : null,
     // The depth clock (behind the subject) is its own thing: showClock is only the regular one.
-    clock: depth ? `${humanize(s.depthClockFace || 'Depth')} depth clock` : s.showClock === false ? 'No clock' : `${humanize(s.clockType || '')} clock`.trim(),
+    clock: depth ? `${humanize(s.depthClockStyle || s.depthClockFace || 'Depth')} depth clock` : s.showClock === false ? 'No clock' : `${humanize(s.clockType || '')} clock`.trim(),
     clockFont: s.clockFont ? humanize(s.clockFont) : null,
     drawerEffect: s.drawerBackgroundEffect ? humanize(s.drawerBackgroundEffect) : null,
     drawerTabs,
