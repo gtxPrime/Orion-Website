@@ -1757,14 +1757,18 @@ function media_delete(string $name): bool
     return @unlink(dir_media() . "/$name");
 }
 
-/** Sends one notification and adds it to the history. Returns Firebase's message name. */
-function push_deliver(array $target, array $data, string $versions): string
+/**
+ * Sends one notification and adds it to the history. Returns Firebase's message name.
+ * The history keeps what was sent (data) and how the form was filled (form), so it can show the
+ * media and fill the form again; never the test device's token.
+ */
+function push_deliver(array $target, array $data, string $versions, array $form = []): string
 {
     $name = fcm_send($target, $data);
     $log = data_read('push-log.json');
     array_unshift($log, ['at' => date('c'), 'to' => isset($target['token']) ? 'test device' : 'topic ' . $target['topic'],
         'title' => $data['title'] ?: ($data['notification_title'] ?? ''), 'body' => $data['body'] ?: ($data['notification_body'] ?? ''),
-        'display' => $data['display'], 'versions' => $versions, 'id' => $name]);
+        'display' => $data['display'], 'versions' => $versions, 'id' => $name, 'data' => $data, 'form' => $form]);
     data_write('push-log.json', array_slice($log, 0, 60));
     return $name;
 }
@@ -1777,10 +1781,10 @@ function push_scheduled(): array
     return $q;
 }
 
-function push_schedule_add(array $target, array $data, string $versions, int $at): void
+function push_schedule_add(array $target, array $data, string $versions, int $at, array $form = []): void
 {
     $q = data_read('push-scheduled.json');
-    $q[] = ['id' => bin2hex(random_bytes(6)), 'at' => $at, 'target' => $target, 'data' => $data, 'versions' => $versions, 'made' => time()];
+    $q[] = ['id' => bin2hex(random_bytes(6)), 'at' => $at, 'target' => $target, 'data' => $data, 'versions' => $versions, 'made' => time(), 'form' => $form];
     data_write('push-scheduled.json', array_values($q));
 }
 
@@ -1815,11 +1819,12 @@ function push_run_due(): int
     fclose($fh);
     $sent = 0;
     foreach ($due as $it) {
-        try { push_deliver((array) $it['target'], (array) $it['data'], (string) ($it['versions'] ?? 'all')); $sent++; }
+        try { push_deliver((array) $it['target'], (array) $it['data'], (string) ($it['versions'] ?? 'all'), (array) ($it['form'] ?? [])); $sent++; }
         catch (Throwable $e) {
             $log = data_read('push-log.json');
             array_unshift($log, ['at' => date('c'), 'to' => 'scheduled · not sent: ' . mb_substr($e->getMessage(), 0, 120), 'title' => (string) ($it['data']['title'] ?? ''),
-                'body' => (string) ($it['data']['body'] ?? ''), 'display' => (string) ($it['data']['display'] ?? ''), 'versions' => (string) ($it['versions'] ?? ''), 'id' => '']);
+                'body' => (string) ($it['data']['body'] ?? ''), 'display' => (string) ($it['data']['display'] ?? ''), 'versions' => (string) ($it['versions'] ?? ''), 'id' => '',
+                'data' => (array) $it['data'], 'form' => (array) ($it['form'] ?? [])]);
             data_write('push-log.json', array_slice($log, 0, 60));
         }
     }

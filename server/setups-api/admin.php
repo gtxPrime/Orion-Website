@@ -15,6 +15,24 @@ header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: 
 
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 
+/** A sent or scheduled notification's picture and video, small, each opening full size. */
+function push_media_cell(array $d): string
+{
+    $out = '';
+    $img = (string) ($d['image_url'] ?? ''); $vid = (string) ($d['video_url'] ?? '');
+    if (preg_match('#^https?://#', $img)) $out .= '<a href="' . h($img) . '" target="_blank" rel="noopener" title="Picture"><img class="pm" src="' . h($img) . '" alt="" loading="lazy"></a>';
+    if (preg_match('#^https?://#', $vid)) $out .= '<a href="' . h($vid) . '" target="_blank" rel="noopener" title="Video"><video class="pm" src="' . h($vid) . '#t=0.5" muted playsinline preload="metadata"></video></a>';
+    return $out !== '' ? '<span class="pms">' . $out . '</span>' : '<small style="color:var(--mute)">—</small>';
+}
+
+/** What Reuse puts back in the form: the fields sent and the form's own choices. */
+function push_reuse_json(array $it): string
+{
+    $d = (array) ($it['data'] ?? []);
+    if (!$d) $d = ['title' => (string) ($it['title'] ?? ''), 'body' => (string) ($it['body'] ?? ''), 'display' => (string) ($it['display'] ?? '')];
+    return (string) json_encode(['data' => $d, 'form' => (array) ($it['form'] ?? [])], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+}
+
 /** Orion's mark: the ring with a star on its orbit. */
 function orion_mark(string $cls = 'mark'): string
 {
@@ -188,15 +206,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $target = $test ? ['token' => $p('token', 400)] : ['topic' => $p('topic', 60) ?: 'updates'];
                     if ($test && $target['token'] === '') throw new RuntimeException('Paste the test device token.');
                     $versionsLabel = trim(($min !== '' ? "$min+" : '') . ($max !== '' ? " ≤$max" : '')) ?: 'all';
+                    // How the form was filled, for Reuse in the history (the token is never kept).
+                    $form = ['tap' => $tapKey, 'tap_url' => $p('tap_url', 400), 'prime_feature' => $p('prime_feature', 60), 'versions' => $p('versions', 10),
+                        'version_n' => $p('version_n', 6), 'topic' => $p('topic', 60), 'send_to' => $test ? 'token' : 'topic', 'expires' => $p('expires', 30)];
                     // Later: the browser sends the chosen local time as a unix time (send_at_ts).
                     $at = $p('when', 10) === 'later' ? ((int) $p('send_at_ts', 12) ?: (int) strtotime($p('send_at', 30))) : 0;
                     if ($p('when', 10) === 'later') {
                         if ($at < time() + 60) throw new RuntimeException('Pick a time at least a minute from now.');
                         if ($at > time() + 90 * 86400) throw new RuntimeException('Pick a time within 90 days.');
-                        push_schedule_add($target, $data, $versionsLabel, $at);
+                        push_schedule_add($target, $data, $versionsLabel, $at, $form);
                         $msg = 'Scheduled. It goes out at the time you picked (see Scheduled below).';
                     } else {
-                        push_deliver($target, $data, $versionsLabel);
+                        push_deliver($target, $data, $versionsLabel, $form);
                         $msg = ($test ? 'Test sent to the device.' : 'Sent to everyone on the topic.') . ' Phones get it within a minute or two.';
                     }
                 } catch (Throwable $e) { $msg = 'Not sent: ' . $e->getMessage(); }
@@ -208,8 +229,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (!$it) $msg = 'That one is no longer scheduled (it may have gone out already).';
         elseif ($act === 'push_sched_cancel') $msg = 'Cancelled “' . (string) ($it['data']['title'] ?? '') . '”.';
         else {
-            try { push_deliver((array) $it['target'], (array) $it['data'], (string) ($it['versions'] ?? 'all')); $msg = 'Sent now. Phones get it within a minute or two.'; }
-            catch (Throwable $e) { push_schedule_add((array) $it['target'], (array) $it['data'], (string) ($it['versions'] ?? 'all'), (int) $it['at']); $msg = 'Not sent (still scheduled): ' . $e->getMessage(); }
+            try { push_deliver((array) $it['target'], (array) $it['data'], (string) ($it['versions'] ?? 'all'), (array) ($it['form'] ?? [])); $msg = 'Sent now. Phones get it within a minute or two.'; }
+            catch (Throwable $e) { push_schedule_add((array) $it['target'], (array) $it['data'], (string) ($it['versions'] ?? 'all'), (int) $it['at'], (array) ($it['form'] ?? [])); $msg = 'Not sent (still scheduled): ' . $e->getMessage(); }
         }
     } elseif ($authed && $act === 'media_upload') {
         $tab = 'push';
@@ -587,6 +608,8 @@ if ($authed && isset($_GET['get'])) {
   .chip { padding: 6px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); font: 500 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
   .chip.hot { background: var(--accent); border-color: var(--accent); color: #111; } .chip.sky { color: var(--sky); border-color: rgba(143,211,255,.4); }
   .feat .acts { flex-direction: row; min-width: 0; justify-content: flex-start; gap: 10px; }
+  .pms { display: inline-flex; gap: 6px; }
+  .pm { width: 72px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: #000; display: block; }
   .mlib { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
   .mi { border: 1px solid var(--line, rgba(255,255,255,.1)); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .mi img, .mi video { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; background: #111; }
@@ -885,7 +908,7 @@ if ($authed && isset($_GET['get'])) {
         <p class="hint">Or upload one to the <a href="#media">media library</a> below and press <b>Use as picture</b> / <b>Use as video</b>.</p>
         <div class="grid g2"><div><label>Tapping opens</label><select name="tap" data-tap><?php $groups = ['Store & Prime' => ['play', 'prime', 'prime_feature', 'url'], 'Features (lands on the row)' => [], 'Settings pages' => ['settings']];
             foreach (PUSH_TAP_TARGETS as $k => $_) { if (strpos($k, 'f:') === 0) $groups['Features (lands on the row)'][] = $k; elseif (strpos($k, 'p:') === 0) $groups['Settings pages'][] = $k; }
-            foreach ($groups as $g => $keys): ?><optgroup label="<?= h($g) ?>"><?php foreach ($keys as $k): [$t, , $since] = PUSH_TAP_TARGETS[$k]; ?><option value="<?= h($k) ?>"><?= h($t) ?><?= $since ? " · v$since+" : '' ?></option><?php endforeach; ?></optgroup><?php endforeach; ?></select>
+            foreach ($groups as $g => $keys): ?><optgroup label="<?= h($g) ?>"><?php foreach ($keys as $k): [$t, , $since] = PUSH_TAP_TARGETS[$k]; ?><option value="<?= h($k) ?>" data-url="<?= h((string) PUSH_TAP_TARGETS[$k][1]) ?>"><?= h($t) ?><?= $since ? " · v$since+" : '' ?></option><?php endforeach; ?></optgroup><?php endforeach; ?></select>
             <p class="hint">Older app versions that don't know the target are left out automatically.</p></div>
           <div data-tap-url hidden><label>Link</label><input type="url" name="tap_url" placeholder="https://…  or  orion://…"></div>
           <div data-tap-feature hidden><label>Feature name on the sheet</label><input type="text" name="prime_feature" maxlength="60" placeholder="Edge Deck"></div></div>
@@ -920,16 +943,23 @@ if ($authed && isset($_GET['get'])) {
     <?php $sched = push_scheduled(); ?>
     <div class="card"><h2>Scheduled</h2>
       <?php if (!$sched): ?><p class="hint">Nothing scheduled. Pick <b>Schedule</b> under <b>When</b> to send one later.</p><?php else: ?>
-      <table class="log"><tr><th>Goes out</th><th>Title</th><th>To</th><th></th></tr>
+      <table class="log"><tr><th>Goes out</th><th>Media</th><th>Title</th><th>To</th><th></th></tr>
         <?php foreach ($sched as $it): $d = (array) $it['data']; ?><tr><td><span data-local-ts="<?= (int) $it['at'] ?>"><?= h(gmdate('Y-m-d H:i', (int) $it['at'])) ?> UTC</span></td>
+          <td><?= push_media_cell($d) ?></td>
           <td><b><?= h((string) (($d['title'] ?? '') ?: ($d['notification_title'] ?? ''))) ?></b><br><small style="color:var(--mute)"><?= h(mb_substr((string) ($d['body'] ?? ''), 0, 90)) ?></small></td>
           <td><?= isset($it['target']['token']) ? 'test device' : 'topic ' . h((string) $it['target']['topic']) ?><br><small style="color:var(--mute)">versions <?= h((string) ($it['versions'] ?? 'all')) ?></small></td>
           <td><form method="post" class="row" style="flex-wrap:nowrap"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="id" value="<?= h((string) $it['id']) ?>">
-            <button class="ghost" name="act" value="push_sched_now" onclick="return confirm('Send this now?')">Send now</button><button class="ghost danger" name="act" value="push_sched_cancel" onclick="return confirm('Cancel this notification?')">Cancel</button></form></td></tr><?php endforeach; ?>
+            <button type="button" class="ghost" data-reuse="<?= h(push_reuse_json($it)) ?>">Reuse</button><button class="ghost" name="act" value="push_sched_now" onclick="return confirm('Send this now?')">Send now</button><button class="ghost danger" name="act" value="push_sched_cancel" onclick="return confirm('Cancel this notification?')">Cancel</button></form></td></tr><?php endforeach; ?>
       </table><?php endif; ?>
       <p class="hint">They go out on time when a cPanel cron job runs every 5 minutes: <code>curl -s <?= h(api_base()) ?>cron.php &gt;/dev/null</code>. Without one they go out with the next site visit or admin page load.</p>
     </div>
-    <?php $media = media_list(); ?>
+    <?php $media = media_list();
+      // How many sent or scheduled notifications used each file.
+      $mediaUse = [];
+      foreach (array_merge($pushLog, push_scheduled()) as $it) foreach (['image_url', 'video_url'] as $k) {
+        $u = (string) (($it['data'] ?? [])[$k] ?? '');
+        if (preg_match('#/media/([a-z0-9_-]+\.[a-z0-9]+)$#', $u, $mm)) $mediaUse[$mm[1]] = ($mediaUse[$mm[1]] ?? 0) + 1;
+      } ?>
     <div class="card" id="media"><h2>Media library</h2>
       <p class="hint">Pictures (JPEG, PNG, WebP, up to 8 MB) and MP4 videos (up to 40 MB) for notifications. They are public at <code><?= h(api_base()) ?>media/</code> so phones can load them.</p>
       <form method="post" enctype="multipart/form-data" class="row" style="margin:12px 0"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="act" value="media_upload">
@@ -939,7 +969,7 @@ if ($authed && isset($_GET['get'])) {
         <?php foreach ($media as $mn => [$msize, $mtime, $mlabel, $mkind]): $murl = api_base() . 'media/' . rawurlencode($mn); ?>
         <div class="mi" data-url="<?= h($murl) ?>">
           <?php if ($mkind === 'video'): ?><video src="<?= h('media/' . rawurlencode($mn)) ?>" muted playsinline preload="metadata"></video><?php else: ?><img src="<?= h('media/' . rawurlencode($mn)) ?>" alt="" loading="lazy"><?php endif; ?>
-          <b title="<?= h($mlabel) ?>"><?= h($mlabel) ?></b><small><?= $mkind === 'video' ? 'Video' : 'Picture' ?> · <?= $msize >= 1048576 ? number_format($msize / 1048576, 1) . ' MB' : max(1, (int) round($msize / 1024)) . ' KB' ?> · <?= date('M j', $mtime) ?></small>
+          <b title="<?= h($mlabel) ?>"><?= h($mlabel) ?></b><small><?= $mkind === 'video' ? 'Video' : 'Picture' ?> · <?= $msize >= 1048576 ? number_format($msize / 1048576, 1) . ' MB' : max(1, (int) round($msize / 1024)) . ' KB' ?> · <?= date('M j', $mtime) ?><?= !empty($mediaUse[$mn]) ? ' · <b style="color:var(--ok)">used in ' . $mediaUse[$mn] . '</b>' : '' ?></small>
           <div class="row">
             <button type="button" class="ok" data-use="<?= $mkind === 'video' ? 'video_url' : 'image_url' ?>"><?= $mkind === 'video' ? 'Use as video' : 'Use as picture' ?></button>
             <button type="button" class="ghost" data-copy-url>Copy link</button>
@@ -951,9 +981,11 @@ if ($authed && isset($_GET['get'])) {
     </div>
     <div class="card"><h2>History</h2>
       <?php if (!$pushLog): ?><p class="hint">Nothing sent yet.</p><?php else: ?>
-      <table class="log"><tr><th>When</th><th>Title</th><th>Shown as</th><th>To</th></tr>
-        <?php foreach ($pushLog as $l): ?><tr><td><?= h(substr((string) $l['at'], 0, 16)) ?></td><td><b><?= h((string) $l['title']) ?></b><br><small style="color:var(--mute)"><?= h(mb_substr((string) $l['body'], 0, 90)) ?></small></td><td><?= h((string) $l['display']) ?></td><td><?= h((string) $l['to']) ?><br><small style="color:var(--mute)">versions <?= h((string) $l['versions']) ?></small></td></tr><?php endforeach; ?>
-      </table><?php endif; ?>
+      <table class="log"><tr><th>When</th><th>Media</th><th>Title</th><th>Shown as</th><th>To</th><th></th></tr>
+        <?php foreach ($pushLog as $l): ?><tr><td><?= h(substr((string) $l['at'], 0, 16)) ?></td><td><?= push_media_cell((array) ($l['data'] ?? [])) ?></td><td><b><?= h((string) $l['title']) ?></b><br><small style="color:var(--mute)"><?= h(mb_substr((string) $l['body'], 0, 90)) ?></small></td><td><?= h((string) $l['display']) ?></td><td><?= h((string) $l['to']) ?><br><small style="color:var(--mute)">versions <?= h((string) $l['versions']) ?></small></td>
+          <td><button type="button" class="ghost" data-reuse="<?= h(push_reuse_json($l)) ?>">Reuse</button></td></tr><?php endforeach; ?>
+      </table>
+      <p class="hint"><b>Reuse</b> fills the form above with that notification (a new campaign id, so phones show it again). Ones sent before this update kept only their title and text.</p><?php endif; ?>
     </div>
 
   <?php elseif ($tab === 'docs'): ?>
@@ -1093,6 +1125,39 @@ if ($authed && isset($_GET['get'])) {
     tok.value = localStorage.getItem('orion-admin-token') || '';
     tok.addEventListener('change', function () { localStorage.setItem('orion-admin-token', tok.value.trim()); });
   }
+  // Reuse: a sent or scheduled notification back in the form, to send again or change. The
+  // campaign id is left empty so phones that showed the first one show this one too.
+  document.querySelectorAll('[data-reuse]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!f) return;
+      var r = JSON.parse(b.dataset.reuse), d = r.data || {}, fm = r.form || {};
+      var set = function (n, v) { var e = f.querySelector('[name="' + n + '"]'); if (e && v != null) e.value = v; };
+      var radio = function (n, v) { var e = v && f.querySelector('input[name="' + n + '"][value="' + v + '"]'); if (e) e.checked = true; };
+      ['title', 'body', 'button_text', 'image_url', 'video_url', 'notification_title', 'notification_body', 'dismiss_text'].forEach(function (k) { set(k, d[k] || ''); });
+      var cl = []; try { cl = d.changelog ? JSON.parse(d.changelog) : []; } catch (e) {}
+      set('changelog', cl.join('\n'));
+      set('campaign', '');
+      radio('display', d.display || 'both');
+      var wifi = f.querySelector('[name="wifi_only"]'); if (wifi) wifi.checked = d.wifi_only === 'true';
+      // Where a tap goes: the form's own choice, else worked out from the link that was sent.
+      var tap = fm.tap, sel = f.querySelector('[data-tap]');
+      if (!tap && d.button_url) {
+        var hit = [].slice.call(sel.options).find(function (o) { return o.dataset.url && o.dataset.url === d.button_url; });
+        tap = hit ? hit.value : (/^orion:\/\/prime\?feature=/.test(d.button_url) ? 'prime_feature' : 'url');
+        if (tap === 'prime_feature') fm.prime_feature = decodeURIComponent(d.button_url.split('feature=')[1] || '');
+        if (tap === 'url') fm.tap_url = d.button_url;
+      }
+      if (tap && sel.querySelector('option[value="' + tap + '"]')) sel.value = tap; else sel.value = 'play';
+      set('tap_url', fm.tap_url || ''); set('prime_feature', fm.prime_feature || '');
+      radio('versions', fm.versions || 'all'); set('version_n', fm.version_n || '');
+      if (fm.topic) set('topic', fm.topic);
+      set('expires', '');
+      radio('when', 'now');
+      f.dispatchEvent(new Event('change', { bubbles: true })); f.dispatchEvent(new Event('input', { bubbles: true }));
+      f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var t = f.querySelector('[name="title"]'); if (t) setTimeout(function () { t.focus({ preventScroll: true }); }, 400);
+    });
+  });
   // Media library: fill the composer's picture / video field, or copy a file's link.
   document.querySelectorAll('.mi').forEach(function (m) {
     var use = m.querySelector('[data-use]');
