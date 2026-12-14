@@ -20,8 +20,8 @@ function push_media_cell(array $d): string
 {
     $out = '';
     $img = (string) ($d['image_url'] ?? ''); $vid = (string) ($d['video_url'] ?? '');
-    if (preg_match('#^https?://#', $img)) $out .= '<a href="' . h($img) . '" target="_blank" rel="noopener" title="Picture"><img class="pm" src="' . h($img) . '" alt="" loading="lazy"></a>';
-    if (preg_match('#^https?://#', $vid)) $out .= '<a href="' . h($vid) . '" target="_blank" rel="noopener" title="Video"><video class="pm" src="' . h($vid) . '#t=0.5" muted playsinline preload="metadata"></video></a>';
+    if (preg_match('#^https?://#', $img)) $out .= '<a href="' . h($img) . '" target="_blank" rel="noopener" title="Picture"><img class="pm" src="' . h($img) . '" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;pm gone&quot;>FILE GONE</span>\'"></a>';
+    if (preg_match('#^https?://#', $vid)) $out .= '<a href="' . h($vid) . '" target="_blank" rel="noopener" title="Video"><video class="pm" src="' . h($vid) . '#t=0.5" muted playsinline preload="metadata" onerror="this.outerHTML=\'<span class=&quot;pm gone&quot;>FILE GONE</span>\'"></video></a>';
     return $out !== '' ? '<span class="pms">' . $out . '</span>' : '<small style="color:var(--mute)">—</small>';
 }
 
@@ -610,12 +610,24 @@ if ($authed && isset($_GET['get'])) {
   .feat .acts { flex-direction: row; min-width: 0; justify-content: flex-start; gap: 10px; }
   .pms { display: inline-flex; gap: 6px; }
   .pm { width: 72px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: #000; display: block; }
-  .mlib { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-  .mi { border: 1px solid var(--line, rgba(255,255,255,.1)); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .mi img, .mi video { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; background: #111; }
+  .mlib { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  input[type=file]::file-selector-button { font: 600 13px/1 var(--sans); padding: 9px 16px; margin-right: 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); cursor: pointer; transition: background .2s; }
+  input[type=file]::file-selector-button:hover { background: var(--ink3); }
+  input[type=file] { color: var(--dim); }
+  .mup { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 14px 0 18px; padding: 14px; border: 1px dashed #3a3a40; border-radius: 16px; background: rgba(255,255,255,.015); }
+  .mup input[type=file] { flex: 1; min-width: 220px; border: 0; background: none; padding: 0; }
+  .mi { position: relative; border: 1px solid var(--line, rgba(255,255,255,.1)); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; background: var(--panel2); transition: border-color .2s, box-shadow .2s; }
+  .mi:hover { border-color: #45454c; }
+  .mi.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 10px 30px -14px rgba(245,106,54,.8); }
+  .mi.sel::after { content: 'IN THE FORM'; position: absolute; top: 18px; left: 18px; font: 600 10px/1 var(--mono); letter-spacing: .08em; padding: 5px 8px; border-radius: 99px; background: var(--accent); color: #111; }
+  .mi img, .mi video { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; background: #111; }
   .mi b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mi small { color: var(--mute); font-size: 11.5px; }
-  .mi .row { gap: 6px; flex-wrap: wrap; } .mi .row button { padding: 6px 10px; font-size: 12px; }
+  .mi .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 2px; }
+  .mi .acts form { display: contents; }
+  .mi .acts button { justify-content: center; padding: 8px 10px; font-size: 12px; border-radius: 10px; box-shadow: none; }
+  .mi .acts button.ok { grid-column: 1 / -1; }
+  .pm.gone { display: inline-flex; align-items: center; justify-content: center; font: 600 10px/1.2 var(--mono); color: var(--bad); border-color: rgba(229,83,75,.4); background: rgba(229,83,75,.06); text-align: center; padding: 2px; }
   .feat .edit .poster { width: 100%; height: auto; border-radius: 10px; display: block; background: #111; aspect-ratio: 1200 / 630; }
   .feat .edit { margin-top: 14px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 12px; }
   .feat .edit summary { cursor: pointer; font-size: 11px; letter-spacing: .12em; opacity: .75; }
@@ -963,7 +975,7 @@ if ($authed && isset($_GET['get'])) {
       } ?>
     <div class="card" id="media"><h2>Media library</h2>
       <p class="hint">Pictures (JPEG, PNG, WebP, up to 8 MB) and MP4 videos (up to 40 MB) for notifications. They are public at <code><?= h(api_base()) ?>media/</code> so phones can load them.</p>
-      <form method="post" enctype="multipart/form-data" class="row" style="margin:12px 0"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="act" value="media_upload">
+      <form method="post" enctype="multipart/form-data" class="mup"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="act" value="media_upload">
         <input type="file" name="media[]" accept="image/jpeg,image/png,image/webp,video/mp4" multiple required> <button class="ok" data-busy="Uploading">Upload</button></form>
       <?php if (!$media): ?><p class="hint">No files yet.</p><?php else: ?>
       <div class="mlib">
@@ -971,7 +983,7 @@ if ($authed && isset($_GET['get'])) {
         <div class="mi" data-url="<?= h($murl) ?>">
           <?php if ($mkind === 'video'): ?><video src="<?= h('media/' . rawurlencode($mn)) ?>" muted playsinline preload="metadata"></video><?php else: ?><img src="<?= h('media/' . rawurlencode($mn)) ?>" alt="" loading="lazy"><?php endif; ?>
           <b title="<?= h($mlabel) ?>"><?= h($mlabel) ?></b><small><?= $mkind === 'video' ? 'Video' : 'Picture' ?> · <?= $msize >= 1048576 ? number_format($msize / 1048576, 1) . ' MB' : max(1, (int) round($msize / 1024)) . ' KB' ?> · <?= date('M j', $mtime) ?><?= !empty($mediaUse[$mn]) ? ' · <b style="color:var(--ok)">used in ' . $mediaUse[$mn] . '</b>' : '' ?></small>
-          <div class="row">
+          <div class="acts">
             <button type="button" class="ok" data-use="<?= $mkind === 'video' ? 'video_url' : 'image_url' ?>"><?= $mkind === 'video' ? 'Use as video' : 'Use as picture' ?></button>
             <button type="button" class="ghost" data-copy-url>Copy link</button>
             <form method="post"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="file" value="<?= h($mn) ?>"><button class="ghost danger" name="act" value="media_delete" onclick="return confirm('Delete this file? Notifications already sent with it lose their picture.')">Delete</button></form>
@@ -983,7 +995,7 @@ if ($authed && isset($_GET['get'])) {
     <div class="card"><h2>History</h2>
       <?php if (!$pushLog): ?><p class="hint">Nothing sent yet.</p><?php else: ?>
       <table class="log"><tr><th>When</th><th>Media</th><th>Title</th><th>Shown as</th><th>To</th><th></th></tr>
-        <?php foreach ($pushLog as $l): ?><tr><td><?= h(substr((string) $l['at'], 0, 16)) ?></td><td><?= push_media_cell((array) ($l['data'] ?? [])) ?></td><td><b><?= h((string) $l['title']) ?></b><br><small style="color:var(--mute)"><?= h(mb_substr((string) $l['body'], 0, 90)) ?></small></td><td><?= h((string) $l['display']) ?></td><td><?= h((string) $l['to']) ?><br><small style="color:var(--mute)">versions <?= h((string) $l['versions']) ?></small></td>
+        <?php foreach ($pushLog as $l): $lt = (int) strtotime((string) $l['at']); ?><tr><td style="white-space:nowrap"><span data-local-ts="<?= $lt ?>"><?= h(substr((string) $l['at'], 0, 16)) ?></span></td><td><?= push_media_cell((array) ($l['data'] ?? [])) ?></td><td><b><?= h((string) $l['title']) ?></b><br><small style="color:var(--mute)"><?= h(mb_substr((string) $l['body'], 0, 90)) ?></small></td><td><?= h((string) $l['display']) ?></td><td><?= h((string) $l['to']) ?><br><small style="color:var(--mute)">versions <?= h((string) $l['versions']) ?></small></td>
           <td><button type="button" class="ghost" data-reuse="<?= h(push_reuse_json($l)) ?>">Reuse</button></td></tr><?php endforeach; ?>
       </table>
       <p class="hint"><b>Reuse</b> fills the form above with that notification (a new campaign id, so phones show it again). Ones sent before this update kept only their title and text.</p><?php endif; ?>
@@ -1115,6 +1127,9 @@ if ($authed && isset($_GET['get'])) {
       f.querySelector('[data-tap-url]').hidden = f.querySelector('[data-tap]').value !== 'url';
       f.querySelector('[data-tap-feature]').hidden = f.querySelector('[data-tap]').value !== 'prime_feature';
       var vid = f.querySelector('[data-o=video]'); var vu = val('video'); vid.hidden = !/^https:\/\//.test(vu); if (!vid.hidden && vid.getAttribute('src') !== vu) vid.src = vu;
+      // The library files the form is using (picked there, or brought back by Reuse).
+      var used = [val('image'), vu];
+      document.querySelectorAll('.mi').forEach(function (m) { m.classList.toggle('sel', used.indexOf(m.dataset.url) >= 0); });
     };
     f.addEventListener('input', upd); f.addEventListener('change', upd); upd();
     f.addEventListener('submit', function (e) {
