@@ -897,6 +897,7 @@ if ($authed && isset($_GET['get'])) {
     <form method="post" class="grid" style="grid-template-columns: 1fr 320px; align-items:start" data-push-form>
       <div class="card">
         <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="act" value="push_send">
+        <p class="hint" data-reuse-note hidden style="margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(224,169,46,.12);border:1px solid rgba(224,169,46,.4)"></p>
         <label>Show as</label>
         <div class="seg"><?php foreach (['both' => 'Notification + dialog', 'notification' => 'Notification only', 'dialog' => 'In-app dialog only'] as $v => $t): ?><input type="radio" name="display" id="d-<?= $v ?>" value="<?= $v ?>" <?= $v === 'both' ? 'checked' : '' ?>><label for="d-<?= $v ?>"><?= $t ?></label><?php endforeach; ?></div>
         <div class="grid g2"><div><label>Title</label><input type="text" name="title" maxlength="120" placeholder="Orion 2.6 is here" required data-pv="title"></div>
@@ -1131,6 +1132,11 @@ if ($authed && isset($_GET['get'])) {
     b.addEventListener('click', function () {
       if (!f) return;
       var r = JSON.parse(b.dataset.reuse), d = r.data || {}, fm = r.form || {};
+      // Pushes from before the history kept everything have only their title and text.
+      var note = f.querySelector('[data-reuse-note]');
+      note.hidden = false;
+      note.innerHTML = d.type ? 'Filled from “' + (d.title || d.notification_title || 'that notification').replace(/</g, '&lt;') + '”. Change anything, then send or schedule it.'
+        : '<b>Only the title and text came back.</b> This one was sent before the history kept every field, so add the button, picture, what\'s new and tap target again. Notifications sent from now on come back whole.';
       var set = function (n, v) { var e = f.querySelector('[name="' + n + '"]'); if (e && v != null) e.value = v; };
       var radio = function (n, v) { var e = v && f.querySelector('input[name="' + n + '"][value="' + v + '"]'); if (e) e.checked = true; };
       ['title', 'body', 'button_text', 'image_url', 'video_url', 'notification_title', 'notification_body', 'dismiss_text'].forEach(function (k) { set(k, d[k] || ''); });
