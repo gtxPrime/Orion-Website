@@ -1563,30 +1563,49 @@ function notify_admins(string $name): void
 }
 
 /**
- * Write setup-card.php into the site's folder: it runs this API's share page, so a link-preview
- * bot gets a setup's card at the setup's own address (orionlauncher.space/setups/<id>-<name>)
- * with no redirect to the API. Chat apps (WhatsApp, X) drop the picture when the card's address
- * redirects to another host and back. The site's .htaccess uses it only while it exists.
+ * Write small PHP files into the site's folder that run this API's code. The site's updater never
+ * copies PHP into that folder, so these are how the site gets the few pages it runs:
+ *   setup-card.php  a setup's preview card for link-preview bots, at the setup's own address
+ *                   (orionlauncher.space/setups/<id>-<name>) with no redirect to the API. Chat apps
+ *                   (WhatsApp, X) drop the picture when the card's address redirects to another
+ *                   host and back.
+ *   get.php         orionlauncher.space/get: Android to Google Play, everything else home.
+ *   open-setup.php  a setup's address on Android: opens it in Orion, or Google Play without it.
+ * The site's .htaccess uses each one only while it exists. Without this API's file, they send
+ * the request on to the same page on the API.
  */
 function write_site_card(): void
 {
     $root = (string) cfg('site_root');
     if ($root === '' || !is_dir($root)) return;
     $api = preg_replace('#/files/?$#', '', rtrim((string) cfg('public_base'), '/'));
+    // name in the site => [this API's file, where to send the request when that file is gone]
+    $query = "(\$_SERVER['QUERY_STRING'] ?? '') !== '' ? '?' . \$_SERVER['QUERY_STRING'] : ''";
+    $stubs = [
+        'setup-card.php' => ['share.php', var_export("$api/s/", true) . " . rawurlencode((string) (\$_GET['f'] ?? ''))"],
+        'get.php' => ['get.php', var_export("$api/get.php", true) . " . ($query)"],
+        'open-setup.php' => ['open-setup.php', var_export("$api/open-setup.php", true) . " . ($query)"],
+    ];
     $tpl = <<<'PHP'
 <?php
-// Written by the Orion API (write_site_card): a setup's preview card for link-preview bots.
-$api = __API_DIR__;
-if (!is_file("$api/share.php")) {
-    header('Location: ' . __API_URL__ . rawurlencode((string) ($_GET['f'] ?? '')), true, 302);
+// Written by the Orion API (write_site_card): runs the API's __FILE_NAME__.
+$f = __API_FILE__;
+if (!is_file($f)) {
+    header('Location: ' . __FALLBACK__, true, 302);
     exit;
 }
-require "$api/share.php";
+require $f;
 
 PHP;
-    $php = strtr($tpl, ['__API_DIR__' => var_export(__DIR__, true), '__API_URL__' => var_export("$api/s/", true)]);
-    $dest = rtrim($root, '/') . '/setup-card.php';
-    if (@file_get_contents($dest) !== $php) @file_put_contents($dest, $php);
+    foreach ($stubs as $name => [$file, $fallback]) {
+        $php = strtr($tpl, [
+            '__FILE_NAME__' => $file,
+            '__API_FILE__' => var_export(__DIR__ . "/$file", true),
+            '__FALLBACK__' => $fallback,
+        ]);
+        $dest = rtrim($root, '/') . '/' . $name;
+        if (@file_get_contents($dest) !== $php) @file_put_contents($dest, $php);
+    }
 }
 
 /** Pull the latest "hosting" build from GitHub into the API ('api') or the site folder ('site'). */

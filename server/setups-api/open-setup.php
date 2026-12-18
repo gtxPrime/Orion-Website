@@ -2,8 +2,9 @@
 /*
  * Android: a setup's address (/setups/<id>-<name>, or the older /s/<title>-<hash>) opens it in
  * Orion, and Orion's Play Store page when it isn't installed. The site's .htaccess sends Android
- * browsers here. An intent naming Orion's package does both in Chrome, Samsung Internet, Firefox
- * and the in-app browsers of Telegram and WhatsApp, which don't hand links to apps on their own.
+ * browsers to the small open-setup.php the API writes into the site's folder (write_site_card),
+ * which runs this one. An intent naming Orion's package does both in Chrome, Samsung Internet,
+ * Firefox and the in-app browsers of Telegram and WhatsApp, which don't hand links to apps.
  */
 declare(strict_types=1);
 
@@ -13,7 +14,7 @@ const PLAY = 'https://play.google.com/store/apps/details?id=' . PACKAGE;
 $p = strtolower((string) ($_GET['p'] ?? ''));
 header('Cache-Control: no-store');
 if (!preg_match('#^(setups|s)/[a-z0-9-]{1,80}$#', $p)) {
-    header('Location: /setups/', true, 302);
+    header('Location: https://orionlauncher.space/setups/', true, 302);
     exit;
 }
 // Every version of the app opens orionlauncher.space/setups/<ref>: it downloads

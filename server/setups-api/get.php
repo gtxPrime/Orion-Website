@@ -5,8 +5,9 @@
  *              Orion 2.5.6+ opens the link itself through its verified App Link, so this
  *              only runs when Orion isn't installed or the link was opened inside a browser).
  *   Others   → the website's home page (PC, Mac, iPhone, iPad).
- * The site's .htaccess sends people here; link-preview bots get /get/index.html, which has the
- * same redirect in a few lines of script for hosts without PHP.
+ * Kept in the API because the site's updater copies no PHP: the API writes a small get.php into
+ * the site's folder that runs this one (write_site_card), and the site's .htaccess sends /get there.
+ * Link-preview bots get /get/index.html, which has the same redirect in a few lines of script.
  *
  * ?ref=<word> names where the link was shared (reddit, x, yt…) and becomes the Play install's
  * utm_source, so Play Console's acquisition report and the Install Referrer can count it.
@@ -32,5 +33,5 @@ if ($android) {
         . '&' . http_build_query($utm)
         . '&referrer=' . rawurlencode(http_build_query($utm)), true, 302);
 } else {
-    header('Location: /', true, 302);
+    header('Location: https://orionlauncher.space/', true, 302);
 }
