@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Orion Launcher</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://orionlauncher.space/">
+<meta name="description" content="Orion Launcher for Android: draw a letter to open an app. Get it on Google Play.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://orionlauncher.space/get">
+<meta property="og:title" content="Get Orion Launcher">
+<meta property="og:description" content="Draw a letter to open an app. Orion Launcher for Android, on Google Play.">
+<meta property="og:image" content="https://orionlauncher.space/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg">
+<!-- Normally the server answers /get with a redirect (get.php). This page is the fallback for
+     link-preview bots and hosts without PHP: Android goes to Google Play, everything else home. -->
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), ua = navigator.userAgent || '';
+  var ref = (q.get('ref') || '').toLowerCase();
+  if (!/^[a-z0-9_-]{1,40}$/.test(ref)) ref = 'orionlauncher.space';
+  var android = /Android/i.test(ua) && !/bot|crawler|spider|preview|Lighthouse/i.test(ua) && !q.has('web');
+  if (!android) { location.replace('/'); return; }
+  var utm = 'utm_source=' + encodeURIComponent(ref) + '&utm_medium=link&utm_campaign=get';
+  location.replace('https://play.google.com/store/apps/details?id=com.gxdevs.orion&' + utm +
+    '&referrer=' + encodeURIComponent(utm));
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=/"></noscript>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0c;color:#ecebe6;font:16px/1.5 system-ui,sans-serif;text-align:center}a{color:inherit}</style>
+</head>
+<body>
+<p><a href="https://play.google.com/store/apps/details?id=com.gxdevs.orion&amp;utm_source=orionlauncher.space&amp;utm_medium=link&amp;utm_campaign=get">Get Orion on Google Play</a><br><a href="/">orionlauncher.space</a></p>
+</body>
+</html>

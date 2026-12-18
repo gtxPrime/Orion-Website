@@ -21,6 +21,13 @@ if (!preg_match('#^(setups|s)/[a-z0-9-]{1,80}$#', $p)) {
 $ref = substr($p, strpos($p, '/') + 1);
 // ?look=1 asks the app for just the setup's look.
 $look = !empty($_GET['look']) ? '?look=1' : '';
+// Without Orion, Google Play. The install referrer carries the setup (orion_setup, orion_look):
+// Orion reads it after that install and opens the setup, so it isn't lost on the way through Play.
+// The utm tags let Play Console count the installs setup links bring.
+$utm = ['utm_source' => 'orionlauncher.space', 'utm_medium' => 'setup_link', 'utm_campaign' => 'setup',
+    'utm_content' => substr($ref, 0, 60)];
+$referrer = $utm + ['orion_setup' => $ref] + ($look !== '' ? ['orion_look' => '1'] : []);
+$play = PLAY . '&' . http_build_query($utm) . '&referrer=' . rawurlencode(http_build_query($referrer));
 header('Location: intent://orionlauncher.space/setups/' . $ref . $look
     . '#Intent;scheme=https;package=' . PACKAGE
-    . ';S.browser_fallback_url=' . rawurlencode(PLAY) . ';end', true, 302);
+    . ';S.browser_fallback_url=' . rawurlencode($play) . ';end', true, 302);
