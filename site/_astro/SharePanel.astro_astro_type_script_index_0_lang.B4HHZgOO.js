@@ -1,0 +1,1 @@
+import{f as t}from"./sharePanel.B08BcDhM.js";import"./site.snt8wxCI.js";document.querySelectorAll("[data-share-panel]").forEach(e=>{const l=e.dataset;l.url&&t(e,{url:l.url,title:l.title||"",text:l.text,image:l.image||null,appUrl:l.appUrl||null})});

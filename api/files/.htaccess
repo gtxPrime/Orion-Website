@@ -1,0 +1,41 @@
+# Live setup files and their screenshots. Names carry a content hash and are never rewritten,
+# so browsers and CDNs may keep them for a year without asking again.
+Options -Indexes -ExecCGI
+
+# Nothing in here ever runs as code.
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+  php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .pht .phar .cgi .pl .py .sh
+RemoveType .php .phtml .phar
+<FilesMatch "\.(?!(orion|odock|webp|jpg)$)[^.]+$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+
+AddType application/octet-stream .orion .odock
+AddType image/webp .webp
+
+<IfModule mod_headers.c>
+  # Any site may read these (the browser reads the zip in byte ranges).
+  Header always set Access-Control-Allow-Origin "*"
+  Header always set Access-Control-Allow-Headers "Range"
+  Header always set Access-Control-Expose-Headers "Content-Range, Content-Length, Accept-Ranges, ETag"
+  Header set Cache-Control "public, max-age=31536000, immutable"
+  Header set X-Content-Type-Options "nosniff"
+  <FilesMatch "\.(orion|odock)$">
+    Header set Content-Disposition "attachment"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 year"
+</IfModule>

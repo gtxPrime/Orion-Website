@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" fill="none"><defs><radialGradient id="sk-fsun" cx="50%" cy="100%" r="90%"><stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#F97316" stop-opacity="0"/></radialGradient></defs><path d="M38 60 A72 72 0 0 1 182 60" stroke="#FBBF24" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4 3"/>
+       <path d="M62 60 A48 48 0 0 1 158 60 Z" fill="url(#sk-fsun)" fill-opacity="0.32"/>
+       <g transform="translate(70,26) rotate(-16)">
+         <polygon points="0,-16 13,-1 0,14 -13,-1" fill="#F97316" stroke="#FEF3C7" stroke-width="1"/>
+         <path d="M0,-15 L0,13 M-12,-1 Q0,-6 12,-1" stroke="#FFFBEB" stroke-opacity="0.6" stroke-width="0.9"/>
+         <polygon points="0,14 -4,20 4,20" fill="#FBBF24"/>
+       </g>
+       <g transform="translate(118,17) rotate(8)">
+         <polygon points="0,-13 11,-1 0,12 -11,-1" fill="#38BDF8" stroke="#F8FAFC" stroke-width="1"/>
+         <polygon points="0,12 -3.5,17 3.5,17" fill="#FB7185"/>
+       </g>
+       <g transform="translate(160,30) rotate(20)">
+         <polygon points="0,-11 9,-1 0,10 -9,-1" fill="#FBBF24" stroke="#FFFBEB" stroke-width="0.9"/>
+         <polygon points="0,10 -3,14 3,14" fill="#F97316"/>
+       </g></svg>

@@ -1,0 +1,1 @@
+import{i as r}from"./clockFacesEngine.ar_4Vfnd.js";const t=document.querySelector("[data-time-scene]"),s=document.querySelector("[data-clocks-grid]");if(t&&s){r(s,t);const e=s.querySelector("[data-more-faces]");e&&(e.classList.add("is-paused"),new IntersectionObserver(c=>e.classList.toggle("is-paused",!c.some(o=>o.isIntersecting))).observe(e))}

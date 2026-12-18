@@ -1,0 +1,9 @@
+config.php
+files/*
+!files/.htaccess
+pending/*
+!pending/.htaccess
+data/*
+!data/.htaccess
+media/*
+!media/.htaccess

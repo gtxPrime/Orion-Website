@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <rect width="100" height="100" rx="24" fill="#0B0B0C" />
+  <defs>
+    <clipPath id="fav-a">
+      <polygon points="0,0 56,0 32,100 0,100" />
+    </clipPath>
+    <clipPath id="fav-b">
+      <polygon points="68,0 100,0 100,100 44,100" />
+    </clipPath>
+  </defs>
+  <rect x="24" y="24" width="52" height="52" rx="18" stroke="#F2EFE8" stroke-width="16" clip-path="url(#fav-a)" />
+  <rect x="24" y="24" width="52" height="52" rx="18" stroke="#F2EFE8" stroke-width="16" clip-path="url(#fav-b)" />
+</svg>

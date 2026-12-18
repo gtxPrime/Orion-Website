@@ -1,0 +1,9 @@
+Fonts used to draw share posters (the same ones the site uses), converted from the site's
+woff2 files to TrueType for PHP's GD:
+
+  display.ttf  Bricolage Grotesque (ExtraBold instance)  © The Bricolage Grotesque Project Authors
+  text.ttf     Geist (Medium instance)                     © Vercel
+  mono.ttf     Geist Mono (Medium instance)                © Vercel
+
+Both are licensed under the SIL Open Font License 1.1: https://openfontlicense.org
+They are not served over the web (.htaccess denies *.ttf).
