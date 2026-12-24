@@ -1,7 +1,7 @@
 ---
 /*
  * Setup Workbench Page (/setups/view?s=<file>):
- * Full-page dedicated view for any .orion setup or .odock look — sticky Titanium phone
+ * Full-page dedicated view for any .halcyon setup or .hdock look — sticky Titanium phone
  * frame (HOME / DRAWER / WALLPAPER + 1:1 lightbox + live setupScreen fallback),
  * Material You 5-swatch palette extraction, 3-mode Phone QR handoff, Prime breakdown,
  * standalone Wallpaper download, { } JSON inspector, SharePanel + Reddit/X Copy Specs,
@@ -16,10 +16,10 @@ import SharePanel from '../../components/SharePanel.astro';
 ---
 
 <BaseLayout
-  title="Setup Blueprint — Orion Setups"
-  description="Inspect specs, Material You palette, Orion Prime features, wallpaper, and QR handoff for this Orion Launcher setup."
+  title="Setup Blueprint — Halcyon Setups"
+  description="Inspect specs, Material You palette, Halcyon Prime features, wallpaper, and QR handoff for this Halcyon Launcher setup."
   ogImage="/og/setups.jpg"
-  ogImageAlt="Orion Launcher setup blueprint and download"
+  ogImageAlt="Halcyon Launcher setup blueprint and download"
 >
   <FestiveEnvironment />
   <Nav />
@@ -30,7 +30,7 @@ import SharePanel from '../../components/SharePanel.astro';
       <!-- Breadcrumbs + Prev/Next Pager -->
       <nav class="sv-crumb-bar t-mono" aria-label="Breadcrumb">
         <div class="sv-crumbs">
-          <a href="/setups" class="sv-crumb-link">← ORION SETUPS</a>
+          <a href="/setups" class="sv-crumb-link">← HALCYON SETUPS</a>
           <span aria-hidden="true">/</span>
           <a href="/setups" class="sv-crumb-link" data-v-crumb-author hidden>@creator</a>
           <span class="sv-crumb-sep" data-v-crumb-sep hidden aria-hidden="true">/</span>
@@ -78,7 +78,7 @@ import SharePanel from '../../components/SharePanel.astro';
         <!-- Right Spacious Workbench -->
         <section class="sv-info-col" aria-label="Setup details and downloads">
           <div class="sv-topline">
-            <span class="sv-kind t-mono" data-v-kind>.ORION · WHOLE SETUP</span>
+            <span class="sv-kind t-mono" data-v-kind>.HALCYON · WHOLE SETUP</span>
             <span class="sv-tier t-mono" data-v-tier hidden></span>
             <span class="sv-size t-mono" data-v-size></span>
           </div>
@@ -98,17 +98,17 @@ import SharePanel from '../../components/SharePanel.astro';
 
           <!-- Prime Feature Breakdown -->
           <div class="sv-prime-box" data-v-prime-box hidden>
-            <div class="sv-pb-head t-mono">◈ ORION PRIME FEATURES USED IN THIS SETUP</div>
+            <div class="sv-pb-head t-mono">◈ HALCYON PRIME FEATURES USED IN THIS SETUP</div>
             <div class="sv-pb-chips" data-v-prime-chips></div>
             <p class="sv-pb-note">
-              Requires Orion Prime for these effects. Free users can still import this file — core layout and wallpaper apply normally.
+              Requires Halcyon Prime for these effects. Free users can still import this file — core layout and wallpaper apply normally.
             </p>
           </div>
 
           <!-- Tags -->
           <div class="sv-tags" data-v-tags></div>
 
-          <!-- 1-Click Action Deck: .orion / .odock / Wallpaper / Icon Pack -->
+          <!-- 1-Click Action Deck: .halcyon / .hdock / Wallpaper / Icon Pack -->
           <div class="sv-actions-card frosted-panel">
             <div class="sv-dl-row" data-v-dl></div>
             <div class="sv-extra-links">
@@ -144,12 +144,12 @@ import SharePanel from '../../components/SharePanel.astro';
             <div class="sv-qr-right">
               <span class="sv-sec-lbl t-mono">SCAN ON ANDROID PHONE</span>
               <div class="sv-qr-modes t-mono" role="tablist" aria-label="QR payload mode">
-                <button type="button" class="is-on" data-v-qr-mode="app">Open in Orion</button>
-                <button type="button" data-v-qr-mode="look" data-v-qr-look-tab>.odock Look</button>
-                <button type="button" data-v-qr-mode="full">.orion Full</button>
+                <button type="button" class="is-on" data-v-qr-mode="app">Open in Halcyon</button>
+                <button type="button" data-v-qr-mode="look" data-v-qr-look-tab>.hdock Look</button>
+                <button type="button" data-v-qr-mode="full">.halcyon Full</button>
               </div>
               <p class="sv-qr-caption" data-v-qr-caption>
-                Opens this setup directly in Orion Launcher (or falls back to your browser share card).
+                Opens this setup directly in Halcyon Launcher (or falls back to your browser share card).
               </p>
               <div class="sv-qr-url t-mono" data-v-qr-url></div>
             </div>
@@ -223,6 +223,7 @@ import SharePanel from '../../components/SharePanel.astro';
     fileUrl,
     loadSetup,
     parseFileName,
+    shownFileName,
     matchesRef,
     safeHex,
     setupLink,
@@ -339,13 +340,13 @@ import SharePanel from '../../components/SharePanel.astro';
     document.querySelectorAll<HTMLButtonElement>('[data-v-qr-mode]').forEach((b) => b.classList.toggle('is-on', b.dataset.vQrMode === qrMode));
 
     let url = shareUrl(f.n);
-    let caption = 'Opens this setup directly in Orion Launcher on your Android phone.';
+    let caption = 'Opens this setup directly in Halcyon Launcher on your Android phone.';
     if (qrMode === 'full') {
       url = fileUrl(listing, f.n);
-      caption = isLook ? 'Direct download of this .odock look file.' : 'Direct download of the complete .orion setup archive.';
+      caption = isLook ? 'Direct download of this .hdock look file.' : 'Direct download of the complete .halcyon setup archive.';
     } else if (qrMode === 'look') {
       url = fileUrl(listing, isLook ? f.n : f.look!);
-      caption = 'Direct download of the style-only .odock archive (keeps your own apps).';
+      caption = 'Direct download of the style-only .hdock archive (keeps your own apps).';
     }
 
     q('[data-v-qr-box]').innerHTML = buildQrSvg(url, { label: f.n });
@@ -488,27 +489,27 @@ import SharePanel from '../../components/SharePanel.astro';
     const dl = q('[data-v-dl]');
     dl.replaceChildren();
 
-    const primary = el('a', 'btn-primary sv-main-dl t-mono', isLook ? `↓ Download Look (.odock · ${fmtBytes(f.s)})` : `↓ Download Setup (.orion · ${fmtBytes(f.s)})`);
+    const primary = el('a', 'btn-primary sv-main-dl t-mono', isLook ? `↓ Download Look (.hdock · ${fmtBytes(f.s)})` : `↓ Download Setup (.halcyon · ${fmtBytes(f.s)})`);
     primary.href = fileUrl(listing, f.n);
-    primary.download = f.n;
+    primary.download = shownFileName(f.n);
     dl.appendChild(primary);
 
     if (!isLook && f.look) {
-      const look = el('a', 'sv-look-dl t-mono', '↓ Just the look (.odock)');
+      const look = el('a', 'sv-look-dl t-mono', '↓ Just the look (.hdock)');
       look.href = fileUrl(listing, f.look);
-      look.download = f.look.replace('.look.odock', '.odock');
+      look.download = shownFileName(f.look);
       dl.appendChild(look);
     } else if (!isLook) {
-      const lookBtn = el('button', 'sv-look-dl t-mono', '↓ Just the look (.odock)');
+      const lookBtn = el('button', 'sv-look-dl t-mono', '↓ Just the look (.hdock)');
       lookBtn.type = 'button';
       lookBtn.addEventListener('click', async () => {
         const orig = lookBtn.textContent;
         lookBtn.disabled = true;
-        lookBtn.textContent = 'Building .odock…';
+        lookBtn.textContent = 'Building .hdock…';
         try {
           const read = parsedSetup || await readSetup(await urlSource(fileUrl(listing!, f.n), f.s));
           const blob = await buildOdock(read);
-          downloadBlob(blob, f.n.replace(/--[a-f0-9]+\.orion$/, '.odock').replace(/\.orion$/, '.odock'));
+          downloadBlob(blob, f.n.replace(/--[a-f0-9]+\.orion$/, '.hdock').replace(/\.orion$/, '.hdock'));
           lookBtn.textContent = 'Downloaded ✓';
           playSnapSfx();
         } catch {
@@ -613,7 +614,7 @@ import SharePanel from '../../components/SharePanel.astro';
     const initialTitle = humanize(p.slug);
     const initialAuthor = p.author;
 
-    document.title = `${initialTitle} by @${initialAuthor} — Orion Setups`;
+    document.title = `${initialTitle} by @${initialAuthor} — Halcyon Setups`;
     q('[data-v-crumb-title]').textContent = initialTitle;
     const crumbAuth = q<HTMLAnchorElement>('[data-v-crumb-author]');
     crumbAuth.textContent = `@${initialAuthor}`;
@@ -621,15 +622,15 @@ import SharePanel from '../../components/SharePanel.astro';
     crumbAuth.hidden = false;
     q('[data-v-crumb-sep]').hidden = false;
 
-    q('[data-v-kind]').textContent = isLook ? '.ODOCK · JUST THE LOOK' : '.ORION · WHOLE SETUP';
+    q('[data-v-kind]').textContent = isLook ? '.HDOCK · JUST THE LOOK' : '.HALCYON · WHOLE SETUP';
     q('[data-v-size]').textContent = fmtBytes(f.s);
     q('[data-v-title]').textContent = initialTitle;
     q('[data-v-author]').textContent = `@${initialAuthor}`;
     q<HTMLAnchorElement>('[data-v-author-link]').href = `/setups?creator=${encodeURIComponent(initialAuthor)}`;
     q('[data-v-date]').textContent = `Uploaded ${new Date(f.t * 1000).toLocaleDateString()}`;
     q('[data-v-note]').textContent = isLook
-      ? 'Opening this .odock in Orion changes only style & wallpaper — apps and layout stay untouched.'
-      : 'Opening this .orion restores the full workspace. Pick “Just the look” to keep your own apps.';
+      ? 'Opening this .hdock in Halcyon changes only style & wallpaper — apps and layout stay untouched.'
+      : 'Opening this .halcyon restores the full workspace. Pick “Just the look” to keep your own apps.';
 
     const homeShot = f.shots?.find((s) => s.includes('.home.'));
     const drawerShot = f.shots?.find((s) => s.includes('.drawer.'));
@@ -653,7 +654,7 @@ import SharePanel from '../../components/SharePanel.astro';
       const accent = safeHex(s.accentHex);
 
       workbenchEl.style.setProperty('--card-accent', accent);
-      document.title = `${title} by @${author} — Orion Setups`;
+      document.title = `${title} by @${author} — Halcyon Setups`;
       // The address bar shows the setup's short address, the one its share buttons give out.
       try { history.replaceState(history.state, '', setupLink(f, false)); } catch { /* sandboxed */ }
       q('[data-v-title]').textContent = title;
@@ -697,20 +698,20 @@ import SharePanel from '../../components/SharePanel.astro';
 
       fillSharePanel(q('[data-share-panel]'), {
         url: setupLink(f),
-        title: `${title} by @${author} · Orion ${isLook ? 'look' : 'setup'}`,
+        title: `${title} by @${author} · Halcyon ${isLook ? 'look' : 'setup'}`,
         text: sharePitch(f.n, title, author, isLook),
-        image: fileUrl(list, f.n.replace(/\.(orion|odock)$/, '.poster3.jpg')),
+        image: fileUrl(list, f.n.replace(/\.(orion|odock)$/, '.poster4.jpg')),
         appUrl: shareUrl(f.n),
       });
 
       const recipeBtn = q<HTMLButtonElement>('[data-v-copy-recipe]');
       recipeBtn.onclick = async () => {
         const lines = [
-          `**${title}** by @${author} (Orion Launcher)`,
+          `**${title}** by @${author} (Halcyon Launcher)`,
           s.grid ? `• Grid: ${s.grid} (${humanize(s.iconShape)})` : null,
           `• Clock: ${[s.clock, s.clockFont].filter(Boolean).join(' · ')}`,
           s.iconPackPackage ? `• Icons: ${s.iconPack} — https://play.google.com/store/apps/details?id=${s.iconPackPackage}` : s.iconPack ? `• Icons: ${s.iconPack}` : null,
-          s.primeFeatures.length ? `• Prime Features: ${s.primeFeatures.map((x) => x.label).join(', ')}` : '• 100% Free Orion features',
+          s.primeFeatures.length ? `• Prime Features: ${s.primeFeatures.map((x) => x.label).join(', ')}` : '• 100% Free Halcyon features',
           `• Get it: ${setupLink(f)}`,
         ].filter(Boolean).join('\n');
         try {
@@ -722,29 +723,29 @@ import SharePanel from '../../components/SharePanel.astro';
       };
     };
 
-    // What a share to X (or the phone's share sheet) says: one line selling Orion, picked by the
+    // What a share to X (or the phone's share sheet) says: one line selling Halcyon, picked by the
     // setup so each keeps its own, then who made it (no @: their handle here
     // may be someone else's on X) and a few tags. The link is added after it.
     function sharePitch(name: string, title: string, author: string, isLook: boolean): string {
       const lines = isLook ? [
-        `Gave my phone the ${title} look in one tap with Orion Launcher 🎨`,
-        `${title}: a whole new look for your home screen, one tap in Orion Launcher.`,
-        `Wallpaper, clock and colours of ${title}, on your phone in seconds with Orion Launcher.`,
-        `Bored of your home screen? Try the ${title} look in Orion Launcher.`,
+        `Gave my phone the ${title} look in one tap with Halcyon Launcher 🎨`,
+        `${title}: a whole new look for your home screen, one tap in Halcyon Launcher.`,
+        `Wallpaper, clock and colours of ${title}, on your phone in seconds with Halcyon Launcher.`,
+        `Bored of your home screen? Try the ${title} look in Halcyon Launcher.`,
       ] : [
-        `My phone, but make it ${title} ✨ One tap to get this setup in Orion Launcher.`,
-        `${title} for Android: wallpaper, clock, icons and drawer, set up in one tap with Orion Launcher.`,
-        `Skip hours of tweaking. Orion Launcher sets up ${title} on your phone in one tap.`,
-        `This home screen is ${title}, made with Orion Launcher. Make it yours in one tap.`,
-        `From screenshot to your phone in one tap: ${title} for Orion Launcher.`,
-        `Turned my phone into ${title}. Get the exact setup in Orion Launcher.`,
+        `My phone, but make it ${title} ✨ One tap to get this setup in Halcyon Launcher.`,
+        `${title} for Android: wallpaper, clock, icons and drawer, set up in one tap with Halcyon Launcher.`,
+        `Skip hours of tweaking. Halcyon Launcher sets up ${title} on your phone in one tap.`,
+        `This home screen is ${title}, made with Halcyon Launcher. Make it yours in one tap.`,
+        `From screenshot to your phone in one tap: ${title} for Halcyon Launcher.`,
+        `Turned my phone into ${title}. Get the exact setup in Halcyon Launcher.`,
       ];
       let h = 0;
       for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
       return `${lines[h % lines.length]}
 Setup by ${author}
 
-#Orion #AndroidCustomization #homescreen`;
+#Halcyon #AndroidCustomization #homescreen`;
     }
 
     // Instant cached pass
@@ -820,7 +821,7 @@ Setup by ${author}
 
   (async () => {
     if (!targetName && !targetRef) {
-      stateEl.innerHTML = 'No setup specified. <a href="/setups" style="color:var(--accent)">Browse Orion Setups →</a>';
+      stateEl.innerHTML = 'No setup specified. <a href="/setups" style="color:var(--accent)">Browse Halcyon Setups →</a>';
       return;
     }
     const cached = cachedListing();
@@ -833,7 +834,7 @@ Setup by ${author}
       const freshHit = fresh.files.find(isTarget);
       if (!freshHit) {
         if (!cachedHit) {
-          stateEl.innerHTML = 'That setup could not be found on the shelf. <a href="/setups" style="color:var(--accent)">Back to Orion Setups →</a>';
+          stateEl.innerHTML = 'That setup could not be found on the shelf. <a href="/setups" style="color:var(--accent)">Back to Halcyon Setups →</a>';
         }
         return;
       }
@@ -844,7 +845,7 @@ Setup by ${author}
       }
     } catch {
       if (!cachedHit) {
-        stateEl.innerHTML = 'Could not reach the setups server right now. <a href="/setups" style="color:var(--accent)">Back to Orion Setups →</a>';
+        stateEl.innerHTML = 'Could not reach the setups server right now. <a href="/setups" style="color:var(--accent)">Back to Halcyon Setups →</a>';
       }
     }
   })();

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Orion Design System Tokens — "Ink on obsidian"
+   Halcyon Design System Tokens — "Ink on obsidian"
    Source of truth: /design-system.md
    ========================================================================== */
 
@@ -47,7 +47,7 @@
   --glass-bg: rgba(255, 255, 255, 0.06);
   --glass-edge: rgba(255, 255, 255, 0.12);
 
-  /* Live Accent (Default: Orion Orange, sampled from 30s promo) */
+  /* Live Accent (Default: Halcyon Orange, sampled from 30s promo) */
   --accent: #F56A36;
   --accent-ink: #0B0B0C;
   --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--bg));

@@ -5,7 +5,7 @@ import { renderSetupScreens } from './setupScreen';
 const hexRe = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i;
 
 /**
- * Renders the Home and Drawer preview canvases directly from an opened .orion or .odock archive,
+ * Renders the Home and Drawer preview canvases directly from an opened .halcyon or .hdock archive,
  * including drawer tabs, widgets, depth_subject cutout, and preview.json color/screen hints.
  */
 export async function renderArchiveScreens(read: ReadSetup, wallUrl: string | null) {

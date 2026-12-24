@@ -1,6 +1,6 @@
 /**
  * The share panel: Share, Copy and
- * direct WhatsApp / Telegram / X buttons, and "Open in Orion" on Android.
+ * direct WhatsApp / Telegram / X buttons, and "Open in Halcyon" on Android.
  */
 import { openInAppUrl } from '../data/site';
 
@@ -9,7 +9,7 @@ export interface ShareData {
   title: string;
   text?: string;
   image?: string | null;
-  /** A link the Orion app opens (it installs the setup). Shown on Android only. */
+  /** A link the Halcyon app opens (it installs the setup). Shown on Android only. */
   appUrl?: string | null;
 }
 

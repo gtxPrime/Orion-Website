@@ -1,4 +1,4 @@
-name: Build & Deploy Orion Website
+name: Build & Deploy Halcyon Website
 
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
         uses: actions/configure-pages@v5
         continue-on-error: true # Pages may be off (forks): the hosting branch still publishes
 
-      - name: Ingest .orion setups & build static site
+      - name: Ingest .halcyon setups & build static site
         env:
           ASTRO_TELEMETRY_DISABLED: '1'
           SITE_URL: ${{ vars.SITE_URL || 'https://orionlauncher.space' }}

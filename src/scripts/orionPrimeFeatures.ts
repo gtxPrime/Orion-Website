@@ -1,6 +1,6 @@
 /**
- * Detects whether an exported .orion or .odock setup uses Orion Prime subscription features,
- * aligned with Orion Launcher's Free vs Prime matrix (src/data/orionGuideData.ts).
+ * Detects whether an exported .halcyon or .hdock setup uses Halcyon Prime subscription features,
+ * aligned with Halcyon Launcher's Free vs Prime matrix (src/data/orionGuideData.ts).
  */
 
 export type PrimeCategory = 'Clock' | 'Depth' | 'Surface' | 'Icons' | 'Drawer' | 'Motion';

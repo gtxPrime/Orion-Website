@@ -24,7 +24,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify .orion setup ingestion & static build
+      - name: Verify .halcyon setup ingestion & static build
         env:
           ASTRO_TELEMETRY_DISABLED: '1'
         run: npm run build

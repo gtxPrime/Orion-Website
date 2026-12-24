@@ -1,5 +1,5 @@
 /**
- * A setup's home screen and app drawer, drawn flat from its backup.json the way Orion lays them
+ * A setup's home screen and app drawer, drawn flat from its backup.json the way Halcyon lays them
  * out on a phone. Geometry is ported from the app:
  *   - depth clock: DepthClockFaces.kt (Tower / Stack / Duo / Slim slots, digits fitted by the
  *     ink bounds of "0", the date line, each effect's stroke / shadow / glow), placed in its
@@ -26,7 +26,7 @@ export interface SetupWidget { provider: string; page: number; cell: number; spa
 export interface SetupScreens { home: HTMLCanvasElement; drawer: HTMLCanvasElement }
 /** The phone's own cut-out of the wallpaper's subject: where it sits on the wallpaper scaled to fullW × fullH. */
 export interface SetupSubject { url: string; left: number; top: number; width: number; height: number; fullW: number; fullH: number }
-/** preview.json from a newer Orion: what the phone itself worked out (screen size, clock colours). */
+/** preview.json from a newer Halcyon: what the phone itself worked out (screen size, clock colours). */
 export interface SetupPreview {
   screen?: { widthDp: number; heightDp: number };
   clock?: { depthMain?: string; depthPartner?: string; classic?: string };
@@ -550,7 +550,7 @@ function depthClock(g: CanvasRenderingContext2D, s: S, f: Face, bx: number, by: 
 }
 
 /* ---------- Depth: the wallpaper's subject, so the clock sits behind it ----------
- * Orion finds the subject on the phone (ML Kit). Here MediaPipe's DeepLab segmenter does it in the
+ * Halcyon finds the subject on the phone (ML Kit). Here MediaPipe's DeepLab segmenter does it in the
  * visitor's browser, loaded from its CDN only for setups with a depth clock; the wallpaper never
  * leaves the device. Anything that isn't background counts as subject. */
 
@@ -964,7 +964,7 @@ export async function renderSetupScreens(
   const tabLight = bar ? bar.light : light;
   const tabInk = bar ? bar.ink : ink;
 
-  // Tabs only as the file has them (a .odock carries none, so it shows no bar); the bar shows
+  // Tabs only as the file has them (a .hdock carries none, so it shows no bar); the bar shows
   // with two or more, as in the app. Geometry from AppDrawerScreen (OrionTabBar / OrionVerticalTabBar).
   const shownTabs = tabs.slice(0, 12);
   const tabPos = shownTabs.length > 1 ? str(s.drawerTabBarPosition, 'TOP_HORIZONTAL') : 'HIDDEN';

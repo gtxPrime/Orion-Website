@@ -1,4 +1,4 @@
-/* Self-hosted Orion Studio & Bento clock fonts (shared across ClockStudio, 05-time, and Docs) */
+/* Self-hosted Halcyon Studio & Bento clock fonts (shared across ClockStudio, 05-time, and Docs) */
 @font-face { font-family: 'Clock Caveat Brush'; src: url('/fonts/clock/caveat_brush.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Clock Caveat'; src: url('/fonts/clock/caveat.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: 'Clock Bebas'; src: url('/fonts/clock/bebas_neue.woff2') format('woff2'); font-display: swap; }

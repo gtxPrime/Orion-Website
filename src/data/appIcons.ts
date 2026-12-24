@@ -1,5 +1,5 @@
 /**
- * Orion app icon metadata:
+ * Halcyon app icon metadata:
  * - Geometric 24x24 outline paths (used where compact monochrome icons fit)
  * - Authentic multi-color brand palettes + labels for Shape grid, Hero snap badge, Vault & Mini-Home.
  */

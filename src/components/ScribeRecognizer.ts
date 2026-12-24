@@ -1,5 +1,5 @@
 /**
- * Orion Scribe Gesture Recognizer (~2KB gzipped)
+ * Halcyon Scribe Gesture Recognizer (~2KB gzipped)
  * Adapted from the $1 Unistroke Recognizer (Wobbrock, Wilson, Li)
  * Bounded rotation search preserves orientation for letter/symbol gestures.
  */

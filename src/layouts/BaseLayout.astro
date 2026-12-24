@@ -22,12 +22,12 @@ interface Props {
 }
 
 const {
-  title = 'Orion — Draw it. Launch it.',
-  description = 'Meet Orion, the Android launcher by GxDevs. Draw a shape anywhere on your home screen and Scribe opens the app.',
+  title = 'Halcyon — Draw it. Launch it.',
+  description = 'Meet Halcyon, the Android launcher by GxDevs. Draw a shape anywhere on your home screen and Scribe opens the app.',
   ogImage = '/og-image.jpg',
-  ogImageAlt = 'Orion Launcher — Draw it. Launch it.',
+  ogImageAlt = 'Halcyon Launcher — Draw it. Launch it.',
   noindex = false,
-  keywords = 'Orion Launcher, Android launcher, home screen setup, depth clock, icon pack, wallpaper',
+  keywords = 'Halcyon Launcher, Android launcher, home screen setup, depth clock, icon pack, wallpaper',
   ogType = 'website',
   jsonLdExtra,
 } = Astro.props;
@@ -41,7 +41,7 @@ const ogImageType = /\.webp$/i.test(ogImage) ? 'image/webp' : /\.png$/i.test(ogI
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'Orion Launcher',
+  name: 'Halcyon Launcher',
   operatingSystem: 'Android',
   applicationCategory: 'UtilitiesApplication',
   author: {
@@ -71,15 +71,15 @@ const jsonLd = {
     <meta name="description" content={description} />
     <meta name="author" content="GxDevs" />
     <meta name="keywords" content={keywords} />
-    <meta name="application-name" content="Orion Launcher" />
+    <meta name="application-name" content="Halcyon Launcher" />
     <meta name="theme-color" content="#0B0B0C" />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     {canonical && <link rel="canonical" href={canonical} />}
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-    <link rel="alternate" type="text/plain" title="Orion LLM Summary" href="/llms.txt" />
-    <link rel="alternate" type="text/markdown" title="Orion Full AI Documentation" href="/llms-full.txt" />
+    <link rel="alternate" type="text/plain" title="Halcyon LLM Summary" href="/llms.txt" />
+    <link rel="alternate" type="text/markdown" title="Halcyon Full AI Documentation" href="/llms-full.txt" />
 
     <!-- Tag low-end device tier before first paint -->
     <script is:inline>
@@ -114,7 +114,7 @@ const jsonLd = {
 
     <!-- Open Graph & Social -->
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content="Orion Launcher" />
+    <meta property="og:site_name" content="Halcyon Launcher" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={resolvedOgImage} />

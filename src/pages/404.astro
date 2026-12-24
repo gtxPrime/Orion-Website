@@ -7,15 +7,15 @@ import FestiveEnvironment from '../components/FestiveEnvironment.astro';
 
 const routes = [
   { key: '1', glyph: '○', gesture: 'circle', label: 'Overview', href: '/' },
-  { key: '2', glyph: 'S', gesture: 's', label: 'Orion Setups', href: '/setups' },
+  { key: '2', glyph: 'S', gesture: 's', label: 'Halcyon Setups', href: '/setups' },
   { key: '3', glyph: '✓', gesture: 'check', label: 'User Guide', href: '/docs' },
   { key: '4', glyph: '★', gesture: 'star', label: 'Setup Studio', href: '/setups/submit' },
 ];
 ---
 
 <BaseLayout
-  title="404 · Route Unmapped — Orion Launcher"
-  description="This Orion route is missing. Draw a Scribe gesture or press a shortcut key to launch Overview, Setups, User Guide, or Studio."
+  title="404 · Route Unmapped — Halcyon Launcher"
+  description="This Halcyon route is missing. Draw a Scribe gesture or press a shortcut key to launch Overview, Setups, User Guide, or Studio."
 >
   <FestiveEnvironment />
   <Nav />
@@ -287,12 +287,12 @@ const routes = [
 
     const ROUTE_MAP: Record<string, { label: string; href: string }> = {
       circle: { label: 'Overview', href: '/' },
-      s: { label: 'Orion Setups', href: '/setups' },
+      s: { label: 'Halcyon Setups', href: '/setups' },
       check: { label: 'User Guide', href: '/docs' },
       star: { label: 'Setup Studio', href: '/setups/submit' },
       y: { label: 'Setup Studio', href: '/setups/submit' },
       zigzag: { label: 'User Guide', href: '/docs' },
-      triangle: { label: 'Orion Setups', href: '/setups' },
+      triangle: { label: 'Halcyon Setups', href: '/setups' },
     };
 
     const resize = () => {

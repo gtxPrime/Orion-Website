@@ -13,13 +13,13 @@ export const GET: APIRoute = ({ site }) => {
   const origin = site ? site.toString().replace(/\/$/, '') : 'https://orionlauncher.space';
 
   const lines: string[] = [
-    '# Orion Launcher — Complete Technical Manual & Reference (v2.5.1)',
+    '# Halcyon Launcher — Complete Technical Manual & Reference (v2.5.1)',
     '',
-    '> Machine-readable full documentation for AI assistants, search agents, and Orion Launcher troubleshooting.',
+    '> Machine-readable full documentation for AI assistants, search agents, and Halcyon Launcher troubleshooting.',
     `> Summary index: ${origin}/llms.txt | Interactive Web Docs: ${origin}/docs`,
     '',
     '## 1. Product Identity & Capabilities',
-    '- **App Name:** Orion Launcher',
+    '- **App Name:** Halcyon Launcher',
     '- **Author:** GxDevs',
     '- **OS:** Android',
     '- **Play Store:** https://play.google.com/store/apps/details?id=com.gxdevs.orion',
@@ -42,7 +42,7 @@ export const GET: APIRoute = ({ site }) => {
     }
   }
 
-  lines.push('', '## 5. Free Core vs Orion Prime Matrix');
+  lines.push('', '## 5. Free Core vs Halcyon Prime Matrix');
   for (const row of PRIME_COMPARISON) {
     lines.push(`- **${row.feature}**: Free = ${row.free} | Prime = ${row.prime}`);
   }
@@ -64,8 +64,8 @@ export const GET: APIRoute = ({ site }) => {
     lines.push(`  - *Fix:* ${t.fix}`);
   }
 
-  lines.push('', '## 9. Unified Orion Setups Archive & Creator System');
-  lines.push(`- **Unified Setups Storefront:** ${origin}/setups — Live gallery read directly from community \`.orion\` (whole workspace) and \`.odock\` (style only) archives, displaying automatic **Orion Prime feature badges** when a setup uses Prime capabilities.`);
+  lines.push('', '## 9. Unified Halcyon Setups Archive & Creator System');
+  lines.push(`- **Unified Setups Storefront:** ${origin}/setups — Live gallery read directly from community \`.halcyon\` (whole workspace) and \`.hdock\` (style only) archives, displaying automatic **Halcyon Prime feature badges** when a setup uses Prime capabilities.`);
   lines.push(`- **Creator Profiles:** Every \`@username\` on ${origin}/setups opens \`${origin}/setups?creator=<handle>\` displaying all setups uploaded by that creator.`);
   lines.push(`- **Share a Setup:** ${origin}/setups/submit — Strips hidden apps, app-lock settings, name, and city automatically before uploading.`);
 

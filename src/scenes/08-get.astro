@@ -3,16 +3,16 @@ const playUrl = 'https://play.google.com/store/apps/details?id=com.gxdevs.orion&
 
 const faqs = [
   {
-    q: 'Who makes Orion?',
+    q: 'Who makes Halcyon?',
     a: 'GxDevs, an independent Android developer crafting tactile utilities focused on speed and restraint.',
   },
   {
-    q: 'Is Orion free?',
-    a: 'Core Orion is free on Google Play with zero ads. Optional Prime features unlock additional customization packs.',
+    q: 'Is Halcyon free?',
+    a: 'Core Halcyon is free on Google Play with zero ads. Optional Prime features unlock additional customization packs.',
   },
   {
     q: 'Why does App Lock ask for the Accessibility Service?',
-    a: 'Android requires it to detect when a locked package opens so Orion can throw the vault screen instantly. Orion never reads screen content or keystrokes.',
+    a: 'Android requires it to detect when a locked package opens so Halcyon can throw the vault screen instantly. Halcyon never reads screen content or keystrokes.',
   },
   {
     q: 'Do I need an account, or does it sync to a server?',
@@ -20,11 +20,11 @@ const faqs = [
   },
   {
     q: 'Will my existing icon packs work?',
-    a: 'Yes — standard Nova, AOSP, and ADW icon packs work alongside Orion’s built-in monochrome icons and 14 live shapes.',
+    a: 'Yes — standard Nova, AOSP, and ADW icon packs work alongside Halcyon’s built-in monochrome icons and 14 live shapes.',
   },
   {
     q: 'How do I back up or move my setup?',
-    a: 'Export your entire setup — grids, clock styles, accent palette, and Scribe bindings — into one portable .orion archive.',
+    a: 'Export your entire setup — grids, clock styles, accent palette, and Scribe bindings — into one portable .halcyon archive.',
   },
 ];
 
@@ -41,7 +41,7 @@ const faqJsonLd = {
 
 <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
 
-<section class="get-scene" id="get" aria-label="Download Orion and FAQ">
+<section class="get-scene" id="get" aria-label="Download Halcyon and FAQ">
   <div class="get-shell">
     <!-- Centered editorial climax -->
     <div class="get-climax">
@@ -61,7 +61,7 @@ const faqJsonLd = {
         </span>
       </h2>
       <p class="get-lead">
-        Free on Google Play. Scribe gestures, 13 drawer transitions, grids up to 12×12, and one <code class="mono-inline">.orion</code> file for your whole setup.
+        Free on Google Play. Scribe gestures, 13 drawer transitions, grids up to 12×12, and one <code class="mono-inline">.halcyon</code> file for your whole setup.
       </p>
 
       <div class="get-actions">
@@ -76,7 +76,7 @@ const faqJsonLd = {
           type="button"
           class="btn-quiet t-mono"
           data-qr-play={playUrl}
-          aria-label="Scan QR code to install Orion on Android"
+          aria-label="Scan QR code to install Halcyon on Android"
         >
           Scan QR ↗
         </button>
@@ -87,7 +87,7 @@ const faqJsonLd = {
           rel="noopener noreferrer"
           class="btn-quiet"
         >
-          Join r/OrionLauncherApp
+          Join us on Reddit
         </a>
 
         <a
@@ -107,13 +107,13 @@ const faqJsonLd = {
         <div class="faq-kicker t-mono">QUESTIONS</div>
         <h3 class="faq-intro-h3 t-display">Everything, answered.</h3>
         <p class="faq-aside-lead">
-          No cloud lock-in, no clutter. Here’s how Orion handles privacy, icons, and setup portability.
+          No cloud lock-in, no clutter. Here’s how Halcyon handles privacy, icons, and setup portability.
         </p>
 
         <div class="faq-badges t-mono" aria-hidden="true">
           <span>OFFLINE FIRST</span>
           <span>NO ACCOUNT</span>
-          <span>.ORION BACKUP</span>
+          <span>.HALCYON BACKUP</span>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:14px;">
@@ -123,7 +123,7 @@ const faqJsonLd = {
             rel="noopener noreferrer"
             class="faq-community t-mono"
           >
-            r/OrionLauncherApp →
+            Reddit →
           </a>
           <a
             href="https://t.me/GxDevs"
@@ -509,7 +509,7 @@ const faqJsonLd = {
       const url = btn.dataset.qrPlay || 'https://play.google.com/store/apps/details?id=com.gxdevs.orion';
       window.dispatchEvent(
         new CustomEvent('orion:open-qr', {
-          detail: { url, title: 'Install Orion on Android', kicker: 'GOOGLE PLAY · SCAN QR' },
+          detail: { url, title: 'Install Halcyon on Android', kicker: 'GOOGLE PLAY · SCAN QR' },
         })
       );
     });

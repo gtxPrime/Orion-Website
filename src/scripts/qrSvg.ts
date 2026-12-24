@@ -34,6 +34,6 @@ export function buildQrSvg(targetUrl: string, opts: QrRenderOptions = {}): strin
     }
   }
 
-  const label = opts.label || 'Orion QR Code';
+  const label = opts.label || 'Halcyon QR Code';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" role="img" aria-label="${label.replace(/"/g, '&quot;')}" shape-rendering="geometricPrecision"><rect width="${total}" height="${total}" rx="2" fill="#F4F2ED" />${rects.join('')}</svg>`;
 }

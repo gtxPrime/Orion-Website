@@ -55,10 +55,10 @@ export const DOC_CHAPTERS: DocChapterMeta[] = [
   { id: 'look-and-feel', num: '09', title: 'Look and feel', shortTitle: 'Look & feel', kicker: '12 SHAPES · MATERIAL YOU · GLASS', phoneScene: 'look' },
   { id: 'apps-privacy', num: '10', title: 'Apps and privacy', shortTitle: 'Apps & privacy', kicker: 'APP LOCK · PRIVATE SPACE · TASKER', phoneScene: 'privacy' },
   { id: 'focus-bedtime', num: '11', title: 'Focus limits & bedtime', shortTitle: 'Focus & bedtime', kicker: 'DAILY BUDGETS · BEDTIME HOME', phoneScene: 'focus' },
-  { id: 'backup-restore', num: '12', title: 'Backup, restore & moving in', shortTitle: 'Backup & migration', kicker: '.ORION · NOVA · SMART · LAWNCHAIR', phoneScene: 'backup' },
-  { id: 'flex-share', num: '13', title: 'Share your setup (Flex)', shortTitle: 'Flex setup card', kicker: 'SHARE CARDS + ATTACHED .ORION', phoneScene: 'flex' },
-  { id: 'edge-deck', num: '14', title: 'Edge Deck', shortTitle: 'Edge Deck', kicker: 'SIDE PANEL · INK OCR · SCRIBE PAD', phoneScene: 'edge-deck' },
-  { id: 'orion-prime', num: '15', title: 'Orion Prime', shortTitle: 'Orion Prime', kicker: 'FREE CORE VS PRIME MATRIX', phoneScene: 'prime' },
+  { id: 'backup-restore', num: '12', title: 'Backup, restore & moving in', shortTitle: 'Backup & migration', kicker: '.HALCYON · NOVA · SMART · LAWNCHAIR', phoneScene: 'backup' },
+  { id: 'flex-share', num: '13', title: 'Share your setup (Flex)', shortTitle: 'Flex setup card', kicker: 'SHARE CARDS + ATTACHED .HALCYON', phoneScene: 'flex' },
+  { id: 'edge-deck', num: '14', title: 'GxDevs apps', shortTitle: 'GxDevs apps', kicker: 'EDGE DECK · MIND MINT', phoneScene: 'edge-deck' },
+  { id: 'orion-prime', num: '15', title: 'Halcyon Prime', shortTitle: 'Halcyon Prime', kicker: 'FREE CORE VS PRIME MATRIX', phoneScene: 'prime' },
   { id: 'about-permissions', num: '16', title: 'About, permissions & updates', shortTitle: 'Permissions & updates', kicker: '16 LANGUAGES · ZERO TELEMETRY', phoneScene: 'hero' },
   { id: 'settings-reference', num: '17', title: 'Settings reference', shortTitle: 'Settings reference', kicker: 'EVERY CONTROL PAGE BY PAGE', phoneScene: 'settings' },
   { id: 'troubleshooting', num: '18', title: 'Troubleshooting', shortTitle: 'Troubleshooting', kicker: 'CUT-OUT · CACHE · RESTORE FIXES', phoneScene: 'settings' },
@@ -66,7 +66,7 @@ export const DOC_CHAPTERS: DocChapterMeta[] = [
 
 export const GESTURE_MAP = [
   { trigger: 'Swipe up', target: 'App drawer', detail: 'Opens your drawer and follows your finger; quick flick down at top closes it.', scene: 'drawer' as const },
-  { trigger: 'Swipe down', target: 'Notification shade', detail: 'Configurable in Gestures & Motion to shade, Quick Settings, search, or Edge Deck.', scene: 'hero' as const },
+  { trigger: 'Swipe down', target: 'Notification shade', detail: 'Configurable in Gestures & Motion to shade, Quick Settings, search, or the side panel.', scene: 'hero' as const },
   { trigger: 'Long-press empty space', target: 'Home menu', detail: 'Wallpaper studio, Add Widget, Add Page, Lock layout, Flex Share, Settings.', scene: 'layouts' as const },
   { trigger: 'Long-press an app', target: 'App menu', detail: 'Latest notifications, Open, Move, Rename, App Info, Swipe-up action, Remove.', scene: 'look' as const },
   { trigger: 'Tap search bar', target: 'Universal search', detail: 'Finds apps, contacts, files, settings plus instant maths, units & currency answers.', scene: 'search' as const },
@@ -107,15 +107,15 @@ export const PRIME_COMPARISON: PrimeComparisonRow[] = [
   { feature: 'App lock', free: '–', prime: 'Fingerprint / face / screen lock + Deep Protection & Recent hide' },
   { feature: 'Scribe gestures', free: '3 gestures', prime: 'Unlimited gestures' },
   { feature: 'Focus limits', free: '1 app daily limit', prime: 'Unlimited limits + scheduled Focus hours' },
-  { feature: 'Extra gestures & Edge Deck Pro', free: 'Swipe Up/Down, Double Tap Home', prime: 'Double Tap Wallpaper, Open Specific App + Edge Deck Pro (Yearly & Lifetime)' },
+  { feature: 'Extra gestures', free: 'Swipe Up/Down, Double Tap Home', prime: 'Double Tap Wallpaper, Open Specific App' },
 ];
 
 export const LAUNCHER_MIGRATIONS = [
-  { from: 'Nova Launcher', file: '.novabackup file', how: 'Nova Settings › Backup & restore -> import inside Orion' },
+  { from: 'Nova Launcher', file: '.novabackup file', how: 'Nova Settings › Backup & restore -> import inside Halcyon' },
   { from: 'Smart Launcher', file: '.slbk backup', how: 'Brings icons, categories & grid or generates a Smart-style home' },
   { from: 'Lawnchair', file: '.lawnchairbackup file', how: 'Imports workspace pages, dock and icons' },
-  { from: 'Pixel Launcher', file: 'No file needed', how: 'Pixel keeps layouts private; Orion builds a Pixel-style home from your most-used apps' },
-  { from: 'Another launcher', file: 'Any supported backup', how: 'Orion scans the backup and maps installed apps cleanly' },
+  { from: 'Pixel Launcher', file: 'No file needed', how: 'Pixel keeps layouts private; Halcyon builds a Pixel-style home from your most-used apps' },
+  { from: 'Another launcher', file: 'Any supported backup', how: 'Halcyon scans the backup and maps installed apps cleanly' },
 ];
 
 export const AUTOMATION_KEYS = [
@@ -125,7 +125,7 @@ export const AUTOMATION_KEYS = [
   { key: 'bedtime', values: ['true', 'false', 'toggle'], note: 'Enter or leave calm Bedtime home on demand' },
   { key: 'dock', values: ['true', 'false', 'toggle'], note: 'Toggle Workspace favorites dock bar' },
   { key: 'date', values: ['true', 'false', 'toggle'], note: 'Toggle date display above clock' },
-  { key: 'theme', values: ['dark', 'light', 'system'], note: 'Switch Orion Settings theme programmatically' },
+  { key: 'theme', values: ['dark', 'light', 'system'], note: 'Switch Halcyon Settings theme programmatically' },
 ];
 
 export const SETTINGS_REFERENCE: SettingsGroup[] = [
@@ -141,7 +141,7 @@ export const SETTINGS_REFERENCE: SettingsGroup[] = [
       { id: 'setting-home-wp-effect', name: 'Wallpaper Effect', description: 'None, dim or blur behind home' },
       { id: 'setting-home-wp-intensity', name: 'Blur Intensity · Darkness Level', description: 'Strength of home wallpaper dim or blur' },
       { id: 'setting-home-apply-drawer', name: 'Apply to App Drawer', description: 'Uses the same backdrop inside the drawer' },
-      { id: 'setting-home-apply-lock', name: 'Apply to Lock Screen', description: 'Applies your Orion wallpaper on lock screen too' },
+      { id: 'setting-home-apply-lock', name: 'Apply to Lock Screen', description: 'Applies your Halcyon wallpaper on lock screen too' },
       { id: 'setting-home-grid', name: 'Grid Columns · Grid Rows', description: 'Size of the Workspace desktop grid' },
       { id: 'setting-home-lock-layout', name: 'Lock Layout', description: 'Nothing on home can be moved, removed or added accidentally' },
       { id: 'setting-home-widget-stacks', name: 'Smart Widget Stacks', description: 'Stacks rotate to show the widget you use most at the current time of day' },
@@ -189,7 +189,7 @@ export const SETTINGS_REFERENCE: SettingsGroup[] = [
       { id: 'setting-look-normalize', name: 'Normalize Legacy Icons', description: 'Standardises oversized or inconsistent old icon assets' },
       { id: 'setting-look-clear-cache', name: 'Clear Drawer & Icon Cache', description: 'Rebuilds cached bitmaps if icons glitch after an app update' },
       { id: 'setting-look-scale', name: 'Icon Scale · Label Font Size', description: 'Fine control over icon & label sizing' },
-      { id: 'setting-look-theme', name: 'Theme & Accent Color', description: 'Dark, Light, System or Material You theme for Orion Settings' },
+      { id: 'setting-look-theme', name: 'Theme & Accent Color', description: 'Dark, Light, System or Material You theme for Halcyon Settings' },
       { id: 'setting-look-indicator', name: 'Page Indicator Style', description: 'Dots, dashes, numbers, pill, progress bar or none' },
       { id: 'setting-look-badges', name: 'Notification Badges · Badge Style', description: 'Dot indicator (free) or unread number count badge (Prime)', prime: true },
     ],
@@ -228,7 +228,7 @@ export const SETTINGS_REFERENCE: SettingsGroup[] = [
     title: 'Gestures & Motion',
     chapterLink: '#gestures-motion',
     rows: [
-      { id: 'setting-motion-swipes', name: 'Swipe Down · Swipe Up · Double Tap Home · Double Tap Wallpaper (Prime)', description: 'Assign shade, drawer, lock, torch, Edge Deck or specific apps', prime: true },
+      { id: 'setting-motion-swipes', name: 'Swipe Down · Swipe Up · Double Tap Home · Double Tap Wallpaper (Prime)', description: 'Assign shade, drawer, lock, torch, side panel or specific apps', prime: true },
       { id: 'setting-motion-transitions', name: 'Page Flip Transitions', description: '14 transitions (Slide, Zoom Fade, None free; Cube, Revolver, Carousel, Fold, Fan... Prime)', prime: true },
       { id: 'setting-motion-launch', name: 'App Launch Animation', description: 'Zoom & Fade free; Slide Up, Ripple, Shrink, Split, Circular Reveal (Prime)', prime: true },
       { id: 'setting-motion-speed', name: 'Animation Speed Multiplier · Haptic Feedback', description: 'Tune speed between 0.5× and 2× with tactile haptic clicks' },
@@ -272,7 +272,7 @@ export const SETTINGS_REFERENCE: SettingsGroup[] = [
     title: 'Backup & Restore',
     chapterLink: '#backup-restore',
     rows: [
-      { id: 'setting-backup-export', name: 'Export .orion Backup · Import .orion Backup', description: 'Single portable archive holding layout, widgets, depth clock & wallpapers' },
+      { id: 'setting-backup-export', name: 'Export .halcyon Backup · Import .halcyon Backup', description: 'Single portable archive holding layout, widgets, depth clock & wallpapers' },
       { id: 'setting-backup-migrate', name: 'Coming from another launcher?', description: 'Import Nova, Smart Launcher, Lawnchair, Pixel-style, or generic backups' },
       { id: 'setting-backup-reset', name: 'Reset to Factory Defaults', description: 'Confirmed full reset back to clean starter configuration' },
     ],
@@ -292,7 +292,7 @@ export const SETTINGS_REFERENCE: SettingsGroup[] = [
     title: 'About & Permissions',
     chapterLink: '#about-permissions',
     rows: [
-      { id: 'setting-about-default', name: 'Default Home App · App language (16 languages)', description: 'Set Orion default launcher and independent UI language' },
+      { id: 'setting-about-default', name: 'Default Home App · App language (16 languages)', description: 'Set Halcyon default launcher and independent UI language' },
       { id: 'setting-about-perms', name: 'Permissions & System · Welcome tour', description: 'Interactive permission checklist (Contacts, Notification, Usage, Accessibility...)' },
       { id: 'setting-about-updates', name: "Check for Updates · What's new · Privacy & Zero Telemetry", description: 'Google Play in-app update checker and local-first privacy manifesto' },
     ],
@@ -300,11 +300,11 @@ export const SETTINGS_REFERENCE: SettingsGroup[] = [
 ];
 
 export const TROUBLESHOOTING_ITEMS = [
-  { message: '"Set your wallpaper through Orion"', cause: 'Wallpaper was set externally; Android blocks third-party launchers from reading pixels.', fix: 'Tap Choose wallpaper or re-set the picture from Orion Studio so glass, blur & 3D depth unlock.' },
+  { message: '"Set your wallpaper through Halcyon"', cause: 'Wallpaper was set externally; Android blocks third-party launchers from reading pixels.', fix: 'Tap Choose wallpaper or re-set the picture from Halcyon Studio so glass, blur & 3D depth unlock.' },
   { message: 'Getting the cut-out model (one time)… / Cutting out subject…', cause: 'First-run on-device ML segmentation download or active foreground cut-out pass.', fix: 'Wait a few seconds; model caches locally with zero repeat download.' },
   { message: 'No clear subject / Live wallpapers can’t be cut out', cause: 'Picture lacks a separable subject or uses a live wallpaper.', fix: 'Pick a still photo containing a clear person, pet, car, or landmark.' },
   { message: 'Off while the home wallpaper is blurred', cause: 'Whole-wallpaper blur covers subject edges.', fix: 'Switch Wallpaper Effect to Background only blur (Prime) or turn blur off.' },
   { message: 'Needs Google Play services', cause: 'On-device subject cut-out model depends on Play Services ML runtime.', fix: 'Immersive clock isn’t available on stripped non-GMS ROMs; classic clock styles still work.' },
   { message: 'Icons look wrong / Drawer backdrop out of date', cause: 'Updated app icon bitmap or changed wallpaper externally.', fix: 'Run Clear Drawer & Icon Cache (Look & Feel) or Re-sync System Wallpaper (App Drawer).' },
-  { message: 'Older backup restored without its wallpaper', cause: 'Legacy archive exported before wallpaper embedding.', fix: 'Long-press home › Wallpaper once inside Orion to restore glass and depth cut-outs.' },
+  { message: 'Older backup restored without its wallpaper', cause: 'Legacy archive exported before wallpaper embedding.', fix: 'Long-press home › Wallpaper once inside Halcyon to restore glass and depth cut-outs.' },
 ];

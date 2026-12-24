@@ -1,9 +1,9 @@
 /**
- * Reading Orion setup files (.orion and .odock) and turning a .orion into a .odock.
+ * Reading Halcyon setup files (.halcyon and .hdock) and turning a .halcyon into a .hdock.
  *
  * What is inside each file:
  *
- *   .orion  (the whole setup: "restore everything")
+ *   .halcyon  (the whole setup: "restore everything")
  *     backup.json              settings, per-app positions/labels, drawer tabs, home folders, widgets
  *     wallpaper_portrait.png   the home wallpaper. Newer app versions store WebP bytes under this
  *                              same name (older versions still restore it), so read the bytes, not the name
@@ -11,12 +11,12 @@
  *     listing.json             optional, added by the Setups server: title, author, description, tags.
  *                              The app ignores it.
  *
- *   .odock  (just the look: "wear this style, keep my apps")
+ *   .hdock  (just the look: "wear this style, keep my apps")
  *     odock.json               { format: "odock", version: 1, timestamp, settings: { LOOK_KEYS only } }
  *     wallpaper_portrait.png   the wallpaper, as above
  *     listing.json             optional, as above
  *
- * Opening a .odock in the app changes only the LOOK_KEYS settings and the wallpaper; apps,
+ * Opening a .hdock in the app changes only the LOOK_KEYS settings and the wallpaper; apps,
  * home layout, folders and widgets stay as they are.
  */
 import { openZip, readEntry, sniffImageMime, writeStoredZip, type OpenZip, type ZipSource } from './orionZip';
@@ -84,7 +84,7 @@ export interface SetupSummary {
 
 export interface ReadSetup {
   summary: SetupSummary;
-  /** The raw settings object (look keys only for a .odock). */
+  /** The raw settings object (look keys only for a .hdock). */
   settings: Record<string, unknown>;
   zip: OpenZip;
 }
@@ -188,9 +188,9 @@ export async function readSetup(source: ZipSource): Promise<ReadSetup> {
   } else if (e.has('odock.json')) {
     kind = 'odock';
     root = decodeJson(await readEntry(zip, e.get('odock.json')!));
-    if (root.format !== 'odock') throw new Error('odock.json is not an Orion look');
+    if (root.format !== 'odock') throw new Error('odock.json is not a Halcyon look');
   } else {
-    throw new Error('Not an Orion setup: no backup.json or odock.json inside');
+    throw new Error('Not a Halcyon setup: no backup.json or odock.json inside');
   }
   let listing: SetupListing = {};
   if (e.has('listing.json')) {
@@ -255,8 +255,8 @@ export async function readWallpaper(zip: OpenZip): Promise<{ bytes: Uint8Array; 
 }
 
 /**
- * A .odock built from a .orion: the look settings plus the wallpaper, exactly what the app's
- * "Share just the look" writes. A .odock passed in comes back as a fresh copy of itself.
+ * A .hdock built from a .halcyon: the look settings plus the wallpaper, exactly what the app's
+ * "Share just the look" writes. A .hdock passed in comes back as a fresh copy of itself.
  */
 export async function buildOdock(read: ReadSetup): Promise<Blob> {
   const look: Record<string, unknown> = {};

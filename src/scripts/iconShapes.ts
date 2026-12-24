@@ -1,5 +1,5 @@
 /**
- * Orion's real icon shapes (same geometry as IconPackHelper.createPathForShape in the app),
+ * Halcyon's real icon shapes (same geometry as IconPackHelper.createPathForShape in the app),
  * as SVG paths in a 1×1 box, plus a radial resampler so any two shapes can morph smoothly:
  * every shape becomes N points at the same angles around the centre, and a morph is a
  * per-point lerp. Used by the 3D phone's canvas screen and by the CSS fallback's clip-paths.

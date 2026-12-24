@@ -13,7 +13,7 @@ const initialSlots = [
   {
     id: 'slot-0',
     title: 'Vice Depth Studio',
-    author: 'Orion Studio',
+    author: 'Halcyon Studio',
     isLive: false,
     creatorUrl: '/setups',
     detailUrl: '/docs#clock-studio',
@@ -57,11 +57,11 @@ const initialSlots = [
     isLive: false,
     creatorUrl: '/setups/submit',
     detailUrl: '/setups/submit',
-    ctaLabel: '+ Upload .orion →',
+    ctaLabel: '+ Upload .halcyon →',
     tierText: '✓ FREE CORE',
     isPrime: false,
     sizeLabel: 'Open Studio',
-    description: 'Export your own setup directly from Orion Settings. Hidden apps and personal details are stripped cleanly in your browser.',
+    description: 'Export your own setup directly from Halcyon Settings. Hidden apps and personal details are stripped cleanly in your browser.',
     accentHex: '#C8F560',
     grid: 'Focus Flow · list',
     clock: 'Editorial Sans',
@@ -77,15 +77,15 @@ void PLAY_URL;
 
 <script type="application/json" id="yours-fallback-slots" set:html={JSON.stringify(initialSlots)} />
 
-<section class="yours-scene" id="yours" data-yours-scene aria-label="Featured Orion setups and Material You">
+<section class="yours-scene" id="yours" data-yours-scene aria-label="Featured Halcyon setups and Material You">
   <div class="yours-shell">
     <div class="yours-top">
       <div class="yours-heading">
-        <div class="scene-kicker t-mono">PORTABLE .ORION &amp; .ODOCK · CONNECTED TO /SETUPS</div>
+        <div class="scene-kicker t-mono">PORTABLE .HALCYON &amp; .HDOCK · CONNECTED TO /SETUPS</div>
         <h2 class="scene-h2 t-display">One file holds your whole setup.</h2>
       </div>
       <p class="scene-lead">
-        Click any featured screen on the stage to inspect its blueprint, download its wallpaper &amp; look as <code class="mono-inline">.odock</code>, or head to <a href="/setups" class="inline-store-link">Orion Setups</a> to browse every community creation.
+        Click any featured screen on the stage to inspect its blueprint, download its wallpaper &amp; look as <code class="mono-inline">.hdock</code>, or head to <a href="/setups" class="inline-store-link">Halcyon Setups</a> to browse every community creation.
       </p>
     </div>
 
@@ -99,7 +99,7 @@ void PLAY_URL;
         <div class="ys-spotlight">
           <div class="ys-meta-row t-mono">
             <span class="ys-dot" data-ys-dot style={`background: ${initialSlots[0].accentHex};`}></span>
-            <a href="/setups" class="ys-author-link" data-ys-author>@Orion Studio</a>
+            <a href="/setups" class="ys-author-link" data-ys-author>@Halcyon Studio</a>
             <span class="ys-sep" aria-hidden="true">·</span>
             <span class="ys-tier is-prime" data-ys-tier>{initialSlots[0].tierText}</span>
             <span class="ys-size" data-ys-size>{initialSlots[0].sizeLabel}</span>
@@ -151,7 +151,7 @@ void PLAY_URL;
         <!-- Connected Storefront CTA Banner -->
         <div class="ys-explore-bar">
           <div class="ys-explore-copy">
-            <span class="ys-ex-lbl t-mono" data-ys-live-count>ORION SETUPS DIRECTORY</span>
+            <span class="ys-ex-lbl t-mono" data-ys-live-count>HALCYON SETUPS DIRECTORY</span>
             <span class="ys-ex-sub">Explore full builds, creator profiles &amp; live Prime badges</span>
           </div>
           <div class="ys-explore-btns">
@@ -248,7 +248,7 @@ void PLAY_URL;
       </div>
     </div>
 
-    <p class="sr-only" data-yours-live aria-live="polite">Featured Orion showcase</p>
+    <p class="sr-only" data-yours-live aria-live="polite">Featured Halcyon showcase</p>
   </div>
 </section>
 
@@ -857,7 +857,7 @@ void PLAY_URL;
           tierText: `.${p.kind.toUpperCase()} · LIVE`,
           isPrime: false,
           sizeLabel: fmtBytes(f.s),
-          description: 'Live community setup uploaded to Orion Setups.',
+          description: 'Live community setup uploaded to Halcyon Setups.',
           homeShot: homeFile ? fileUrl(listing, homeFile) : slots[idx].homeShot,
           drawerShot: drawerFile ? fileUrl(listing, drawerFile) : '',
         };
@@ -886,7 +886,7 @@ void PLAY_URL;
             tierText: primeCount > 0 ? `◈ ${primeCount} PRIME` : '✓ FREE',
             isPrime: primeCount > 0,
             sizeLabel: fmtBytes(f.s),
-            description: s.listing.description || 'Live community Orion setup ready to import.',
+            description: s.listing.description || 'Live community Halcyon setup ready to import.',
             accentHex: safeHex(s.accentHex),
             grid: `${s.grid || s.drawerGrid} · ${s.iconShape.toLowerCase()}`,
             clock: s.clock || 'Standard',

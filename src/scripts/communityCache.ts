@@ -20,7 +20,7 @@ export interface ListedFile {
   t: number;
   /** Screenshot files next to it ("<base>.home.webp", "<base>.drawer.webp"). */
   shots?: string[];
-  /** For a .orion: its look as a .odock, made by the server when it was approved. */
+  /** For a .halcyon: its look as a .hdock, made by the server when it was approved. */
   look?: string;
   /** Its address, orionlauncher.space/setups/<u>: "<id>-<name>". */
   u?: string;
@@ -46,6 +46,11 @@ export interface CachedSetup {
 }
 
 export const SETUPS_API: string = (import.meta.env.PUBLIC_SETUPS_API || DEFAULT_SETUPS_API).replace(/\/+$/, '');
+
+/** A file's name as people get it: the new endings, without the hash's ".look". Stored names stay as they are. */
+export function shownFileName(name: string): string {
+  return name.replace(/\.look\.odock$/i, '.hdock').replace(/\.odock$/i, '.hdock').replace(/\.orion$/i, '.halcyon');
+}
 
 /** "neon-depth--gxdevs--3fa9c1d2e4.orion" → its parts. */
 export function parseFileName(name: string) {
@@ -99,7 +104,7 @@ const SETUP_PAGES = new Set(['view', 'submit', 'community']);
 /**
  * A setup's address on the site, "https://orionlauncher.space/setups/tpq351-laughing-joker", as the
  * server gives it ([ListedFile.u]). Bots get its preview card there, people the setup page, and the
- * Orion app (which opens every /setups/<name>) downloads it.
+ * Halcyon app (which opens every /setups/<name>) downloads it.
  */
 export function setupLink(f: ListedFile, absolute = true): string {
   const path = f.u ? `/setups/${f.u}` : `/setups/view?s=${encodeURIComponent(f.n)}`;

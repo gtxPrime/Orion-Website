@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 
 export const GET: APIRoute = ({ site }) => {
   const origin = site ? site.toString().replace(/\/$/, '') : 'https://orionlauncher.space';
-  const body = `# Orion Launcher — Crawlers & AI Assistants Welcome
+  const body = `# Halcyon Launcher — Crawlers & AI Assistants Welcome
 # Documentation & troubleshooting guide for AI agents: ${origin}/llms-full.txt
 
 User-agent: *

@@ -764,7 +764,7 @@ export function initUnifiedPhoneStage(stageEl: HTMLElement, canvas: HTMLCanvasEl
       sCtx.restore();
     }
 
-    // 4. Frosted Orion Bottom Search Dock with Lens Glyph & Accent Dot
+    // 4. Frosted Halcyon Bottom Search Dock with Lens Glyph & Accent Dot
     sCtx.fillStyle = 'rgba(255, 255, 255, 0.08)';
     sCtx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
     sCtx.lineWidth = 1.6;

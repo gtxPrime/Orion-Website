@@ -1,7 +1,7 @@
 /**
  * The app drawer, painted onto the phone's 486×1080 screen canvas:
  *   step 0      swipe up from the home screen and the drawer rises over a frosted wallpaper
- *   steps 1..n  the drawer's pages flip with each of Orion's page transitions
+ *   steps 1..n  the drawer's pages flip with each of Halcyon's page transitions
  *
  * The transition maths is a port of applyPageTransition() in the app (OrionAnimations.kt):
  * same pageOffset convention, pivots, angles, scales, alphas and camera distances, drawn with a

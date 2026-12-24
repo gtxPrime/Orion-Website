@@ -1,4 +1,4 @@
-/** Real Orion screens, captured on device: the hero's still (before its video plays) and the home the drawer opens over. */
+/** Real Halcyon screens, captured on device: the hero's still (before its video plays) and the home the drawer opens over. */
 export const HERO_SCREEN = '/screens/depth.webp';
 export const DRAWER_HOME_SCREEN = '/screens/palms.webp';
 export const PHONE_SCREENS = [HERO_SCREEN, DRAWER_HOME_SCREEN] as const;

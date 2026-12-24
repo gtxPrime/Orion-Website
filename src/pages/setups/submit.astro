@@ -7,11 +7,11 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
 ---
 
 <BaseLayout
-  title="Share your Orion setup — upload a .orion or .odock"
+  title="Share your Halcyon setup — upload a .halcyon or .hdock"
   ogImage="/og/submit.jpg"
-  ogImageAlt="Share your Orion Launcher home screen setup"
-  keywords="share Orion setup, upload .orion, upload .odock, Android home screen share, Orion Launcher setups"
-  description="Drop any .orion backup archive to auto-extract specs, depth clock config, icon packs, and wallpaper, then publish straight to Orion Setups."
+  ogImageAlt="Share your Halcyon Launcher home screen setup"
+  keywords="share Halcyon setup, upload .halcyon, upload .hdock, Android home screen share, Halcyon Launcher setups"
+  description="Drop any .halcyon backup archive to auto-extract specs, depth clock config, icon packs, and wallpaper, then publish straight to Halcyon Setups."
 >
   <FestiveEnvironment />
   <Nav />
@@ -21,16 +21,16 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
     <section class="studio-section">
       <div class="studio-shell">
         <div class="studio-header">
-          <a href="/setups" class="back-link t-mono">← BACK TO ORION SETUPS</a>
+          <a href="/setups" class="back-link t-mono">← BACK TO HALCYON SETUPS</a>
           <span class="scene-kicker t-mono">
             <span class="kicker-dot" aria-hidden="true"></span>
-            ORION SETUP STUDIO · ZERO-CODE PUBLISHER
+            HALCYON SETUP STUDIO · ZERO-CODE PUBLISHER
           </span>
           <h1 class="studio-h1 t-display">
-            Drop your <span class="accent-word">.orion</span>.<br />Everything fills itself.
+            Drop your <span class="accent-word">.halcyon</span>.<br />Everything fills itself.
           </h1>
           <p class="studio-lead">
-            Specs, grid density, depth clock style, icon pack link, wallpaper, and layout description are parsed automatically from <code class="mono-inline">backup.json</code> inside your <code class="mono-inline">.orion</code> file right in your browser.
+            Specs, grid density, depth clock style, icon pack link, wallpaper, and layout description are parsed automatically from <code class="mono-inline">backup.json</code> inside your <code class="mono-inline">.halcyon</code> file right in your browser.
           </p>
         </div>
 
@@ -45,7 +45,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
               <div class="sd-body">
                 <span class="sd-kicker t-mono" data-sd-kicker>SUBMITTED · UNDER REVIEW</span>
                 <h2 class="sd-title" data-sd-title>Your setup was sent.</h2>
-                <p class="sd-text" data-sd-text>It is under review now. Once an admin approves it, it shows up on <a href="/setups" class="mono-inline">Orion Setups</a>, usually within a day.</p>
+                <p class="sd-text" data-sd-text>It is under review now. Once an admin approves it, it shows up on <a href="/setups" class="mono-inline">Halcyon Setups</a>, usually within a day.</p>
                 <div class="sd-actions">
                   <a href="/setups" class="btn-primary sd-btn">Browse setups →</a>
                   <button type="button" class="sd-again t-mono" data-sd-again>SHARE ANOTHER</button>
@@ -53,22 +53,22 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
               </div>
             </div>
 
-            <!-- Step 1: Drop .orion -->
+            <!-- Step 1: Drop .halcyon -->
             <div class="studio-panel frosted-panel" data-archive-panel>
               <div class="step-head">
                 <span class="step-num t-mono">01 · ARCHIVE</span>
-                <span class="step-status t-mono" data-orion-status>WAITING FOR .ORION FILE</span>
+                <span class="step-status t-mono" data-orion-status>WAITING FOR .HALCYON FILE</span>
               </div>
 
               <label class="dropzone" data-orion-dropzone>
                 <input
                   type="file"
-                  accept=".orion,.odock,.zip"
+                  accept=".halcyon,.hdock,.orion,.odock,.zip"
                   class="sr-only"
                   data-orion-input
                 />
                 <div class="drop-icon" aria-hidden="true">⇪</div>
-                <strong class="drop-title" data-drop-title>Drop a <code class="mono-inline">.orion</code> or <code class="mono-inline">.odock</code> file, or click to browse</strong>
+                <strong class="drop-title" data-drop-title>Drop a <code class="mono-inline">.halcyon</code> or <code class="mono-inline">.hdock</code> file, or click to browse</strong>
                 <span class="drop-sub t-mono">PRIVATE APP LISTS &amp; LOCATION ARE STRIPPED AUTOMATICALLY</span>
               </label>
 
@@ -97,8 +97,8 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
               </div>
 
               <label class="field">
-                <span class="field-lbl t-mono">DESCRIPTION (AUTO-GENERATED FROM .ORION — EDITABLE)</span>
-                <textarea rows="3" class="field-input field-textarea" placeholder="Drop a .orion file above to auto-generate layout summary..." data-field-desc></textarea>
+                <span class="field-lbl t-mono">DESCRIPTION (AUTO-GENERATED FROM .HALCYON — EDITABLE)</span>
+                <textarea rows="3" class="field-input field-textarea" placeholder="Drop a .halcyon file above to auto-generate layout summary..." data-field-desc></textarea>
               </label>
 
               <div class="field-row">
@@ -113,10 +113,10 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
               </div>
             </div>
 
-            <!-- Step 3: Share to the Orion setups server -->
+            <!-- Step 3: Share to the Halcyon setups server -->
             <div class="studio-panel frosted-panel">
               <div class="readiness-row t-mono" data-readiness-row>
-                <span class="rd-dot" data-rd="orion"><i></i> .ORION PARSED</span>
+                <span class="rd-dot" data-rd="orion"><i></i> .HALCYON PARSED</span>
                 <span class="rd-dot" data-rd="privacy"><i></i> PRIVACY CLEAN</span>
                 <span class="rd-dot" data-rd="meta"><i></i> SPECS READY</span>
                 <span class="rd-dot" data-rd="screen"><i></i> PREVIEW DRAWN</span>
@@ -126,14 +126,14 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
                 <span class="step-num t-mono">03 · PUBLISH TO SITE</span>
               </div>
 
-              <!-- Upload to the Orion setups server (no account needed) -->
+              <!-- Upload to the Halcyon setups server (no account needed) -->
               <div class="pub-pane" data-pub-pane="cloud" data-cloud-pane>
                 <p class="pub-note">
-                  Sends your file to the Orion setups shelf. Hidden and locked apps, your name, city and app-lock settings are taken out before it is saved.
-                  It appears on <a href="/setups" class="mono-inline">Orion Setups</a> once it is reviewed.
+                  Sends your file to the Halcyon setups shelf. Hidden and locked apps, your name, city and app-lock settings are taken out before it is saved.
+                  It appears on <a href="/setups" class="mono-inline">Halcyon Setups</a> once it is reviewed.
                 </p>
                 <ul class="pub-rules">
-                  <li><strong>Checked first.</strong> Only real Orion exports (.orion or .odock, up to 10 MB) are taken; anything else is refused on upload.</li>
+                  <li><strong>Checked first.</strong> Only real Halcyon exports (.halcyon or .hdock, up to 10 MB) are taken; anything else is refused on upload.</li>
                   <li><strong>Reviewed by a person.</strong> Every setup waits until an admin approves it. Rejected setups are deleted from the server.</li>
                   <li><strong>Rejected if it has:</strong> nudity or sexual content, gore or hateful images, someone else's private details, or a wallpaper you have no right to share.</li>
                   <li><strong>No upload limit.</strong> Share as many setups as you like; the same file can only be sent once, and bots sending junk are blocked.</li>
@@ -143,7 +143,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
                   <button type="button" class="btn-primary" data-cloud-publish disabled>
                     Share setup →
                   </button>
-                  <span class="pub-log t-mono" data-cloud-log>Drop a .orion or .odock file above to share it.</span>
+                  <span class="pub-log t-mono" data-cloud-log>Drop a .halcyon or .hdock file above to share it.</span>
                 </div>
               </div>
 
@@ -179,7 +179,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
                   </div>
 
                   <h2 class="prev-title t-display" data-prev-title>Your Setup Title</h2>
-                  <p class="prev-desc" data-prev-desc>Drop a .orion file on the left to inspect all extracted specs and preview your storefront card live.</p>
+                  <p class="prev-desc" data-prev-desc>Drop a .halcyon file on the left to inspect all extracted specs and preview your storefront card live.</p>
 
                   <div class="prev-specs">
                     <div class="spec-cell">
@@ -202,7 +202,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
 
                   <div class="prev-tags" data-prev-tags></div>
                   <div class="prev-prime" data-prev-prime hidden>
-                    <span class="prev-prime-lbl t-mono" data-prev-prime-title>◈ ORION PRIME FEATURES DETECTED</span>
+                    <span class="prev-prime-lbl t-mono" data-prev-prime-title>◈ HALCYON PRIME FEATURES DETECTED</span>
                     <div class="prev-prime-chips" data-prev-prime-chips></div>
                   </div>
                 </div>
@@ -904,7 +904,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
     activePrevShot = 'home';
     prevShotBtns.forEach((x) => x.classList.toggle('is-active', x.dataset.prevShot === 'home'));
     syncPreview();
-    if (cloudLog) cloudLog.textContent = 'Drop a .orion or .odock file above to share it.';
+    if (cloudLog) cloudLog.textContent = 'Drop a .halcyon or .hdock file above to share it.';
   }
 
   function showDone(title: string, live: boolean) {
@@ -913,8 +913,8 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
     if (doneTitle) doneTitle.textContent = `“${title}” was sent successfully.`;
     if (doneText) {
       doneText.innerHTML = live
-        ? 'It is live on <a href="/setups" class="mono-inline">Orion Setups</a> now.'
-        : 'It is under review now. Once an admin approves it, it shows up on <a href="/setups" class="mono-inline">Orion Setups</a>, usually within a day.';
+        ? 'It is live on <a href="/setups" class="mono-inline">Halcyon Setups</a> now.'
+        : 'It is under review now. Once an admin approves it, it shows up on <a href="/setups" class="mono-inline">Halcyon Setups</a>, usually within a day.';
     }
     doneCard.hidden = false;
     doneCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -991,7 +991,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
     const title = titleEl?.value.trim() || parsed?.suggestedTitle || 'Your Setup Title';
     const rawAuthor = authorEl?.value.trim().replace(/^@/, '') || '';
     const author = rawAuthor || 'yourhandle';
-    const desc = descEl?.value.trim() || parsed?.description || 'Drop a .orion file on the left to auto-fill specs.';
+    const desc = descEl?.value.trim() || parsed?.description || 'Drop a .halcyon file on the left to auto-fill specs.';
     const tags = currentTags();
 
     if (prevTitle) prevTitle.textContent = title;
@@ -1069,9 +1069,9 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
   async function handleOrionFile(file: File) {
     if (doneCard) doneCard.hidden = true;
     // Anything but a backup is turned away here, before it is read or sent.
-    if (!/\.(orion|odock|zip)$/i.test(file.name)) {
+    if (!/\.(halcyon|hdock|orion|odock|zip)$/i.test(file.name)) {
       if (orionInput) orionInput.value = '';
-      if (orionStatus) orionStatus.textContent = `ERROR: ${file.name.split('.').pop()?.toUpperCase() || 'THIS'} FILE · ONLY .ORION OR .ODOCK`;
+      if (orionStatus) orionStatus.textContent = `ERROR: ${file.name.split('.').pop()?.toUpperCase() || 'THIS'} FILE · ONLY .HALCYON OR .HDOCK`;
       return;
     }
     if (file.size > MAX_SETUP_BYTES) {
@@ -1149,7 +1149,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
       return;
     }
     const form = new FormData();
-    form.append('setup', sourceFile, sourceFile.name.replace(/\.zip$/i, '.orion'));
+    form.append('setup', sourceFile, sourceFile.name.replace(/\.zip$/i, '.halcyon'));
     form.append('title', title);
     form.append('author', author);
     form.append('description', descEl?.value.trim() || parsed.description);
@@ -1173,7 +1173,7 @@ import FestiveEnvironment from '../../components/FestiveEnvironment.astro';
       if (!res.ok) {
         const why: Record<number, string> = {
           413: 'That file is over the 10 MB limit.',
-          422: `That is not an Orion setup: ${body.error || 'the file could not be read'}.`,
+          422: `That is not a Halcyon setup: ${body.error || 'the file could not be read'}.`,
           409: 'This exact setup was already sent. It is waiting for review or already live.',
           429: body.error || 'Too many uploads at once. Wait a minute and try again.',
           503: 'The review queue is full right now. Try again tomorrow.',

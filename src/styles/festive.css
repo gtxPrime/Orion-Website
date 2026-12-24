@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Orion Multi-Festival Environment (Pinterest-Style Editorial Assets)
+   Halcyon Multi-Festival Environment (Pinterest-Style Editorial Assets)
    Aspect-locked paper-cut corner stamps, monoline garlands & atmospheric washes.
    Scoped strictly to html[data-skin="velvet"]:not([data-accent])
    ========================================================================== */
@@ -397,7 +397,7 @@ html[data-theme="light"][data-skin="velvet"][data-festival="freedom"]:not([data-
   filter: drop-shadow(0 1px 0 rgba(10, 61, 145, 0.42)) drop-shadow(0 6px 18px rgba(15, 23, 42, 0.14));
 }
 
-/* Vibrant Multi-Color Spectrum ORION Wordmark for Holi */
+/* Vibrant Multi-Color Spectrum HALCYON Wordmark for Holi */
 html[data-skin="velvet"][data-festival="holi"]:not([data-accent]) .footer-wordmark {
   background: linear-gradient(
     90deg,

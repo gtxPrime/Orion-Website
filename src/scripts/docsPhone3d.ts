@@ -310,7 +310,7 @@ export function initDocsPhone3D(shellEl: HTMLElement, canvas: HTMLCanvasElement)
   rimLight.position.set(-2.5, 1.8, -1.8);
   scene.add(rimLight);
 
-  // Async preload crisp real Orion screenshots & wallpaper photography
+  // Async preload crisp real Halcyon screenshots & wallpaper photography
   const photoCache = new Map<string, HTMLImageElement>();
   let lastPaint = 0;
 
@@ -863,7 +863,7 @@ export function initDocsPhone3D(shellEl: HTMLElement, canvas: HTMLCanvasElement)
       ctx.textAlign = 'center';
       ctx.fillText(`${Math.round(prog * 100)}%`, 243, 399);
       ctx.font = '600 17px "JetBrains Mono", monospace';
-      ctx.fillText(mig === 'orion' ? 'home-setup.orion' : `Importing ${mig.toUpperCase()}…`, 243, 520);
+      ctx.fillText(mig === 'orion' ? 'home-setup.halcyon' : `Importing ${mig.toUpperCase()}…`, 243, 520);
       ctx.fillStyle = 'rgba(255,255,255,0.62)';
       ctx.font = '500 14px "Inter", sans-serif';
       ctx.fillText('Restoring icons + depth clock + wallpaper', 243, 558);

@@ -1,5 +1,5 @@
 /**
- * A small ZIP reader/writer for .orion and .odock files, in the browser.
+ * A small ZIP reader/writer for .halcyon and .hdock files, in the browser.
  *
  * The reader works on a "source" that can hand back any byte range, so a setup file on the
  * server is read with HTTP Range requests: the last few KB (the zip's directory), then only
@@ -83,7 +83,7 @@ export async function urlSource(url: string, knownSize?: number): Promise<ZipSou
 
 /** Reads the zip's central directory. */
 export async function openZip(source: ZipSource): Promise<OpenZip> {
-  // The directory sits at the end. Files written by Orion have no zip comment, so 4 KB is
+  // The directory sits at the end. Files written by Halcyon have no zip comment, so 4 KB is
   // nearly always enough; a longer comment gets a second, larger read.
   let tailLen = Math.min(source.size, 4096);
   let tail = await source.read(source.size - tailLen, source.size);

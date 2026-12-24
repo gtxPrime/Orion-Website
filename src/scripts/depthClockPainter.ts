@@ -1,6 +1,6 @@
 /**
- * Shared Depth Clock & Studio renderer for /docs (3D Orion Phone Twin + mobile canvas fallback).
- * Composites two-layer foreground subject mattes (Zen, Orion Noir, The Batman, Vice City, Miles)
+ * Shared Depth Clock & Studio renderer for /docs (3D Halcyon Phone Twin + mobile canvas fallback).
+ * Composites two-layer foreground subject mattes (Zen, Halcyon Noir, The Batman, Vice City, Miles)
  * with Behind / Fit around / Front digit adaptation, Width/Height/Y sliders, and overscanned
  * Background-only blur (keeping foreground cutouts razor-sharp with optical rim separation).
  */
@@ -22,7 +22,7 @@ export const CLOCK_COLORS = [
   { id: 'cream', label: 'Cream', value: '#FBF6E6' },
   { id: 'sage', label: 'Sage', value: '#566F52' },
   { id: 'straw', label: 'Straw', value: '#A9874C' },
-  { id: 'orion', label: 'Orion orange', value: '#FF6A36' },
+  { id: 'orion', label: 'Halcyon orange', value: '#FF6A36' },
   { id: 'rose', label: 'Rose', value: '#E0708F' },
 ] as const;
 
@@ -56,7 +56,7 @@ export const CLOCK_SUBJECTS: DepthSubjectDef[] = [
   },
   {
     id: 'noir',
-    label: 'Orion Noir',
+    label: 'Halcyon Noir',
     bgUrl: '/wallpapers/orion-noir-bg.webp',
     fgUrl: '/wallpapers/orion-noir-subject.webp',
     isLightBg: false,

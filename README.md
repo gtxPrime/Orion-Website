@@ -1,6 +1,6 @@
-# Orion — Draw it. Launch it.
+# Halcyon — Draw it. Launch it.
 
-Promotional microsite for **Orion Launcher** by [GxDevs](https://play.google.com/store/apps/dev?id=GxDevs).
+Promotional microsite for **Halcyon Launcher** by [GxDevs](https://play.google.com/store/apps/dev?id=GxDevs).
 
 ## Stack
 
@@ -22,5 +22,5 @@ npm run preview
 ## Structure
 
 - `src/styles/tokens.css` — obsidian & bone themes, wallpaper accents, festive Velvet skin, squircle radii, and M3 Expressive motion tokens
-- `src/scenes/` — Hero (Scribe), 3D Transitions, Shape & Grid, Live Clocks, Private App Lock, Wallpaper Setup & `.orion` backup, Get Orion & FAQ
+- `src/scenes/` — Hero (Scribe), 3D Transitions, Shape & Grid, Live Clocks, Private App Lock, Wallpaper Setup & `.halcyon` backup, Get Halcyon & FAQ
 - `docs/` — [plan.md](./docs/plan.md) and [design-system.md](./docs/design-system.md)

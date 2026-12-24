@@ -1,12 +1,12 @@
-name: Submit an Orion Setup
-description: Share your custom Orion Launcher .orion backup archive and screenshots on Orion Setups
+name: Submit a Halcyon Setup
+description: Share your custom Halcyon Launcher .halcyon backup archive and screenshots on Halcyon Setups
 title: "[Setup]: <Setup Name>"
 labels: ["community-setup"]
 body:
   - type: markdown
     attributes:
       value: |
-        Want your setup featured on **Orion Setups**? Attach your exported `.orion` file and screenshots below (you can also submit directly by uploading a folder under `setups/<your-slug>/` via a Pull Request!).
+        Want your setup featured on **Halcyon Setups**? Attach your exported `.halcyon` file and screenshots below (you can also submit directly by uploading a folder under `setups/<your-slug>/` via a Pull Request!).
   - type: input
     id: setup_name
     attributes:
@@ -29,8 +29,8 @@ body:
   - type: textarea
     id: notes
     attributes:
-      label: Setup Notes & Screenshots / .orion Archive
-      description: Drag-and-drop your `.orion` file (zip or `.orion`) and 1–2 home/drawer screenshots into this box!
-      placeholder: Attach .orion file + home/drawer screenshots here...
+      label: Setup Notes & Screenshots / .halcyon Archive
+      description: Drag-and-drop your `.halcyon` file (zip or `.halcyon`) and 1–2 home/drawer screenshots into this box!
+      placeholder: Attach .halcyon file + home/drawer screenshots here...
     validations:
       required: true

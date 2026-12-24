@@ -42,9 +42,9 @@ export interface ClientParsedOrion {
   /** Drawer tabs (name + icon) and home widgets (kind + place) for the screen preview. No app lists. */
   drawerTabsRaw: { label: string; iconName: string }[];
   homeWidgetsRaw: { provider: string; page: number; cell: number; spanCols: number; spanRows: number }[];
-  /** The depth clock's subject as the phone cut it (newer Orion saves it), with its place. */
+  /** The depth clock's subject as the phone cut it (newer Halcyon saves it), with its place. */
   depthSubject: { url: string; left: number; top: number; width: number; height: number; fullW: number; fullH: number } | null;
-  /** preview.json (newer Orion): the screen size and clock colours the phone worked out. */
+  /** preview.json (newer Halcyon): the screen size and clock colours the phone worked out. */
   preview: {
     screen?: { widthDp: number; heightDp: number };
     clock?: { depthMain?: string; depthPartner?: string; classic?: string };
@@ -96,7 +96,7 @@ function labelFromPackage(pkg: string | null): string {
 
 async function inflateRawBrowser(compressed: Uint8Array): Promise<Uint8Array> {
   if (typeof DecompressionStream === 'undefined') {
-    throw new Error('Browser DecompressionStream is required to inspect .orion archives');
+    throw new Error('Browser DecompressionStream is required to inspect .halcyon archives');
   }
   const ab = compressed.buffer.slice(compressed.byteOffset, compressed.byteOffset + compressed.byteLength) as ArrayBuffer;
   const ds = new DecompressionStream('deflate-raw');
@@ -115,7 +115,7 @@ function readZipDirectory(bytes: Uint8Array): Map<string, { method: number; slic
       break;
     }
   }
-  if (eocd === -1) throw new Error('Invalid .orion archive (ZIP directory missing)');
+  if (eocd === -1) throw new Error('Invalid .halcyon archive (ZIP directory missing)');
 
   const count = view.getUint16(eocd + 10, true);
   let ptr = view.getUint32(eocd + 16, true);
@@ -163,9 +163,9 @@ export async function parseOrionFile(file: File): Promise<ClientParsedOrion> {
     if (backupEntry) {
       backup = JSON.parse(new TextDecoder('utf-8').decode(await readZipEntry(backupEntry)));
     } else if (lookEntry) {
-      // A .odock: just the look settings, no layout.
+      // A .hdock: just the look settings, no layout.
       const look = JSON.parse(new TextDecoder('utf-8').decode(await readZipEntry(lookEntry)));
-      if (look?.format !== 'odock') throw new Error('odock.json is not an Orion look');
+      if (look?.format !== 'odock') throw new Error('odock.json is not a Halcyon look');
       backup = { version: look.version ?? 1, settings: look.settings || {}, drawerTabs: [], homeWidgets: [] };
     } else {
       throw new Error('Could not find backup.json or odock.json inside this file');
@@ -211,7 +211,7 @@ export async function parseOrionFile(file: File): Promise<ClientParsedOrion> {
     const m = entryName.match(/^wallpaper_portrait\.(png|jpe?g|webp)$/i);
     if (m) {
       wallpaperBytes = await readZipEntry(item);
-      // Newer Orion stores WebP under the old .png name: go by the bytes.
+      // Newer Halcyon stores WebP under the old .png name: go by the bytes.
       const mime = sniffImageMime(wallpaperBytes);
       wallpaperExt = mime === 'image/webp' ? 'webp' : mime === 'image/jpeg' ? 'jpg' : mime === 'image/png' ? 'png' : (m[1].toLowerCase() === 'jpeg' ? 'jpg' : m[1].toLowerCase());
       const wAb = wallpaperBytes.buffer.slice(wallpaperBytes.byteOffset, wallpaperBytes.byteOffset + wallpaperBytes.byteLength) as ArrayBuffer;
@@ -266,8 +266,8 @@ export async function parseOrionFile(file: File): Promise<ClientParsedOrion> {
     }),
   };
 
-  const baseName = file.name.replace(/\.(orion|odock)$/i, '').replace(/[_-]+/g, ' ').trim();
-  const rawTitle = baseName && baseName.toLowerCase() !== 'my orion setup' ? humanizeToken(baseName.replace(/\s+/g, '-')) : 'Custom Orion Setup';
+  const baseName = file.name.replace(/\.(halcyon|hdock|orion|odock)$/i, '').replace(/[_-]+/g, ' ').trim();
+  const rawTitle = baseName && !/^my (halcyon|orion) (setup|look)$/i.test(baseName) ? humanizeToken(baseName.replace(/\s+/g, '-')) : 'Custom Halcyon Setup';
   const suggestedSlug = slugifySetupName(rawTitle);
 
   const tags: string[] = [];
@@ -284,7 +284,7 @@ export async function parseOrionFile(file: File): Promise<ClientParsedOrion> {
   const description = `${specs.grid} ${specs.iconShape.toLowerCase()} layout with ${clockPhrase} in ${s.useDynamicColor ? 'Material You colours' : specs.accentHex}, ${(specs.drawerBlur || 'clean').toLowerCase()} drawer${tabSummary}${iconPhrase}.`;
 
   const sanitizedPreviewJson = {
-    schema: `ORION-BACKUP-V${specs.backupVersion}`,
+    schema: `HALCYON-BACKUP-V${specs.backupVersion}`,
     grid: { columns: s.gridColumns, rows: s.gridRows, shape: s.iconShape, iconScale: specs.iconScale, showLabels: s.showLabels },
     clock: { depthEnabled: Boolean(s.depthClockOnHome ?? s.wallpaperDepthClockEnabled), face: s.depthClockFace, font: s.clockFont, fx: s.depthClockFx },
     drawer: {

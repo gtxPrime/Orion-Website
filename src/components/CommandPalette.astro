@@ -5,22 +5,22 @@ const playUrl = 'https://play.google.com/store/apps/details?id=com.gxdevs.orion&
 
 const paletteStaticItems = [
   { kind: 'route', group: 'Routes', title: 'Overview', detail: 'Scribe, transitions, shapes, clocks & privacy', url: '/', kbd: '1' },
-  { kind: 'route', group: 'Routes', title: 'Orion Setups Store', detail: 'Browse, compare & download .orion community setups', url: '/setups', kbd: '2' },
+  { kind: 'route', group: 'Routes', title: 'Halcyon Setups Store', detail: 'Browse, compare & download .halcyon community setups', url: '/setups', kbd: '2' },
   { kind: 'route', group: 'Routes', title: 'User Guide (v2.5.1)', detail: 'Interactive manual & 84-setting reference', url: '/docs', kbd: '3' },
-  { kind: 'route', group: 'Routes', title: 'Setup Studio', detail: 'Drop any .orion archive to extract & publish', url: '/setups/submit', kbd: '4' },
+  { kind: 'route', group: 'Routes', title: 'Setup Studio', detail: 'Drop any .halcyon archive to extract & publish', url: '/setups/submit', kbd: '4' },
 
   { kind: 'chapter', group: 'Overview', title: 'Scribe Gesture Pad', detail: 'Draw Y, S, O, triangle, Z, check or star', url: '/#top' },
   { kind: 'chapter', group: 'Overview', title: 'Page Transitions', detail: '8 live 3D transitions & touch scrub', url: '/#transitions' },
   { kind: 'chapter', group: 'Overview', title: 'Icon Shapes & Grid Density', detail: 'Squircle, Circle, Teardrop, Hexagon, 3x3 to 12x12', url: '/#shape' },
   { kind: 'chapter', group: 'Overview', title: 'Live Clock Showcase', detail: 'Flip, Analog, Rings, Binary & Word Clocks', url: '/#time' },
   { kind: 'chapter', group: 'Overview', title: 'App Lock & Private Vault', detail: 'Fingerprint hold sensor, Face & 4-digit PIN', url: '/#private' },
-  { kind: 'chapter', group: 'Overview', title: 'Material You & .orion Backup', detail: 'Wallpaper color engine & portable archive', url: '/#yours' },
+  { kind: 'chapter', group: 'Overview', title: 'Material You & .halcyon Backup', detail: 'Wallpaper color engine & portable archive', url: '/#yours' },
 
   { kind: 'action', group: 'Actions', title: 'Send Current Page to Android (QR)', detail: 'Scan QR code to open this URL directly on your phone', action: 'qr-page', kbd: 'QR' },
-  { kind: 'action', group: 'Actions', title: 'Get Orion on Google Play (QR)', detail: 'Scan to open Orion Launcher in Google Play Store', action: 'qr-play', kbd: 'PLAY' },
+  { kind: 'action', group: 'Actions', title: 'Get Halcyon on Google Play (QR)', detail: 'Scan to open Halcyon Launcher in Google Play Store', action: 'qr-play', kbd: 'PLAY' },
   { kind: 'action', group: 'Actions', title: 'Toggle Light / Dark Theme', detail: 'Switch between Dark Obsidian and Light Bone', action: 'theme', kbd: 'T' },
   { kind: 'action', group: 'Actions', title: 'Toggle UI Sound Effects', detail: 'Mute or enable WebAudio mechanical clicks', action: 'sound', kbd: 'M' },
-  { kind: 'action', group: 'Actions', title: 'Keyboard Shortcuts Cheatsheet', detail: 'Inspect all hotkeys across Orion site', action: 'shortcuts', kbd: '?' },
+  { kind: 'action', group: 'Actions', title: 'Keyboard Shortcuts Cheatsheet', detail: 'Inspect all hotkeys across Halcyon site', action: 'shortcuts', kbd: '?' },
   { kind: 'action', group: 'Actions', title: 'Festive Look On / Off', detail: 'Turn the seasonal theme on or off', action: 'festive' },
 
   ...DOC_CHAPTERS.map((c) => ({
@@ -66,7 +66,7 @@ const shortcuts = [
   hidden
   aria-hidden="true"
 >
-  <div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="Orion Command Palette">
+  <div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="Halcyon Command Palette">
     <div class="cmdk-head">
       <svg class="cmdk-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="11" cy="11" r="7" />
@@ -541,7 +541,7 @@ const shortcuts = [
     }
     if (item.action === 'qr-play') {
       const playUrl = modal?.dataset.playUrl || 'https://play.google.com/store/apps/details?id=com.gxdevs.orion';
-      openQrView(playUrl, 'Install Orion on Android', 'GOOGLE PLAY · QR');
+      openQrView(playUrl, 'Install Halcyon on Android', 'GOOGLE PLAY · QR');
       return;
     }
     if (item.action === 'shortcuts') {

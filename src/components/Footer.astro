@@ -27,14 +27,14 @@ const sceneLinks = [
           <span class="footer-mark-spin">
             <OrionMark size={34} idPrefix="footer-orion" />
           </span>
-          <span class="footer-brand-name t-display">ORION</span>
+          <span class="footer-brand-name t-display">HALCYON</span>
         </a>
         <p class="footer-tagline">
           Draw it. Launch it. An Android launcher engineered for immediate physical control.
         </p>
         <div class="footer-cta-row">
           <a href={playUrl} target="_blank" rel="noopener noreferrer" class="footer-play-btn t-mono">
-            <span>Get Orion</span>
+            <span>Get Halcyon</span>
             <span aria-hidden="true">↗</span>
           </a>
           <span class="footer-status t-mono">
@@ -65,7 +65,7 @@ const sceneLinks = [
           <div class="col-heading t-mono">COMMUNITY</div>
           <ul class="col-list">
             <li>
-              <a href="/setups" class="col-link"><span class="cl-txt">Orion Setups →</span></a>
+              <a href="/setups" class="col-link"><span class="cl-txt">Halcyon Setups →</span></a>
             </li>
             <li>
               <a href="/docs" class="col-link"><span class="cl-txt">User Guide (Docs) →</span></a>
@@ -75,7 +75,7 @@ const sceneLinks = [
             </li>
             <li>
               <a href="https://www.reddit.com/r/OrionLauncherApp/" target="_blank" rel="noopener noreferrer" class="col-link">
-                <span class="cl-txt">r/OrionLauncherApp ↗</span>
+                <span class="cl-txt">Reddit ↗</span>
               </a>
             </li>
             <li>
@@ -128,16 +128,16 @@ const sceneLinks = [
       </div>
     </div>
 
-    <!-- Unclipped Kinetic Light-Field ORION Wordmark -->
+    <!-- Unclipped Kinetic Light-Field HALCYON Wordmark -->
     <div
       class="footer-wordmark-stage"
       data-wordmark-stage
       role="button"
       tabindex="0"
-      aria-label="Interactive ORION wordmark — move cursor or click for constellation spark"
+      aria-label="Interactive HALCYON wordmark — move cursor or click for constellation spark"
     >
       <div class="footer-wordmark t-display" data-footer-wordmark>
-        {['O', 'R', 'I', 'O', 'N'].map((ch, idx) => (
+        {['H', 'A', 'L', 'C', 'Y', 'O', 'N'].map((ch, idx) => (
           <span class="fw-char" data-fw-char={idx}>{ch}</span>
         ))}
       </div>
@@ -481,7 +481,7 @@ const sceneLinks = [
     text-align: right;
   }
 
-  /* Monumental Unclipped Kinetic Light-Field ORION Wordmark */
+  /* Monumental Unclipped Kinetic Light-Field HALCYON Wordmark */
   .footer-wordmark-stage {
     position: relative;
     width: 100%;
@@ -504,7 +504,7 @@ const sceneLinks = [
     justify-content: space-between;
     width: 100%;
     padding: 0 clamp(4px, 1vw, 12px);
-    font-size: clamp(68px, 18vw, 252px);
+    font-size: clamp(46px, 13vw, 184px);
     line-height: 0.92;
     letter-spacing: -0.04em;
     will-change: transform;
@@ -586,7 +586,7 @@ const sceneLinks = [
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 1. Staggered Scroll Reveal for Kinetic ORION Letters
+  // 1. Staggered Scroll Reveal for Kinetic HALCYON Letters
   if (fwChars.length && !reduced) {
     gsap.fromTo(
       fwChars,
