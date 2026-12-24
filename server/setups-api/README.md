@@ -1,6 +1,6 @@
-# Orion Setups API (for GoViral / any cPanel PHP host)
+# Halcyon Setups API (for GoViral / any cPanel PHP host)
 
-People share their Orion setup from the site. The host keeps the **files themselves**: no database and no JSON copy of what's inside them. The site lists the files, then reads each one in the browser.
+People share their Halcyon setup from the site. The host keeps the **files themselves**: no database and no JSON copy of what's inside them. The site lists the files, then reads each one in the browser.
 
 ```
 site (GitHub Pages)                       GoViral (this folder)
@@ -8,27 +8,27 @@ site (GitHub Pages)                       GoViral (this folder)
 /setups/submit  ── POST upload.php ─────▶ pending/   (waits for review)
                                           admin.php  ── approve ──▶ files/
 /setups          ─ GET list.php ───────▶ names + sizes of files/*
-                  ─ GET files/<name> ───▶ the .orion/.odock itself, read in byte ranges
+                  ─ GET files/<name> ───▶ the .halcyon/.hdock itself, read in byte ranges
 ```
 
 ## The setup files
 
-| File | What it is | What Orion does when you open it |
+| File | What it is | What Halcyon does when you open it |
 |---|---|---|
-| **`.orion`** | The whole setup | Replaces everything: settings, home layout, folders, drawer tabs, widgets, wallpaper |
-| **`.odock`** | Just the look | Changes only the style (wallpaper, clock, colours, icon shape/size, labels, drawer and search bar style). Apps and layout stay |
+| **`.halcyon`** | The whole setup | Replaces everything: settings, home layout, folders, drawer tabs, widgets, wallpaper |
+| **`.hdock`** | Just the look | Changes only the style (wallpaper, clock, colours, icon shape/size, labels, drawer and search bar style). Apps and layout stay |
 
 Both are ZIP files. Inside:
 
 | Entry | In | What it holds |
 |---|---|---|
-| `backup.json` | .orion | Every setting, app positions and labels, drawer tabs, home folders, widgets |
-| `odock.json` | .odock | `{ "format": "odock", "version": 1, "timestamp", "settings": { look keys only } }` |
-| `wallpaper_portrait.png` | both | The home wallpaper. New app versions store **WebP** bytes under this same name (older Orion still restores it), so always check the bytes, not the name |
-| `wallpaper_landscape.jpg` | .orion, optional | The landscape wallpaper (WebP bytes in new files too) |
-| `listing.json` | both, optional | Added by `upload.php`: `title`, `author`, `description`, `tags`, `uploaded`. Orion ignores it |
+| `backup.json` | .halcyon | Every setting, app positions and labels, drawer tabs, home folders, widgets |
+| `odock.json` | .hdock | `{ "format": "odock", "version": 1, "timestamp", "settings": { look keys only } }` |
+| `wallpaper_portrait.png` | both | The home wallpaper. New app versions store **WebP** bytes under this same name (older Halcyon still restores it), so always check the bytes, not the name |
+| `wallpaper_landscape.jpg` | .halcyon, optional | The landscape wallpaper (WebP bytes in new files too) |
+| `listing.json` | both, optional | Added by `upload.php`: `title`, `author`, `description`, `tags`, `uploaded`. Halcyon ignores it |
 
-**Look from a whole setup:** every `.orion` on the community page also offers "Just the look". The browser builds that `.odock` from the `.orion` (it keeps the look settings and the wallpaper, as the app's own "Share just the look" does). The server never stores a second copy.
+**Look from a whole setup:** every `.halcyon` on the community page also offers "Just the look". The browser builds that `.hdock` from the `.halcyon` (it keeps the look settings and the wallpaper, as the app's own "Share just the look" does). The server never stores a second copy.
 
 ## The files in this folder
 
@@ -69,7 +69,7 @@ The site's own pages get posters the same way at build time (`scripts/og-pages.m
 
 | Risk | What stops it |
 |---|---|
-| Running code by uploading a `.php` (or anything) | Only `.orion`/`.odock` are taken. The file is **rebuilt**, not stored as sent; names are made by the server; `files/` has PHP and CGI switched off and serves only `.orion`, `.odock`, `.webp`, `.jpg` |
+| Running code by uploading a `.php` (or anything) | Only `.halcyon`/`.hdock` are taken. The file is **rebuilt**, not stored as sent; names are made by the server; `files/` has PHP and CGI switched off and serves only `.halcyon`, `.hdock`, `.webp`, `.jpg` |
 | Zip bombs, lying sizes | At most 32 entries and 60 MB unpacked; each entry read with a hard length cap and checked against its stated size; encrypted entries refused |
 | Image bombs (a tiny file claiming a huge picture) | Sizes checked from the header before anything is decoded: wallpapers max 6000 px a side, screenshots max 4096×9000, posters skip anything past 24 MP |
 | Private data in shared files | Stripped server-side (list above). Screenshots are re-encoded, which drops EXIF (camera, GPS); without GD they are not kept |
@@ -123,7 +123,7 @@ For a private repository, put a read-only fine-grained token in `github_token`. 
 
 ### App links
 
-Orion opens `orionlauncher.space/setups/<slug>`, `orionlauncher.space/setups/community#<file>` and `api.orionlauncher.space/s/<file>` itself: it downloads the setup and offers to apply it. Android verifies this through `/.well-known/assetlinks.json` on both hosts (in `public/` for the site and in this folder for the API). That file must list the app's signing certificate: add the **SHA-256 from Play Console → Setup → App signing** next to the debug one already there. Until then, the site's "Open in Orion" button still opens the app directly on Android.
+Halcyon opens `orionlauncher.space/setups/<slug>`, `orionlauncher.space/setups/community#<file>` and `api.orionlauncher.space/s/<file>` itself: it downloads the setup and offers to apply it. Android verifies this through `/.well-known/assetlinks.json` on both hosts (in `public/` for the site and in this folder for the API). That file must list the app's signing certificate: add the **SHA-256 from Play Console → Setup → App signing** next to the debug one already there. Until then, the site's "Open in Halcyon" button still opens the app directly on Android.
 
 If uploads over 2 MB fail, `.user.ini` wasn't picked up. Set `upload_max_filesize = 16M` and `post_max_size = 24M` in cPanel → **MultiPHP INI Editor**.
 

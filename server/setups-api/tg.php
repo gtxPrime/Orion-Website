@@ -120,17 +120,17 @@ if (!preg_match('#^/([a-z]+)(?:@\w+)?\s*(.*)$#s', $text, $mm)) {
 [$cmd, $arg] = [$mm[1], trim($mm[2])];
 
 if ($cmd === 'id' || $cmd === 'start') {
-    $say($chat, "Your Telegram user id: <code>$from</code>" . ($isAdmin($from) ? "\nYou're an admin. Send /help." : "\nAsk an Orion admin to add it in admin.php → Account → Telegram bot."));
+    $say($chat, "Your Telegram user id: <code>$from</code>" . ($isAdmin($from) ? "\nYou're an admin. Send /help." : "\nAsk a Halcyon admin to add it in admin.php → Account → Telegram bot."));
     exit;
 }
-if (!$isAdmin($from)) { $say($chat, 'This bot is for Orion admins only.'); exit; }
+if (!$isAdmin($from)) { $say($chat, 'This bot is for Halcyon admins only.'); exit; }
 
 switch ($cmd) {
     case 'help':
-        $say($chat, "<b>Orion admin bot</b>\n"
+        $say($chat, "<b>Halcyon admin bot</b>\n"
             . "New setups arrive here by themselves, with Approve / Reject.\n\n"
             . "/pending — setups waiting\n/live — latest live setups (take down)\n/stats — counts, theme, versions\n"
-            . "/theme — pick the festive theme\n/push — compose a notification for Orion: title, message, picture or video, button, what it opens, versions, Wi-Fi only, expiry; test on one phone, then send to everyone\n"
+            . "/theme — pick the festive theme\n/push — compose a notification for Halcyon: title, message, picture or video, button, what it opens, versions, Wi-Fi only, expiry; test on one phone, then send to everyone\n"
             . "/banner text — docs banner (<code>/banner off</code> removes it)\n/update api · /update site — pull the latest from GitHub\n/id — your user id");
         break;
 
@@ -153,7 +153,7 @@ switch ($cmd) {
     case 'stats':
         $inst = installed_version();
         $log = data_read('push-log.json');
-        $say($chat, "📊 <b>Orion</b>\nWaiting: " . count(setup_files(dir_pending())) . "\nLive: " . count(setup_files(dir_files()))
+        $say($chat, "📊 <b>Halcyon</b>\nWaiting: " . count(setup_files(dir_pending())) . "\nLive: " . count(setup_files(dir_files()))
             . "\nTheme: " . tg_esc(SITE_FESTIVALS[site_settings()['festival']])
             . "\nPushes sent: " . count($log) . ($log ? ' (last: ' . tg_esc((string) $log[0]['title']) . ')' : '')
             . "\nFirebase: " . (fcm_key() ? 'connected' : 'no key yet')
@@ -222,7 +222,7 @@ function pending_page(int $page): array
     $rows[] = [['text' => '↻ Refresh', 'callback_data' => "pg:$page"]];
     $text = '🕓 <b>' . count($list) . ' setup' . (count($list) === 1 ? '' : 's') . " waiting</b>
 Tap one to see it with Approve / Reject.
-📱 .orion whole setup · 🎨 .odock look";
+📱 .halcyon whole setup · 🎨 .hdock look";
     return [$text, ['inline_keyboard' => $rows]];
 }
 
@@ -395,7 +395,7 @@ function push_click(int $chat, string $arg, string $who): string
             if ($d['title'] === '') return 'Give it a title first.';
             [, $ver] = push_data($d);
             push_show($chat, false, ['inline_keyboard' => [[['text' => '✅ Yes, send to everyone', 'callback_data' => 'pz:go']], $back]],
-                '🚀 <b>Send "' . tg_esc($d['title']) . "\" to every Orion phone?</b>\nVersions: $ver. It can't be taken back.");
+                '🚀 <b>Send "' . tg_esc($d['title']) . "\" to every Halcyon phone?</b>\nVersions: $ver. It can't be taken back.");
             return 'Confirm';
         case 'go':
             if ($d['title'] === '') return 'Give it a title first.';

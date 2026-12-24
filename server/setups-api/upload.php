@@ -2,7 +2,7 @@
 /*
  * POST upload.php (multipart/form-data) → submit a setup.
  *
- *   setup        the .orion or .odock file (required)
+ *   setup        the .halcyon or .hdock file (required)
  *   title        shown on the site (required)
  *   author       handle, without @ (required)
  *   description  optional, up to 400 characters
@@ -23,7 +23,7 @@ $salt = (string) cfg('ip_salt');
 if (strlen($salt) < 16 || $salt === 'change-me-to-something-random') json_out(500, ['error' => 'Server not set up: set ip_salt in config.php']);
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') json_out(405, ['error' => 'POST only']);
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($origin !== '' && !in_array($origin, (array) cfg('allowed_origins'), true)) json_out(403, ['error' => 'Uploads are only taken from the Orion site']);
+if ($origin !== '' && !in_array($origin, (array) cfg('allowed_origins'), true)) json_out(403, ['error' => 'Uploads are only taken from the Halcyon site']);
 
 if (!empty($_POST['website'])) json_out(200, ['ok' => true, 'status' => 'pending']); // bot: pretend it worked
 rate_gc();
@@ -58,7 +58,7 @@ if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
 if ((int) $f['size'] > (int) (cfg('max_setup_bytes') ?: 10 * 1024 * 1024)) json_out(413, ['error' => 'File too large (10 MB at most)']);
 if (!is_uploaded_file((string) $f['tmp_name'])) json_out(400, ['error' => 'No file received']);
 $ext = strtolower(pathinfo((string) $f['name'], PATHINFO_EXTENSION));
-if (!in_array($ext, SETUP_EXTS, true)) json_out(400, ['error' => 'Send a .orion or .odock file']);
+if (!in_array($ext, SETUP_EXTS, true)) json_out(400, ['error' => 'Send a .halcyon or .hdock file']);
 
 $title = clean_text($_POST['title'] ?? '', 60);
 $author = slugify(ltrim(clean_text($_POST['author'] ?? '', 40), '@'), 30);

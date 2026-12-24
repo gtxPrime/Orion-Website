@@ -1,9 +1,9 @@
 <?php
 /*
- * orionlauncher.space/get: the one link to share for Orion.
- *   Android  → Orion's Play Store page (it shows "Open" when Orion is already installed;
- *              Orion 2.5.6+ opens the link itself through its verified App Link, so this
- *              only runs when Orion isn't installed or the link was opened inside a browser).
+ * orionlauncher.space/get: the one link to share for Halcyon.
+ *   Android  → Halcyon's Play Store page (it shows "Open" when Halcyon is already installed;
+ *              Halcyon 2.5.6+ opens the link itself through its verified App Link, so this
+ *              only runs when Halcyon isn't installed or the link was opened inside a browser).
  *   Others   → the website's home page (PC, Mac, iPhone, iPad).
  * Kept in the API because the site's updater copies no PHP: the API writes a small get.php into
  * the site's folder that runs this one (write_site_card), and the site's .htaccess sends /get there.

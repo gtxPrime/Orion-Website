@@ -7,7 +7,7 @@
  *
  * "auto" follows the calendar, "off" shows no festive theme at all, anything else is that festival.
  * Visitors can still turn the festive look off (and back on) for themselves.
- * "app_season" is the Orion app's seasonal effects in Settings (util/Seasonal.kt). admin.php also
+ * "app_season" is the Halcyon app's seasonal effects in Settings (util/Seasonal.kt). admin.php also
  * pushes it on save; the app asks here again whenever Settings opens.
  */
 declare(strict_types=1);

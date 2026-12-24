@@ -4,7 +4,8 @@
  */
 declare(strict_types=1);
 
-const SETUP_EXTS = ['orion', 'odock'];
+/** Endings an upload may have: the new names and the old ones. Stored files keep .orion / .odock, which every app version knows. */
+const SETUP_EXTS = ['halcyon', 'hdock', 'orion', 'odock'];
 const SHOT_KINDS = ['home', 'drawer'];
 /** "<slug>--<author>--<hash>.<ext>" */
 const NAME_RE = '/^[a-z0-9-]{1,60}--[a-z0-9_.-]{1,40}--[a-f0-9]{12}\.(orion|odock)$/';
@@ -12,7 +13,7 @@ const NAME_RE = '/^[a-z0-9-]{1,60}--[a-z0-9_.-]{1,40}--[a-f0-9]{12}\.(orion|odoc
 const MAX_IMAGE_SIDE = 6000;
 const MAX_ZIP_ENTRIES = 32;
 
-/** Keep in step with BackupManager.LOOK_KEYS in the app: a .odock carries only these. */
+/** Keep in step with BackupManager.LOOK_KEYS in the app: a .hdock carries only these. */
 const LOOK_KEYS = [
     'homeBackgroundEffect', 'homeEffectIntensity', 'wallpaperEffectOnWorkspace', 'wallpaperBlurLayer',
     'drawerBackgroundEffect', 'drawerEffectIntensity', 'drawerBackgroundBlur', 'wallpaperDimLevel',
@@ -159,7 +160,7 @@ function sniff_image(string $bytes): ?string
 }
 
 /**
- * Takes out of a .orion's backup.json anything that says something about the person rather
+ * Takes out of a .halcyon's backup.json anything that says something about the person rather
  * than the look: hidden apps, lock state, their name, their city, a font file path, and the
  * security settings. The app already does this when it writes a file; this is the backstop
  * for files written by older versions.
@@ -226,7 +227,7 @@ function encode_json($v): string
  * Returns the kind ('orion' | 'odock'). Throws RuntimeException with a message for the user.
  */
 /**
- * A real Orion export carries Orion's own settings: a renamed zip with a settings object
+ * A real Halcyon export carries Halcyon's own settings: a renamed zip with a settings object
  * full of other keys is refused. At least three of the look keys must be there.
  */
 function looks_like_orion(object $settings): bool
@@ -240,12 +241,12 @@ function rebuild_setup(string $in, string $out, array $listing): string
 {
     if (!class_exists('ZipArchive')) throw new RuntimeException('Server is missing the PHP zip extension');
     $zip = new ZipArchive();
-    if ($zip->open($in, defined('ZipArchive::RDONLY') ? ZipArchive::RDONLY : 0) !== true) throw new RuntimeException('That file is not a .orion or .odock (not a zip)');
+    if ($zip->open($in, defined('ZipArchive::RDONLY') ? ZipArchive::RDONLY : 0) !== true) throw new RuntimeException('That file is not a .halcyon or .hdock (not a zip)');
 
     $allowed = ['backup.json', 'odock.json', 'wallpaper_portrait.png', 'wallpaper_portrait.jpg', 'wallpaper_portrait.webp',
                 'wallpaper_landscape.jpg', 'wallpaper_landscape.png', 'wallpaper_landscape.webp', 'listing.json',
                 'depth_subject.webp', 'depth_subject.json', 'preview.json'];
-    if ($zip->numFiles < 1 || $zip->numFiles > MAX_ZIP_ENTRIES) throw new RuntimeException('That is not an Orion setup file');
+    if ($zip->numFiles < 1 || $zip->numFiles > MAX_ZIP_ENTRIES) throw new RuntimeException('That is not a Halcyon setup file');
     $total = 0;
     $entries = [];
     for ($i = 0; $i < $zip->numFiles; $i++) {
@@ -273,7 +274,7 @@ function rebuild_setup(string $in, string $out, array $listing): string
         if ($entries['backup.json'] > $jsonMax) throw new RuntimeException('backup.json is too large');
         $root = json_decode($read('backup.json'), false, 64);
         if (!is_object($root) || !isset($root->settings) || !is_object($root->settings) || !looks_like_orion($root->settings)) {
-            throw new RuntimeException('backup.json is not an Orion backup');
+            throw new RuntimeException('backup.json is not a Halcyon backup');
         }
         $root = strip_private_backup($root);
         $mainName = 'backup.json';
@@ -282,15 +283,15 @@ function rebuild_setup(string $in, string $out, array $listing): string
         if ($entries['odock.json'] > $jsonMax) throw new RuntimeException('odock.json is too large');
         $root = json_decode($read('odock.json'), false, 64);
         if (!is_object($root) || ($root->format ?? '') !== 'odock' || !isset($root->settings) || !is_object($root->settings) || !looks_like_orion($root->settings)) {
-            throw new RuntimeException('odock.json is not an Orion look');
+            throw new RuntimeException('odock.json is not a Halcyon look');
         }
-        // Only the look settings: anything else in a .odock is ignored by the app anyway.
+        // Only the look settings: anything else in a .hdock is ignored by the app anyway.
         $look = new stdClass();
         foreach (get_object_vars($root->settings) as $k => $v) if (in_array($k, LOOK_KEYS, true)) $look->$k = $v;
         $root = (object) ['format' => 'odock', 'version' => (int) ($root->version ?? 1), 'timestamp' => (int) ($root->timestamp ?? time() * 1000), 'settings' => strip_private_settings($look)];
         $mainName = 'odock.json';
     } else {
-        throw new RuntimeException('No backup.json or odock.json inside: not an Orion setup');
+        throw new RuntimeException('No backup.json or odock.json inside: not a Halcyon setup');
     }
 
     $images = [];
@@ -305,7 +306,7 @@ function rebuild_setup(string $in, string $out, array $listing): string
         }
         $images[$name] = $bytes;
     }
-    // The depth clock's subject cut-out (newer Orion): kept only with its place, as plain numbers.
+    // The depth clock's subject cut-out (newer Halcyon): kept only with its place, as plain numbers.
     $subjectMeta = null;
     if (isset($images['depth_subject.webp'], $entries['depth_subject.json']) && $entries['depth_subject.json'] < 2048) {
         $m = json_decode($read('depth_subject.json'), true);
@@ -315,11 +316,11 @@ function rebuild_setup(string $in, string $out, array $listing): string
         }
     }
     if ($subjectMeta === null) unset($images['depth_subject.webp']);
-    // How the phone drew it (newer Orion): screen size and clock colours, rebuilt from checked values.
+    // How the phone drew it (newer Halcyon): screen size and clock colours, rebuilt from checked values.
     $preview = isset($entries['preview.json']) && $entries['preview.json'] < 16384 ? clean_preview($read('preview.json')) : null;
     $zip->close();
     if (!array_filter(array_keys($images), fn($n) => strpos($n, 'wallpaper_portrait') === 0)) {
-        throw new RuntimeException('This file has no wallpaper. Export it again from Orion with a wallpaper set.');
+        throw new RuntimeException('This file has no wallpaper. Export it again from Halcyon with a wallpaper set.');
     }
 
     $w = new ZipArchive();
@@ -493,12 +494,12 @@ function setup_by_ref(string $ref): ?string
 }
 
 /**
- * The poster file next to a setup: "<base>.poster3.jpg" (3: phones nearer the middle, lit
+ * The poster file next to a setup: "<base>.poster4.jpg" (4: the Halcyon name; 3: phones nearer the middle, lit
  * screens). A new number makes every poster again and gives chat apps a new image to fetch.
  */
 function poster_name(string $setupName): string
 {
-    return preg_replace('/\.(orion|odock)$/', '', $setupName) . '.poster3.jpg';
+    return preg_replace('/\.(orion|odock)$/', '', $setupName) . '.poster4.jpg';
 }
 
 /** title/author/description/tags from a setup's listing.json, plus the facts a card shows. */
@@ -750,7 +751,7 @@ function make_poster(string $dir, string $setupName): ?string
     $R = 836; $rightW = 310;        // right column: what's in it
 
     // GD sizes are points at 96 dpi: 1 pt = 1.33 px.
-    $kicker = ($meta['kind'] ?? 'orion') === 'odock' ? 'ORION LOOK' : 'ORION SETUP';
+    $kicker = ($meta['kind'] ?? 'orion') === 'odock' ? 'HALCYON LOOK' : 'HALCYON SETUP';
     imagefilledellipse($img, $L + 6, 86, 12, 12, $accent);
     imagettftext($img, 12.5, 0, $L + 24, 93, $dim, $mono, $kicker);
 
@@ -767,7 +768,7 @@ function make_poster(string $dir, string $setupName): ?string
     }
 
     imagettftext($img, 11.5, 0, $L, 560, $mute, $mono, 'FREE  ·  FOR ANDROID');
-    imagettftext($img, 11.5, 0, $L, 582, $mute, $mono, 'OPENS IN ORION LAUNCHER');
+    imagettftext($img, 11.5, 0, $L, 582, $mute, $mono, 'OPENS IN HALCYON LAUNCHER');
 
     // What's in it, one per line, centred on the right.
     $facts = array_slice($meta['facts'] ?? [], 0, 4);
@@ -996,7 +997,7 @@ const SITE_FESTIVALS = [
 ];
 
 /** Site-wide settings chosen in admin.php (data/site.json). */
-/** Seasonal effects in Orion Settings (read via site.php, and pushed on save in admin.php). */
+/** Seasonal effects in Halcyon Settings (read via site.php, and pushed on save in admin.php). */
 const APP_SEASONS = [
     'off' => 'Off (no seasonal effects)',
     'auto' => 'By date (winter Dec–Feb, Christmas 20–26 Dec, New Year 30 Dec–2 Jan)',
@@ -1050,7 +1051,7 @@ const DOC_CHAPTER_IDS = [
     'clock-studio' => 'Clock, wallpaper & studio', 'app-drawer' => 'App drawer', 'universal-search' => 'Universal search',
     'scribe' => 'Scribe', 'gestures-motion' => 'Gestures and motion', 'look-and-feel' => 'Look and feel',
     'apps-privacy' => 'Apps and privacy', 'focus-bedtime' => 'Focus & bedtime', 'backup-restore' => 'Backup & restore',
-    'flex-share' => 'Share your setup', 'edge-deck' => 'Edge Deck', 'orion-prime' => 'Prime', 'about-permissions' => 'About permissions', 'settings-reference' => 'Settings reference',
+    'flex-share' => 'Share your setup', 'edge-deck' => 'GxDevs apps', 'orion-prime' => 'Prime', 'about-permissions' => 'About permissions', 'settings-reference' => 'Settings reference',
     'troubleshooting' => 'Troubleshooting',
 ];
 
@@ -1178,7 +1179,7 @@ function fcm_send(array $target, array $data): string
     return (string) ($r['name'] ?? 'sent');
 }
 
-/** What a tap opens in Orion (tools/update_push/send_update.py TAP_TARGETS). [url, first versionCode or null]. */
+/** What a tap opens in Halcyon (tools/update_push/send_update.py TAP_TARGETS). [url, first versionCode or null]. */
 const PUSH_TAP_TARGETS = [
     'play' => ['Play Store page (default)', '', null],
     'prime' => ['Prime sale sheet', 'orion://prime', 23],
@@ -1217,7 +1218,7 @@ function find_setup(string $key): ?array
     return null;
 }
 
-/** The settings a .odock carries (BackupManager.LOOK_KEYS in the app). */
+/** The settings a .hdock carries (BackupManager.LOOK_KEYS in the app). */
 const ODOCK_KEYS = [
     'homeBackgroundEffect', 'homeEffectIntensity', 'wallpaperEffectOnWorkspace', 'wallpaperBlurLayer',
     'drawerBackgroundEffect', 'drawerEffectIntensity', 'drawerBackgroundBlur', 'wallpaperDimLevel',
@@ -1236,11 +1237,11 @@ const ODOCK_KEYS = [
     'searchBarStyle', 'searchBarGlass', 'searchBarFill', 'searchBarFillColor', 'pageIndicatorStyle', 'weatherPillStyle', 'hideStatusBar',
 ];
 
-/** "<base>.look.odock" beside a .orion: its look only. (A .orion can't be made from a .odock.) */
+/** "<base>.look.odock" beside a .halcyon: its look only. (A .halcyon can't be made from a .hdock.) */
 function look_name(string $setupName): string { return preg_replace('/\.orion$/', '.look.odock', $setupName); }
 
 /**
- * Builds the .odock for an approved .orion, like the app's Settings › Export look: odock.json with
+ * Builds the .hdock for an approved .halcyon, like the app's Settings › Export look: odock.json with
  * the look settings only, plus the portrait wallpaper and the listing. Returns the file name or null.
  */
 function make_look_odock(string $dir, string $name): ?string
@@ -1284,7 +1285,7 @@ function setup_decide(string $act, string $name): string
         foreach ($group as $f) { @rename("$from/$f", dir_files() . "/$f"); @touch(dir_files() . "/$f"); }
         make_poster(dir_files(), $name);
         $look = make_look_odock(dir_files(), $name);
-        return "Approved $name. It is live on the gallery" . ($look ? ', with its look as a .odock too.' : '.');
+        return "Approved $name. It is live on the gallery" . ($look ? ', with its look as a .hdock too.' : '.');
     }
     if ($act === 'reject' || $act === 'remove') {
         foreach ($group as $f) @unlink("$from/$f");
@@ -1305,7 +1306,7 @@ function listing_of(string $path): array
 
 /**
  * New title/author/description/tags for a setup, written into its listing.json (and into the
- * .odock made from it, if any). The file keeps its name, so shared links still work.
+ * .hdock made from it, if any). The file keeps its name, so shared links still work.
  */
 function setup_edit(string $name, bool $pending, array $in): string
 {
@@ -1345,10 +1346,10 @@ function setup_edit(string $name, bool $pending, array $in): string
 }
 
 /**
- * A new .orion / .odock in place of a setup's file: checked and cleaned like an upload, with the
+ * A new .halcyon / .hdock in place of a setup's file: checked and cleaned like an upload, with the
  * setup's own listing.json (title, info, address name, upload time) put back in. The file keeps
  * its name and date, so its link, ID and place in the list stay; the drawn pictures, the poster
- * and the .odock made from it are made again.
+ * and the .hdock made from it are made again.
  */
 function setup_replace(string $name, bool $pending, ?array $f): string
 {
@@ -1366,7 +1367,7 @@ function setup_replace(string $name, bool $pending, ?array $f): string
         @unlink($tmp);
         return 'Not replaced: ' . $e->getMessage();
     }
-    if ($kind !== $want) { @unlink($tmp); return "Not replaced: that is a .$kind; this setup is a .$want."; }
+    if ($kind !== $want) { @unlink($tmp); return 'Not replaced: that is a ' . ($kind === 'odock' ? '.hdock' : '.halcyon') . ', this setup is a ' . ($want === 'odock' ? '.hdock' : '.halcyon') . '.'; }
     $kept = (int) @filemtime("$dir/$name");
     if (!@rename($tmp, "$dir/$name")) { @unlink($tmp); return "Couldn't save the new file."; }
     @chmod("$dir/$name", 0644);
@@ -1524,7 +1525,7 @@ function tg_send_setup(int $chat, string $name, string $headline = ''): void
         . (($l['description'] ?? '') !== '' ? "
 " . tg_esc(mb_substr((string) $l['description'], 0, 400)) : '')
         . "
-<i>" . ($odock ? '🎨 .odock · look only' : '📱 .orion · whole setup, a .odock is made on approve') . " · $size MB</i>";
+<i>" . ($odock ? '🎨 .hdock · look only' : '📱 .halcyon · whole setup, a .hdock is made on approve') . " · $size MB</i>";
     tg_api('sendMessage', ['chat_id' => $chat, 'text' => $text, 'parse_mode' => 'HTML', 'reply_markup' => tg_setup_buttons($name)]);
 
     if (filesize($path) > 49 * 1048576) { tg_api('sendMessage', ['chat_id' => $chat, 'text' => "The file is $size MB, over Telegram's 50 MB limit for bots. Download it from admin.php → Setups."]); return; }
@@ -1570,7 +1571,7 @@ function notify_admins(string $name): void
  *                   (WhatsApp, X) drop the picture when the card's address redirects to another
  *                   host and back.
  *   get.php         orionlauncher.space/get: Android to Google Play, everything else home.
- *   open-setup.php  a setup's address on Android: opens it in Orion, or Google Play without it.
+ *   open-setup.php  a setup's address on Android: opens it in Halcyon, or Google Play without it.
  * The site's .htaccess uses each one only while it exists. Without this API's file, they send
  * the request on to the same page on the API.
  */
@@ -1588,7 +1589,7 @@ function write_site_card(): void
     ];
     $tpl = <<<'PHP'
 <?php
-// Written by the Orion API (write_site_card): runs the API's __FILE_NAME__.
+// Written by the Halcyon API (write_site_card): runs the API's __FILE_NAME__.
 $f = __API_FILE__;
 if (!is_file($f)) {
     header('Location: ' . __FALLBACK__, true, 302);
@@ -1670,7 +1671,7 @@ const PUSH_FIELDS = [
     'dismiss_text' => ['Dismiss text', 'Send the dismiss button text, e.g. Later.', 40],
     'tap_arg' => ['Link', '', 400],
     'version_n' => ['Version', '', 6],
-    'test_token' => ['Test phone', "Send the FCM registration token of your test phone. Orion doesn't show it: take it from a debug build's log (FirebaseMessaging.getInstance().token) or Firebase console → Messaging → Send test message.", 400],
+    'test_token' => ['Test phone', "Send the FCM registration token of your test phone. Halcyon doesn't show it: take it from a debug build's log (FirebaseMessaging.getInstance().token) or Firebase console → Messaging → Send test message.", 400],
 ];
 
 const PUSH_DISPLAY = ['both' => '🔔 + 🪟 Notification and dialog', 'notification' => '🔔 Notification only', 'dialog' => '🪟 In-app dialog only'];
@@ -1884,7 +1885,7 @@ const TG_COMMANDS = [
     ['command' => 'live', 'description' => 'Latest live setups, with Take down'],
     ['command' => 'stats', 'description' => 'Counts, theme, versions'],
     ['command' => 'theme', 'description' => 'Pick the site festive theme'],
-    ['command' => 'push', 'description' => 'Compose a notification for Orion (all options)'],
+    ['command' => 'push', 'description' => 'Compose a notification for Halcyon (all options)'],
     ['command' => 'banner', 'description' => 'Docs banner text (or: /banner off)'],
     ['command' => 'update', 'description' => 'Pull the latest from GitHub: /update api or /update site'],
     ['command' => 'id', 'description' => 'Your Telegram user id'],

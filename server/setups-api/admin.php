@@ -1,6 +1,6 @@
 <?php
 /*
- * admin.php → Orion's control room: review setups, send push notifications to the app, edit the
+ * admin.php → Halcyon's control room: review setups, send push notifications to the app, edit the
  * docs, pick the site theme, pull updates from GitHub, change the password.
  * Sign in with the password whose hash is in config.php (or the one changed here, data/auth.json).
  */
@@ -33,7 +33,7 @@ function push_reuse_json(array $it): string
     return (string) json_encode(['data' => $d, 'form' => (array) ($it['form'] ?? [])], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 }
 
-/** Orion's mark: the ring with a star on its orbit. */
+/** Halcyon's mark: the ring with a star on its orbit. */
 function orion_mark(string $cls = 'mark'): string
 {
     return '<svg class="' . $cls . '" viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="om" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F56A36" stop-opacity=".45"/><stop offset="1" stop-color="#F56A36" stop-opacity="0"/></radialGradient></defs>'
@@ -58,7 +58,7 @@ function icon(string $name): string
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $p . '</svg>';
 }
 
-/** The header art: Orion's ring with orbits, stars and a phone, glowing in the site's orange. */
+/** The header art: Halcyon's ring with orbits, stars and a phone, glowing in the site's orange. */
 function hero_art(): string
 {
     $stars = '';
@@ -78,7 +78,7 @@ function hero_art(): string
 /** A page head like the site's: an orange-dot kicker, a huge two-line headline (second line orange), a lead. */
 function hero(string $kicker, string $line1, string $line2, string $sub): string
 {
-    return '<header class="hero"><span class="kick"><i></i>ORION ADMIN · ' . $kicker . '</span><h1>' . $line1 . '<br><em>' . $line2 . '</em></h1><p>' . $sub . '</p></header>';
+    return '<header class="hero"><span class="kick"><i></i>HALCYON ADMIN · ' . $kicker . '</span><h1>' . $line1 . '<br><em>' . $line2 . '</em></h1><p>' . $sub . '</p></header>';
 }
 
 
@@ -140,7 +140,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $season = (string) ($_POST['app_season'] ?? 'off');
         if (!array_key_exists($season, APP_SEASONS)) { $msg = 'Unknown seasonal theme.'; }
         elseif (save_site_settings(['app_season' => $season] + site_settings())) {
-            $msg = 'Orion app seasonal effects: ' . APP_SEASONS[$season] . '.';
+            $msg = 'Halcyon app seasonal effects: ' . APP_SEASONS[$season] . '.';
             // A silent data push so phones switch at once (versions without seasonal effects ignore it).
             if (fcm_key()) {
                 try { fcm_send(['topic' => 'updates'], ['type' => 'season', 'app_season' => $season]); $msg .= ' Sent to phones now.'; }
@@ -285,7 +285,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 tg_api('setMyCommands', ['commands' => TG_COMMANDS]);
                 $msg = !empty($r['ok']) ? 'Bot connected. ' . count($admins) . ' admin(s).' : 'Saved, but Telegram said: ' . ($r['description'] ?? 'no answer');
                 if (!empty($r['ok']) && !empty($_POST['test'])) {
-                    foreach ($admins as $c) tg_api('sendMessage', ['chat_id' => $c, 'text' => "👋 Orion admin bot is connected. You'll get new setups here. Send /help for commands."]);
+                    foreach ($admins as $c) tg_api('sendMessage', ['chat_id' => $c, 'text' => "👋 Halcyon admin bot is connected. You'll get new setups here. Send /help for commands."]);
                     $msg .= ' Test message sent.';
                 }
             }
@@ -397,9 +397,9 @@ if ($authed && isset($_GET['get'])) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Orion · admin</title>
+<title>Halcyon · admin</title>
 <style>
-  /* The site's own look (src/styles/tokens.css): obsidian, ink, bone, Orion orange; Bricolage, Geist, Geist Mono. */
+  /* The site's own look (src/styles/tokens.css): obsidian, ink, bone, Halcyon orange; Bricolage, Geist, Geist Mono. */
   @font-face { font-family: 'Bricolage Grotesque'; src: url('fonts/bricolage-grotesque-latin.woff2') format('woff2'); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
   @font-face { font-family: 'Geist'; src: url('fonts/geist-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
   @font-face { font-family: 'Geist Mono'; src: url('fonts/geist-mono-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
@@ -716,7 +716,7 @@ if ($authed && isset($_GET['get'])) {
 <body>
 <?php if (!$authed): ?>
 <div class="login">
-  <div class="brand"><?= orion_mark() ?><b>Orion</b><span class="mono">Admin</span></div>
+  <div class="brand"><?= orion_mark() ?><b>Halcyon</b><span class="mono">Admin</span></div>
   <?php if ($msg): ?><p class="msg"><?= h($msg) ?></p><?php endif; ?>
   <div class="card">
   <?php if (admin_hash() === ''): ?>
@@ -757,7 +757,7 @@ if ($authed && isset($_GET['get'])) {
 ?>
 <div class="shell">
   <nav class="side">
-    <a class="brand" href="admin.php"><?= orion_mark() ?><b>Orion</b><span class="mono">Admin</span></a>
+    <a class="brand" href="admin.php"><?= orion_mark() ?><b>Halcyon</b><span class="mono">Admin</span></a>
     <div class="tabs">
     <?php foreach ($tabs as $id => $label): ?>
       <a class="tab <?= $tab === $id ? 'on' : '' ?>" href="admin.php?tab=<?= $id ?>"><?= icon($id) ?><?= h($label) ?><?php if ($id === 'setups' && $pendingList): ?><span class="pill"><?= count($pendingList) ?></span><?php endif; ?></a>
@@ -772,7 +772,7 @@ if ($authed && isset($_GET['get'])) {
   <?php if ($msg): ?><p class="msg"><?= h($msg) ?></p><?php endif; ?>
 
   <?php if ($tab === 'home'): ?>
-    <?= hero('OVERVIEW', 'Everything Orion.', 'One room.', 'Everything about orionlauncher.space and the app\'s pushes, in one place.') ?>
+    <?= hero('OVERVIEW', 'Everything Halcyon.', 'One room.', 'Everything about the website and the app\'s pushes, in one place.') ?>
     <div class="grid g4">
       <div class="card stat" style="--c:#F56A36"><a href="admin.php?tab=setups"><span class="ic"><?= icon('setups') ?></span><b style="color:<?= $pendingList ? 'var(--accent)' : 'inherit' ?>"><?= count($pendingList) ?></b><span>setups waiting</span></a></div>
       <div class="card stat" style="--c:#3FB68B"><a href="admin.php?tab=setups#live"><span class="ic"><?= icon('live') ?></span><b><?= count($liveList) ?></b><span>setups live</span></a></div>
@@ -818,7 +818,7 @@ if ($authed && isset($_GET['get'])) {
         <?php $did = 'sd-' . substr(sha1($name), 0, 10); $sm = setup_meta("$dir/$name"); ?>
         <button type="button" class="sc" data-open="<?= $did ?>" data-render="<?= h($src($name)) ?>" data-name="<?= h($name) ?>" data-pending="<?= $pending ? '1' : '' ?>" data-shots="<?= $shotsFresh($dir, $name) ? '1' : '' ?>" data-item="<?= h(strtolower(($l['title'] ?? '') . ' ' . ($l['author'] ?? '') . ' ' . $name)) ?>">
           <span class="sc-ph"><img data-r="home" alt=""><span class="noshot mono" data-r-wait>Drawing…</span><span class="cam"></span>
-            <span class="sc-badge mono <?= $isLook ? 'sky' : 'hot' ?>"><?= $isLook ? '.odock' : '.orion' ?></span></span>
+            <span class="sc-badge mono <?= $isLook ? 'sky' : 'hot' ?>"><?= $isLook ? '.hdock' : '.halcyon' ?></span></span>
           <span class="sc-t"><?= h((string) ($l['title'] ?? $name)) ?></span>
           <span class="sc-a mono">@<?= h((string) ($l['author'] ?? '')) ?> · <?= date('M j', $mtime) ?></span>
         </button>
@@ -836,13 +836,13 @@ if ($authed && isset($_GET['get'])) {
             <div class="sw mono"><button type="button" class="on" data-v="home">Home</button><button type="button" data-v="drawer">Drawer</button></div>
           </div>
           <div class="feat-info">
-            <span class="kick"><i></i><?= $pending ? 'WAITING' : 'LIVE' ?> · <?= $isLook ? '.ODOCK · LOOK ONLY' : '.ORION · WHOLE SETUP' ?></span>
+            <span class="kick"><i></i><?= $pending ? 'WAITING' : 'LIVE' ?> · <?= $isLook ? '.HDOCK · LOOK ONLY' : '.HALCYON · WHOLE SETUP' ?></span>
             <h3><?= h((string) ($l['title'] ?? $name)) ?></h3>
             <p class="by mono">@<?= h((string) ($l['author'] ?? '')) ?> · <?= date('M j, H:i', $mtime) ?> · <?= number_format($size / 1048576, 2) ?> MB</p>
             <p class="desc"><?= h((string) ($l['description'] ?? '')) ?: '<span class="hint">No description.</span>' ?></p>
             <div class="chips mono">
-              <?php if ($isLook): ?><span class="chip sky">.odock · look</span>
-              <?php else: ?><span class="chip hot">.orion · setup</span><?php if (!$pending && is_file("$dir/" . look_name($name))): ?><span class="chip sky">+ .odock made</span><?php elseif ($pending): ?><span class="chip">.odock made on approve</span><?php endif; ?><?php endif; ?>
+              <?php if ($isLook): ?><span class="chip sky">.hdock · look</span>
+              <?php else: ?><span class="chip hot">.halcyon · setup</span><?php if (!$pending && is_file("$dir/" . look_name($name))): ?><span class="chip sky">+ .hdock made</span><?php elseif ($pending): ?><span class="chip">.odock made on approve</span><?php endif; ?><?php endif; ?>
               <?php foreach ((array) ($l['tags'] ?? []) as $tg): if (is_string($tg)): ?><span class="chip"><?= h($tg) ?></span><?php endif; endforeach; ?>
             </div>
             <?php if (!$pending): ?><p class="by mono"><a href="<?= h(setup_link($name)) ?>" target="_blank" rel="noopener"><?= h(preg_replace('#^https?://#', '', setup_link($name))) ?> ↗</a></p><?php endif; ?>
@@ -875,7 +875,7 @@ if ($authed && isset($_GET['get'])) {
             <details class="edit">
               <summary class="mono">REPLACE FILE</summary>
               <form method="post" enctype="multipart/form-data" class="edit-f"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="name" value="<?= h($name) ?>"><?php if ($pending): ?><input type="hidden" name="pending" value="1"><?php endif; ?>
-                <label>New <?= $isLook ? '.odock' : '.orion' ?> file<input type="file" name="setup" accept="<?= $isLook ? '.odock' : '.orion' ?>" required></label>
+                <label>New <?= $isLook ? '.hdock' : '.halcyon' ?> file<input type="file" name="setup" accept="<?= $isLook ? '.hdock,.odock' : '.halcyon,.orion' ?>" required></label>
                 <div class="row"><button class="ok" name="act" value="replace_file" onclick="return confirm('Replace this setup\'s file? Its title, info and link stay the same.')">Replace file</button><span class="hint">Same link, ID and info; the pictures and poster are drawn again.</span></div>
               </form>
             </details>
@@ -898,7 +898,7 @@ if ($authed && isset($_GET['get'])) {
     <?php endforeach; ?>
 
   <?php elseif ($tab === 'push'): ?>
-    <?= hero('FIREBASE PUSH', 'Talk to every', 'Orion phone.', 'Send an update notification and/or the in-app update dialog to Orion users through Firebase.') ?>
+    <?= hero('FIREBASE PUSH', 'Talk to every', 'Halcyon phone.', 'Send an update notification and/or the in-app update dialog to Halcyon users through Firebase.') ?>
     <?php if (!$fcm): ?>
       <div class="card"><h2>1 · Connect Firebase</h2>
         <p class="hint">Firebase console → <b>orion-launcher-app</b> → Project settings → Service accounts → <b>Generate new private key</b>. Upload that JSON here once; it's stored in the private <code>data/</code> folder and every admin can send.</p>
@@ -912,7 +912,7 @@ if ($authed && isset($_GET['get'])) {
         <p class="hint" data-reuse-note hidden style="margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(224,169,46,.12);border:1px solid rgba(224,169,46,.4)"></p>
         <label>Show as</label>
         <div class="seg"><?php foreach (['both' => 'Notification + dialog', 'notification' => 'Notification only', 'dialog' => 'In-app dialog only'] as $v => $t): ?><input type="radio" name="display" id="d-<?= $v ?>" value="<?= $v ?>" <?= $v === 'both' ? 'checked' : '' ?>><label for="d-<?= $v ?>"><?= $t ?></label><?php endforeach; ?></div>
-        <div class="grid g2"><div><label>Title</label><input type="text" name="title" maxlength="120" placeholder="Orion 2.6 is here" required data-pv="title"></div>
+        <div class="grid g2"><div><label>Title</label><input type="text" name="title" maxlength="120" placeholder="Halcyon 2.6 is here" required data-pv="title"></div>
           <div><label>Button text</label><input type="text" name="button_text" maxlength="40" placeholder="Update" data-pv="button"></div></div>
         <label>Message</label><textarea name="body" maxlength="600" placeholder="Faster drawer, new clocks and lyrics under the clock." data-pv="body"></textarea>
         <label>What's new (one per line, shown in the dialog)</label><textarea name="changelog" placeholder="Song lyrics under the clock&#10;Smaller backups&#10;Bug fixes" data-pv="changelog"></textarea>
@@ -924,7 +924,7 @@ if ($authed && isset($_GET['get'])) {
             foreach ($groups as $g => $keys): ?><optgroup label="<?= h($g) ?>"><?php foreach ($keys as $k): [$t, , $since] = PUSH_TAP_TARGETS[$k]; ?><option value="<?= h($k) ?>" data-url="<?= h((string) PUSH_TAP_TARGETS[$k][1]) ?>"><?= h($t) ?><?= $since ? " · v$since+" : '' ?></option><?php endforeach; ?></optgroup><?php endforeach; ?></select>
             <p class="hint">Older app versions that don't know the target are left out automatically.</p></div>
           <div data-tap-url hidden><label>Link</label><input type="url" name="tap_url" placeholder="https://…  or  orion://…"></div>
-          <div data-tap-feature hidden><label>Feature name on the sheet</label><input type="text" name="prime_feature" maxlength="60" placeholder="Edge Deck"></div></div>
+          <div data-tap-feature hidden><label>Feature name on the sheet</label><input type="text" name="prime_feature" maxlength="60" placeholder="Daily wallpaper"></div></div>
         <label>Who gets it (app version code; the latest release is <?= h((string) (cfg('app_version_code') ?: 25)) ?>)</label>
         <div class="row"><div class="seg"><?php foreach (['all' => 'Everyone', 'older' => 'Older than', 'only' => 'Only', 'newer' => 'This and newer'] as $v => $t): ?><input type="radio" name="versions" id="v-<?= $v ?>" value="<?= $v ?>" <?= $v === 'all' ? 'checked' : '' ?>><label for="v-<?= $v ?>"><?= $t ?></label><?php endforeach; ?></div>
           <input type="number" name="version_n" min="1" max="9999" placeholder="25" style="width:90px"></div>
@@ -945,8 +945,8 @@ if ($authed && isset($_GET['get'])) {
         <?php if ($dryRun): ?><pre class="dry"><?= h($dryRun) ?></pre><?php endif; ?>
       </div>
       <div><div class="phone"><div class="scr"><div class="clock">9:41</div>
-        <div class="noti" data-pv-noti><div class="app"><i></i> Orion · now</div><b data-o="title">Orion 2.6 is here</b><span data-o="body">Faster drawer, new clocks…</span><img data-o="image" hidden alt=""></div>
-        <div class="dlg" data-pv-dlg><video data-o="video" muted loop playsinline autoplay hidden></video><b data-o="title">Orion 2.6 is here</b><span data-o="body"></span><ul data-o="changelog"></ul><div class="bt"><span class="ghost">Later</span><span data-o="button">Update</span></div></div>
+        <div class="noti" data-pv-noti><div class="app"><i></i> Halcyon · now</div><b data-o="title">Halcyon 2.6 is here</b><span data-o="body">Faster drawer, new clocks…</span><img data-o="image" hidden alt=""></div>
+        <div class="dlg" data-pv-dlg><video data-o="video" muted loop playsinline autoplay hidden></video><b data-o="title">Halcyon 2.6 is here</b><span data-o="body"></span><ul data-o="changelog"></ul><div class="bt"><span class="ghost">Later</span><span data-o="button">Update</span></div></div>
       </div></div><p class="hint" style="text-align:center">Preview</p></div>
     </form>
     <?php if ($fcm): ?>
@@ -1050,12 +1050,12 @@ if ($authed && isset($_GET['get'])) {
     </script>
 
   <?php elseif ($tab === 'site'): ?>
-    <?= hero('ORIONLAUNCHER.SPACE', 'Theme it.', 'Ship it.', 'The look of orionlauncher.space and pulling new versions from GitHub.') ?>
+    <?= hero('WEBSITE', 'Theme it.', 'Ship it.', 'The look of the website and pulling new versions from GitHub.') ?>
     <div class="card"><h2>Festive theme</h2><p class="hint">Visitors only get an on/off button; the theme is chosen here.</p>
       <form method="post" class="row" style="margin-top:10px"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="act" value="site_theme">
         <select name="festival" style="max-width:320px"><?php foreach (SITE_FESTIVALS as $id => $label): ?><option value="<?= h($id) ?>" <?= $site['festival'] === $id ? 'selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select>
         <button class="ok">Save</button></form></div>
-    <div class="card"><h2>Orion app seasonal effects</h2><p class="hint">Snowfall and snow on the cards and the Orion logo in Orion Settings (Christmas adds Santa and a tree, New Year confetti and fireworks), plus a snow cap on the Settings icon. Saving sends a silent push, so phones switch at once. People can turn the effects off with the switch next to the search button in Settings.</p>
+    <div class="card"><h2>Halcyon app seasonal effects</h2><p class="hint">Snowfall and snow on the cards and the Halcyon logo in Halcyon Settings (Christmas adds Santa and a tree, New Year confetti and fireworks), plus a snow cap on the Settings icon. Saving sends a silent push, so phones switch at once. People can turn the effects off with the switch next to the search button in Settings.</p>
       <form method="post" class="row" style="margin-top:10px"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="act" value="app_season">
         <select name="app_season" style="max-width:320px"><?php foreach (APP_SEASONS as $id => $label): ?><option value="<?= h($id) ?>" <?= $site['app_season'] === $id ? 'selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select>
         <button class="ok">Save</button></form></div>
@@ -1135,7 +1135,7 @@ if ($authed && isset($_GET['get'])) {
     f.addEventListener('submit', function (e) {
       if (e.submitter && e.submitter.name === 'dry') return;
       var later = f.querySelector('#w-later').checked;
-      if (!f.querySelector('#s-token').checked && !confirm(later ? 'Schedule this for everyone who has Orion?' : 'Send this to everyone who has Orion?')) e.preventDefault();
+      if (!f.querySelector('#s-token').checked && !confirm(later ? 'Schedule this for everyone who has Halcyon?' : 'Send this to everyone who has Halcyon?')) e.preventDefault();
     });
     var tok = f.querySelector('[data-token-input]');
     tok.value = localStorage.getItem('orion-admin-token') || '';
@@ -1234,13 +1234,13 @@ if ($authed && isset($_GET['get'])) {
       var list = facts.map(function (f) { return bullet + f; }).join('\n');
       var what = m.look ? 'look' : 'setup';
       var lines = pick([
-        ['New in Orion Setups: “' + t + '”' + by + ' ✨', list, 'One tap and your phone looks like this.'],
-        ['Your home screen, but better. “' + t + '”' + by + '.', list, 'Free to apply in Orion Launcher.'],
+        ['New in Halcyon Setups: “' + t + '”' + by + ' ✨', list, 'One tap and your phone looks like this.'],
+        ['Your home screen, but better. “' + t + '”' + by + '.', list, 'Free to apply in Halcyon Launcher.'],
         ['Fresh ' + what + ' just dropped: ' + t + by + ' 📱', list],
-        ['Steal this ' + what + ' 👀 “' + t + '”' + by, list, 'Opens straight in Orion Launcher.'],
+        ['Steal this ' + what + ' 👀 “' + t + '”' + by, list, 'Opens straight in Halcyon Launcher.'],
         ['Home screen inspo of the day: ' + t + by, list],
-        ['Bored of your home screen? Try “' + t + '”' + by + '.', list, 'Whole ' + what + ' in one file, free on Orion Launcher.'],
-        ['“' + t + '”' + by + ' is live on Orion Setups 🚀', list],
+        ['Bored of your home screen? Try “' + t + '”' + by + '.', list, 'Whole ' + what + ' in one file, free on Halcyon Launcher.'],
+        ['“' + t + '”' + by + ' is live on Halcyon Setups 🚀', list],
         ['This one is clean. ' + t + by + ' ✨', list, 'Grab it free and make it yours.'],
       ]).filter(Boolean);
       var base = ['#OrionLauncher'];
@@ -1330,7 +1330,7 @@ if ($authed && isset($_GET['get'])) {
     var poll = function () {
       fetch('admin.php?poll=1', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
         if (d.newest > seen) {
-          if (seen) { var n = new Notification('New Orion setup waiting', { body: d.pending + ' setup(s) waiting for review. Tap to review.', tag: 'orion-setups' }); n.onclick = function () { window.focus(); location.href = 'admin.php?tab=setups'; }; }
+          if (seen) { var n = new Notification('New Halcyon setup waiting', { body: d.pending + ' setup(s) waiting for review. Tap to review.', tag: 'orion-setups' }); n.onclick = function () { window.focus(); location.href = 'admin.php?tab=setups'; }; }
           seen = d.newest; localStorage.setItem('orion-admin-newest', String(seen));
         }
       }).catch(function () {});

@@ -17,9 +17,9 @@ if (!preg_match(NAME_RE, $name)) $name = setup_by_ref($name) ?? '';
 $site = (string) cfg('site_url');
 $path = dir_files() . "/$name";
 
-// /d/<title>-<hash>.orion|.odock: the file behind a setup's site address, for the Orion app, which
+// /d/<title>-<hash>.orion|.odock: the file behind a setup's site address, for the Halcyon app, which
 // downloads every orionlauncher.space/setups/<slug> from /downloads/setups/<slug>/<slug>.orion
-// (or .odock for ?look=1); the site sends those here. The app reads which kind it got from inside.
+// (or .hdock for ?look=1); the site sends those here. The app reads which kind it got from inside.
 $dl = (string) ($_GET['dl'] ?? '');
 if ($dl !== '') {
     $file = null;
@@ -47,28 +47,28 @@ $isLook = ($meta['kind'] ?? 'orion') === 'odock';
 $plain = $meta['title'] !== '' ? $meta['title'] : ucwords(str_replace('-', ' ', explode('--', $name)[0]));
 $title = $plain
     . ($meta['author'] !== '' ? ' by @' . $meta['author'] : '')
-    . ($isLook ? ' · Orion look' : ' · Orion setup');
-// The preview's text sells Orion: one line, picked by the setup so each keeps its own.
+    . ($isLook ? ' · Halcyon look' : ' · Halcyon setup');
+// The preview's text sells Halcyon: one line, picked by the setup so each keeps its own.
 $pitches = $isLook ? [
-    'Give your phone the look of %s in one tap with Orion Launcher, made for beautiful Android home screens.',
-    'Like %s? Get this look on your phone in seconds with Orion Launcher for Android.',
-    'Make your home screen look like %s. One tap in Orion Launcher and it’s yours.',
-    'The %s look, ready for your phone. Apply it in Orion Launcher and keep your own apps.',
-    'Your apps, the %s style. Orion Launcher puts this look on your Android phone in one tap.',
-    'Bored of your home screen? Try %s, one tap in Orion Launcher.',
-    'Wallpaper, icons, clock and colours of %s, on your phone in one tap with Orion Launcher.',
-    'Restyle your phone with %s. Orion Launcher applies the whole look in seconds.',
+    'Give your phone the look of %s in one tap with Halcyon Launcher, made for beautiful Android home screens.',
+    'Like %s? Get this look on your phone in seconds with Halcyon Launcher for Android.',
+    'Make your home screen look like %s. One tap in Halcyon Launcher and it’s yours.',
+    'The %s look, ready for your phone. Apply it in Halcyon Launcher and keep your own apps.',
+    'Your apps, the %s style. Halcyon Launcher puts this look on your Android phone in one tap.',
+    'Bored of your home screen? Try %s, one tap in Halcyon Launcher.',
+    'Wallpaper, icons, clock and colours of %s, on your phone in one tap with Halcyon Launcher.',
+    'Restyle your phone with %s. Halcyon Launcher applies the whole look in seconds.',
 ] : [
-    'Get %s on your phone in one tap with Orion Launcher, made for beautiful Android home screens.',
-    'Want your phone to look like this? Open %s in Orion Launcher and it’s yours in seconds, wallpaper, icons and all.',
-    'Love %s? Orion Launcher sets up this home screen on your Android phone in one tap.',
-    'This is %s, a home screen made with Orion Launcher. Make it yours in one tap.',
-    'Your phone could look like %s by tonight. One tap in Orion Launcher sets it all up.',
-    'Skip hours of tweaking: Orion Launcher sets up %s on your phone in one tap.',
-    'Clock, icons, drawer and wallpaper of %s, on your Android phone in seconds with Orion Launcher.',
-    'Tired of the same old home screen? Get %s with Orion Launcher, the launcher for setups like this.',
-    'Built with Orion Launcher: %s. Tap to put this exact setup on your phone.',
-    'From this screenshot to your phone in one tap: get %s with Orion Launcher.',
+    'Get %s on your phone in one tap with Halcyon Launcher, made for beautiful Android home screens.',
+    'Want your phone to look like this? Open %s in Halcyon Launcher and it’s yours in seconds, wallpaper, icons and all.',
+    'Love %s? Halcyon Launcher sets up this home screen on your Android phone in one tap.',
+    'This is %s, a home screen made with Halcyon Launcher. Make it yours in one tap.',
+    'Your phone could look like %s by tonight. One tap in Halcyon Launcher sets it all up.',
+    'Skip hours of tweaking: Halcyon Launcher sets up %s on your phone in one tap.',
+    'Clock, icons, drawer and wallpaper of %s, on your Android phone in seconds with Halcyon Launcher.',
+    'Tired of the same old home screen? Get %s with Halcyon Launcher, the launcher for setups like this.',
+    'Built with Halcyon Launcher: %s. Tap to put this exact setup on your phone.',
+    'From this screenshot to your phone in one tap: get %s with Halcyon Launcher.',
 ];
 $desc = sprintf($pitches[crc32($name) % count($pitches)], $plain);
 // People go on to the setup's short address on the site; previews name that address too.
@@ -94,7 +94,7 @@ header('Referrer-Policy: no-referrer');
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="<?= h($target) ?>">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Orion Launcher">
+<meta property="og:site_name" content="Halcyon Launcher">
 <meta property="og:title" content="<?= h($title) ?>">
 <meta property="og:description" content="<?= h($desc) ?>">
 <meta property="og:url" content="<?= h($self) ?>">

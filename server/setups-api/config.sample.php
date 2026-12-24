@@ -25,14 +25,14 @@ return [
     // (or open admin.php?hash=your-password once before setting it: it prints the hash).
     'admin_password_hash' => '',
 
-    // Latest Orion versionCode, shown as a hint when targeting pushes by version (admin.php → Notifications).
+    // Latest Halcyon versionCode, shown as a hint when targeting pushes by version (admin.php → Notifications).
     'app_version_code' => 25,
 
     // A random string, used to hash visitor IPs for the rate limit (no raw IPs are stored).
     'ip_salt' => 'change-me-to-something-random',
 
     // Limits.
-    'max_setup_bytes' => 10 * 1024 * 1024,  // a whole .orion with a WebP wallpaper is ~1-3 MB
+    'max_setup_bytes' => 10 * 1024 * 1024,  // a whole .halcyon with a WebP wallpaper is ~1-3 MB
     'max_unzipped_bytes' => 60 * 1024 * 1024,
     'max_shot_bytes' => 3 * 1024 * 1024,
     // No cap on honest uploads; these only stop bots.
