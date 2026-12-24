@@ -1,5 +1,5 @@
 """
-Builds public/guide.json from the built docs page (dist/docs/index.html), for Orion's in-app guide.
+Builds public/guide.json from the built docs page (dist/docs/index.html), for Halcyon's in-app guide.
 
 Run after `astro build` (npm run build):  python scripts/make-guide.py
 The app fetches https://orionlauncher.space/guide.json and keeps a bundled copy for offline use.
@@ -47,9 +47,8 @@ SCREENS = {
 
 # Text on the page that no longer holds (or reads better shorter) in the app.
 FIXES = [
-    (" Orion Prime includes Edge Deck Pro.", ""),
-    ("your **.orion** archive attached.", "your **.orion** archive (or just the look, as **.odock**) attached."),
-    ("your `.orion` archive attached.", "your `.orion` archive (or just the look, as `.odock`) attached."),
+    ("your **.halcyon** archive attached.", "your **.halcyon** archive (or just the look, as **.hdock**) attached."),
+    ("your `.halcyon` archive attached.", "your `.halcyon` archive (or just the look, as `.hdock`) attached."),
 ]
 
 # Chapters the page doesn't have yet (new in the app).
@@ -81,12 +80,12 @@ EXTRA = [
         ],
     },
     {
-        "id": "get-setups", "num": "", "kicker": "ORIONLAUNCHER.SPACE",
+        "id": "get-setups", "num": "", "kicker": "SETUPS",
         "title": "Get setups", "after": "flex-share",
         "blocks": [
-            {"t": "p", "text": "Home screens other people made, on **orionlauncher.space/setups**. Tap one: Orion shows it on a phone first, then applies it in one tap."},
-            {"t": "card", "title": ".orion: the whole setup", "text": "Layout, apps, widgets, wallpaper, clock and settings. Private things (hidden apps, app lock, contacts) never go in."},
-            {"t": "card", "title": ".odock: just the look", "text": "Wallpaper, clock and style only. Your apps and layout stay as they are."},
+            {"t": "p", "text": "Home screens other people made, on our website. Tap one: Halcyon shows it on a phone first, then applies it in one tap."},
+            {"t": "card", "title": ".halcyon: the whole setup", "text": "Layout, apps, widgets, wallpaper, clock and settings. Private things (hidden apps, app lock, contacts) never go in."},
+            {"t": "card", "title": ".hdock: just the look", "text": "Wallpaper, clock and style only. Your apps and layout stay as they are."},
             {"t": "p", "text": "Share yours from **Flex your setup** or **Backup & Restore**, and upload it on the site."},
         ],
     },
@@ -170,7 +169,7 @@ def blocks_of(body: str) -> list:
 
 def main():
     page = SRC.read_text(encoding="utf8")
-    version = (re.search(r"Orion Launcher[^<]*?v(\d+\.\d+\.\d+)", page) or [None, ""])[1]
+    version = (re.search(r"Halcyon Launcher[^<]*?v(\d+\.\d+\.\d+)", page) or [None, ""])[1]
     chapters = []
     for m in re.finditer(r'<section class="doc-sec"[^>]*id="([^"]+)"(.*?)</section>', page, re.S):
         cid, body = m.group(1), m.group(2)

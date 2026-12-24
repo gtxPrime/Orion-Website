@@ -17,20 +17,20 @@ const showcasePics = existing('wallpapers/vice-home.webp', 'wallpapers/batman-bg
 
 const posters = {
   setups: {
-    kicker: 'ORION SETUPS',
-    title: 'Real setups. One .orion away.',
-    bullets: ['Whole setups or just the look', 'Depth clocks, icon packs, wallpapers', 'Free, opens straight in Orion'],
+    kicker: 'HALCYON SETUPS',
+    title: 'Real setups. One .halcyon away.',
+    bullets: ['Whole setups or just the look', 'Depth clocks, icon packs, wallpapers', 'Free, opens straight in Halcyon'],
     images: showcasePics,
   },
   submit: {
     kicker: 'SHARE YOUR SETUP',
     title: 'Show off your home screen.',
-    bullets: ['Drop your .orion or .odock', 'Hidden apps and personal details stay out', 'Get a share link with its own preview'],
+    bullets: ['Drop your .halcyon or .hdock', 'Hidden apps and personal details stay out', 'Get a share link with its own preview'],
     images: showcasePics.slice(0, 1),
   },
   docs: {
-    kicker: 'ORION USER GUIDE',
-    title: 'Every Orion feature, explained.',
+    kicker: 'HALCYON USER GUIDE',
+    title: 'Every Halcyon feature, explained.',
     bullets: ['Home, drawer and search', 'Depth clock and Fit Around', 'Privacy, focus and every setting'],
     images: existing('docs-screens/home-vertical.jpg', 'docs-screens/studio-vertical.jpg', 'docs-screens/drawer-text.jpg'),
   },
@@ -38,7 +38,7 @@ const posters = {
 
 for (const [name, p] of Object.entries(posters)) {
   try {
-    const jpg = await renderPoster({ ...p, footer: 'ORION LAUNCHER FOR ANDROID  ·  BY GXDEVS' });
+    const jpg = await renderPoster({ ...p, footer: 'HALCYON LAUNCHER FOR ANDROID  ·  BY GXDEVS' });
     fs.writeFileSync(path.join(outDir, `${name}.jpg`), jpg);
     console.log(`[og] ${name}.jpg ${Math.round(jpg.length / 1024)} KB`);
   } catch (e) {

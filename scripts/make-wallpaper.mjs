@@ -1,7 +1,7 @@
 /**
- * Orion "Noir" wallpaper: black and white, drawn as vector art from the real Orion mark (a silver
+ * Halcyon "Noir" wallpaper: black and white, drawn as vector art from the real Halcyon mark (a silver
  * monolith under a single spotlight, on a glossy black floor).
- * A plain phone wallpaper (1440×3200): open sky above the mark leaves room for Orion's
+ * A plain phone wallpaper (1440×3200): open sky above the mark leaves room for Halcyon's
  * Immersive clock in "Fit around", and the mark stands tall enough for "Behind" (layered).
  *
  * Run: node scripts/make-wallpaper.mjs [output folder]   (default: ./wallpapers)
@@ -19,7 +19,7 @@ const WEB = args.includes('--web');
 const OUT = path.resolve(args.find((a) => !a.startsWith('--')) ?? 'wallpapers');
 fs.mkdirSync(OUT, { recursive: true });
 
-// ── Orion mark geometry (OrionMark.astro: ring 12..88, inner 30..70, slashed by two clip polygons) ──
+// ── Halcyon mark geometry (OrionMark.astro: ring 12..88, inner 30..70, slashed by two clip polygons) ──
 const MARK = { x0: 12, x1: 88 };
 const MARK_W = 700; // px on the wallpaper
 const k = MARK_W / (MARK.x1 - MARK.x0);

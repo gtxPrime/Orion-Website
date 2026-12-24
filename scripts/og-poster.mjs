@@ -66,7 +66,7 @@ async function phone(img, w, h) {
 
 /**
  * Renders a poster.
- *   kicker   small line on top ("ORION SETUP · .ORION")
+ *   kicker   small line on top ("HALCYON SETUP · .HALCYON")
  *   title    big text, wrapped to 2 lines
  *   byline   accent line under it (e.g. "@gxdevs"), optional
  *   bullets  up to 4 short facts, optional
@@ -75,7 +75,7 @@ async function phone(img, w, h) {
  *   accent   #RRGGBB
  * Returns a JPEG buffer.
  */
-export async function renderPoster({ kicker, title, byline = '', bullets = [], footer = 'ORION LAUNCHER FOR ANDROID', images = [], accent = '#F56A36' }) {
+export async function renderPoster({ kicker, title, byline = '', bullets = [], footer = 'HALCYON LAUNCHER FOR ANDROID', images = [], accent = '#F56A36' }) {
   const hex = safeHex(accent);
   const imgs = images.filter(Boolean).slice(0, 3).map((i) => (Buffer.isBuffer(i) ? i : fs.readFileSync(i)));
   const layers = [];
